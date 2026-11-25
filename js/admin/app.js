@@ -6,6 +6,7 @@
 import { APP_TITLE } from "../config.js";
 import { openStore } from "../store/index.js";
 import { el, esc } from "../lib/util.js";
+import { mountTheme } from "../ui/theme.js";
 import { showAdminLogin, showAccessGate } from "./login.js";
 import * as live from "./session-view.js";
 import * as sessions from "./sessions.js";
@@ -28,6 +29,7 @@ ctx.studentLink = sid => {
 let current = "";
 
 async function boot() {
+  mountTheme();
   document.title = `Instructor · ${APP_TITLE}`;
   el("brand").innerHTML = `${esc(APP_TITLE)} <span>·</span> Instructor`;
   try { ctx.store = await openStore("admin"); }

@@ -28,7 +28,7 @@
 .facts div { background: var(--paper); border-radius: 10px; padding: 10px 12px; }
 .facts b { display: block; font: 700 1.15rem var(--f-code); }
 .facts span { font-size: .8rem; color: var(--muted); }
-.bar { height: 10px; border-radius: 5px; background: #e3e9e6; overflow: hidden; }
+.bar { height: 10px; border-radius: var(--r-full); background: var(--surface-container-high); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); }
 
 /* gate: login, waiting room */
@@ -57,4 +57,4 @@ textarea.written { font: inherit; line-height: 1.55; resize: vertical; min-heigh
 
 /* The right option, shown after an exam's results are released. */
 .opt.was-right { border-color: var(--good); background: var(--good-soft); }
-.opt.was-right .l { background: var(--good); color: #fff; }
+.opt.was-right .l { background: var(--good); color: var(--on-success); }
