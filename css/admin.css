@@ -11,11 +11,23 @@
 .crumb:hover { text-decoration: underline; }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
-.tile b { display: block; font: 800 2rem/1.1 var(--f-head); font-variant-numeric: tabular-nums; }
+.tile { position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: 16px 18px; box-shadow: var(--lift-1); }
+/* Each number gets its own family from the palette: a wash behind it and a band down the side,
+   so a glance at the row tells you which figure you are looking at before you read the label. */
+.tile::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--tone, var(--outline)); }
+.tile .t-icon { position: absolute; top: 14px; right: 14px; font-size: 20px; color: var(--tone, var(--outline)); opacity: .5; }
+.tile b { color: var(--tone-ink, var(--ink)); }
+.tile.t-info { --tone: var(--info); --tone-ink: var(--on-info-container); background: color-mix(in srgb, var(--info-container) 45%, var(--card)); }
+.tile.t-good { --tone: var(--success); --tone-ink: var(--on-success-container); background: color-mix(in srgb, var(--success-container) 45%, var(--card)); }
+.tile.t-primary { --tone: var(--primary); --tone-ink: var(--on-secondary-container); background: color-mix(in srgb, var(--secondary-container) 45%, var(--card)); }
+.tile.t-tertiary { --tone: var(--tertiary-container); --tone-ink: var(--on-tertiary-container); background: color-mix(in srgb, var(--tertiary-container) 22%, var(--card)); }
+.tile.warn { --tone: var(--warning); --tone-ink: var(--on-warning-container); background: color-mix(in srgb, var(--warning-container) 55%, var(--card)); }
+.tile.t-quiet { --tone: var(--outline-variant); }
+.tile b { display: block; font: var(--t-display-lg); letter-spacing: var(--ls-display-lg); font-variant-numeric: tabular-nums; }
 .tile b small { font-size: .5em; color: var(--muted); font-weight: 600; }
 .tile span { color: var(--muted); font-size: .85rem; }
-.tile.warn b { color: var(--hint); }
+
 
 .session { border-width: 2px; }
 .session.waiting { border-color: var(--accent); }
@@ -100,6 +112,9 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
 .set-card .meta:last-child > span { background: var(--surface-container-low); color: var(--muted);
   border-radius: var(--r-sm); padding: 2px 9px; font: var(--t-label-md); }
 .set-card .meta:last-child > span.code { background: var(--secondary-container); color: var(--on-secondary-container); }
+.set-card .meta:last-child > span.written { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.set-card .meta:last-child > span.mcq { background: var(--info-container); color: var(--on-info-container); }
+.set-card .meta:last-child > span.blanks { background: var(--warning-container); color: var(--on-warning-container); }
 .set-card:hover { border-color: var(--primary); box-shadow: var(--lift-2); transform: translateY(-2px); }
 .set-card:hover::after { color: var(--primary); transform: translateX(3px); }
 @media (prefers-reduced-motion: reduce) { .set-card, .set-card::after { transition: none; } .set-card:hover { transform: none; } .spill.live::before { animation: none; } }
@@ -198,3 +213,15 @@ dialog.dlg::backdrop { background: rgba(23,32,29,.55); }
 .btn.google:hover { border-color: var(--muted); }
 .or { display: flex; align-items: center; gap: 10px; margin: 18px 0 2px; color: var(--muted); font-size: .82rem; }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* People, with their initials in a colour taken from their own name. */
+.person { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+.person:hover b { text-decoration: underline; }
+.avatar { flex: none; width: 30px; height: 30px; border-radius: var(--r-full); display: inline-grid; place-items: center;
+  font: var(--t-label-md); font-weight: 600; letter-spacing: .02em; }
+.avatar.tone-0 { background: var(--secondary-container); color: var(--on-secondary-container); }
+.avatar.tone-1 { background: var(--info-container);      color: var(--on-info-container); }
+.avatar.tone-2 { background: var(--tertiary-container);  color: var(--on-tertiary-container); }
+.avatar.tone-3 { background: var(--success-container);   color: var(--on-success-container); }
+.avatar.tone-4 { background: var(--warning-container);   color: var(--on-warning-container); }
+.avatar.tone-5 { background: var(--primary-container);   color: var(--on-primary-container); }

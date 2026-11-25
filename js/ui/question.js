@@ -27,7 +27,7 @@ export function renderQuestion(card, opts) {
     : entry.s === "w" ? `<span class="pill status-wrong">Not correct</span>`
     : entry.handed ? `<span class="pill">Answered</span>` : "";
   card.innerHTML = `
-    <div class="qhead"><span class="pill">${esc(q.label || "")}</span>${meta.sectionTitle ? `<span>Part ${esc(q.sectionKey || "")} · ${esc(meta.sectionTitle)}</span>` : ""}${meta.total ? `<span>Question ${meta.index + 1} of ${meta.total}</span>` : ""}<span>${fmtPts(pts)} point${pts === 1 ? "" : "s"}</span>${status}</div>
+    <div class="qhead"><span class="pill q-${esc(q.type || "")}">${esc(q.label || "")}</span>${meta.sectionTitle ? `<span>Part ${esc(q.sectionKey || "")} · ${esc(meta.sectionTitle)}</span>` : ""}${meta.total ? `<span>Question ${meta.index + 1} of ${meta.total}</span>` : ""}<span>${fmtPts(pts)} point${pts === 1 ? "" : "s"}</span>${status}</div>
     <div class="prompt">${markdown(q.prompt)}</div>
     <div class="qbody"></div>
     <div class="hintbox"></div>

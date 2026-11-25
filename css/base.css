@@ -247,3 +247,42 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 /* Nav tabs sit their icon beside the label. */
 .tab { display: inline-flex; align-items: center; gap: 7px; }
 .tab .material-symbols-outlined { font-size: 18px; }
+
+/* ── Colour that carries meaning ──────────────────────────────────────
+   Four kinds of question, four families from the palette. The same
+   colour is used wherever that kind appears, so it becomes learnable.  */
+.pill.q-mcq        { background: var(--info-container);      color: var(--on-info-container); }
+.pill.q-blanks     { background: var(--warning-container);   color: var(--on-warning-container); }
+.pill.q-code       { background: var(--secondary-container); color: var(--on-secondary-container); }
+.pill.q-subjective { background: var(--tertiary-container);  color: var(--on-tertiary-container); }
+/* and down the edge of the card it is on */
+.qcard { border-left: 4px solid var(--outline-variant); }
+.qcard:has(.q-mcq)        { border-left-color: var(--info); }
+.qcard:has(.q-blanks)     { border-left-color: var(--warning); }
+.qcard:has(.q-code)       { border-left-color: var(--primary); }
+.qcard:has(.q-subjective) { border-left-color: var(--tertiary-container); }
+
+/* The header carries the brand colour rather than sitting on white. */
+.top { background: linear-gradient(var(--surface-container-lowest), var(--surface-container-lowest)) padding-box,
+       linear-gradient(90deg, var(--primary), var(--tertiary-container) 55%, var(--info)) border-box;
+  border-bottom: 2px solid transparent; }
+
+/* The tab you are on is filled, not just underlined. */
+.tab { border-radius: var(--r-md) var(--r-md) 0 0; }
+.tab[aria-selected="true"], .tab.on { background: color-mix(in srgb, var(--secondary-container) 55%, transparent); }
+
+/* Chips in the header take the colour of what they are counting. */
+.chip.ok { background: var(--good-soft); color: var(--on-good-soft); border-color: transparent; }
+.chip.warn { background: var(--hint-soft); color: var(--on-hint-soft); border-color: transparent; }
+.chip.danger { background: var(--bad-soft); color: var(--on-bad-soft); border-color: transparent; }
+
+/* A chosen answer, and the one that turned out to be right. */
+.opt[aria-pressed="true"] { background: color-mix(in srgb, var(--secondary-container) 60%, transparent); }
+.opt.was-right { border-color: var(--success); background: color-mix(in srgb, var(--success-container) 55%, transparent); }
+
+/* Hints are the warning family wherever they appear. */
+.hintbox { background: color-mix(in srgb, var(--warning-container) 45%, transparent); border-left: 4px solid var(--warning);
+  border-radius: var(--r-md); padding: 12px 16px; }
+.tip { background: color-mix(in srgb, var(--secondary-container) 50%, transparent); border-left-color: var(--primary); }
+.banner { background: color-mix(in srgb, var(--warning-container) 55%, transparent); color: var(--on-warning-container); border-radius: var(--r-md); }
+.banner.done { background: color-mix(in srgb, var(--success-container) 55%, transparent); color: var(--on-success-container); }

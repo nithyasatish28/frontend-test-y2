@@ -34,12 +34,18 @@ export function mount(view, ctx, owner) {
   const draw = () => {
     $("[data-cards]").innerHTML = sets.length ? sets.map(s => {
       const qs = s.questions || [], counts = {};
-      qs.forEach(q => { const k = q.type === "code" ? (q.lang === "python" ? "Python" : q.lang === "terminal" ? "terminal" : q.lang === "react" ? "React" : "JavaScript") + " code" : (TYPE_NAMES[q.type] || q.type); counts[k] = (counts[k] || 0) + 1; });
+      // Each kind of question gets its own colour on the card, so a set's shape reads at a glance.
+      const TONE = { mcq: "mcq", blanks: "blanks", code: "code", subjective: "written" };
+      qs.forEach(q => {
+        const k = q.type === "code" ? (q.lang === "python" ? "Python" : q.lang === "terminal" ? "terminal" : q.lang === "react" ? "React" : "JavaScript") + " code" : (TYPE_NAMES[q.type] || q.type);
+        counts[k] = counts[k] || { n: 0, tone: TONE[q.type] || "" };
+        counts[k].n += 1;
+      });
       return `<a class="set-card" href="#/questions/${esc(s.id)}"><h3>${esc(s.title || "Untitled")}</h3>
         <div class="meta">${qs.length} question${qs.length === 1 ? "" : "s"} · ${s.minutes || 45} min${s.updatedAt ? " · edited " + day(s.updatedAt) : ""}${
           ctx.role === "super" && s.ownerUid && s.ownerUid !== ctx.user.uid ? ` · <b>${esc(s.ownerName || "another instructor")}</b>` : ""}</div>
         ${s.description ? `<div>${esc(s.description)}</div>` : ""}
-        <div class="meta">${Object.entries(counts).map(([k, n]) => `<span${/code$/.test(k) ? ' class="code"' : ""}>${n} ${esc(k)}</span>`).join("")}</div></a>`;
+        <div class="meta">${Object.entries(counts).map(([k, c]) => `<span class="${c.tone}">${c.n} ${esc(k)}</span>`).join("")}</div></a>`;
     }).join("") : `<div class="card"><p style="margin:0">Setting up your question sets…</p></div>`;
   };
   let seeding = false;

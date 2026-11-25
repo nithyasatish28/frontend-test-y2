@@ -66,3 +66,13 @@ for (const sel of [".page-head h1", "table.grid th", ".set-card:hover"]) {
   const inBase = new RegExp("^\\" + sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\{", "m").test(base);
   is(`${sel} is defined once, after the file that would override it`, inBase, false);
 }
+
+// ── colour that means something ──
+const student = css["student.css"];
+is("each kind of question has its own colour", [".pill.q-mcq", ".pill.q-blanks", ".pill.q-code", ".pill.q-subjective"].every(k => base.includes(k)), true);
+is("and it runs down the edge of the card", /\.qcard:has\(\.q-code\)/.test(base), true);
+is("the numbers on the live page are colour-coded", [".tile.t-info", ".tile.t-good", ".tile.t-primary", ".tile.t-tertiary"].every(k => admin.includes(k)), true);
+is("people get initials in a colour of their own", /\.avatar\.tone-5/.test(admin), true);
+is("the header carries the brand colours", /\.top \{[^}]*linear-gradient/s.test(base), true);
+is("progress looks like progress", /\.bar > \* \{[^}]*linear-gradient/s.test(student), true);
+is("the tone families all come from tokens", /--tone: var\(--info\)/.test(admin), true);

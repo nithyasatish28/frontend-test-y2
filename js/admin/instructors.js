@@ -63,6 +63,18 @@ export function mount(view, ctx, uid) {
   };
 
   const roleOf = a => (a.role === "super" || a.id === ctx.ownerUid ? "super" : "instructor");
+
+// Initials in a colour of their own, so a list of names is scannable rather than a wall of text.
+// The colour comes from the name itself, so it is the same every time it is drawn.
+const AVATAR_TONES = 6;
+function avatar(a) {
+  const who = String(a.name || a.email || "?").trim();
+  const initials = who.split(/[\s.@_-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
+  let h = 0;
+  for (let i = 0; i < who.length; i++) h = (h * 31 + who.charCodeAt(i)) >>> 0;
+  return `<span class="avatar tone-${h % AVATAR_TONES}" aria-hidden="true">${esc(initials)}</span>`;
+}
+
   const drawAdmins = () => {
     const t = view.querySelector("[data-admins]");
     const rows = admins.slice().sort((a, b) =>
@@ -72,7 +84,7 @@ export function mount(view, ctx, uid) {
       <tbody>${rows.map(a => {
         const self = a.id === ctx.user?.uid, sup = roleOf(a) === "super";
         return `<tr>
-          <td><a href="#/instructors/${esc(a.id)}"><b>${esc(a.name || "—")}</b></a>${self ? ` <span class="spill done">you</span>` : ""}</td>
+          <td><a class="person" href="#/instructors/${esc(a.id)}">${avatar(a)}<b>${esc(a.name || "—")}</b></a>${self ? ` <span class="spill done">you</span>` : ""}</td>
           <td class="mono">${esc(a.email || "")}</td>
           <td>${sup ? `<span class="spill live">super admin</span>` : `<span class="spill off">no</span>`}</td>
           <td style="text-align:right;white-space:nowrap">${self
