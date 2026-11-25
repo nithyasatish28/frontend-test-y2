@@ -118,7 +118,9 @@ h3 { font: var(--t-headline-md); }
 
 /* question */
 .qhead { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: .9rem; }
-.qcard h2 { font-weight: 800; font-size: 1.6rem; line-height: 1.15; margin: 10px 0 12px; text-wrap: balance; }
+.qcard h2 { font: var(--t-headline-md); margin: 10px 0 12px; text-wrap: balance; }
+/* With the title gone the question text leads, so the first line of it carries the weight. */
+.prompt > p:first-child { font: var(--t-title-lg); color: var(--on-surface); margin-top: 4px; text-wrap: pretty; }
 .prompt p { margin: 0 0 10px; max-width: 75ch; }
 .prompt ul, .prompt ol { margin: 0 0 10px; padding-left: 22px; }
 .tip { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; }
@@ -194,3 +196,54 @@ table.sc tr.part td { background: var(--paper); font-weight: 700; }
   border-radius: var(--r-md); width: 32px; height: 32px; display: inline-grid; place-items: center; padding: 0; flex: none; }
 .icon-btn.theme-toggle:hover { background: var(--surface-container-low); color: var(--ink); }
 .icon-btn.theme-toggle .material-symbols-outlined { font-size: 18px; }
+
+
+/* ─────────────────────────────────────────────────────────────────────
+   The detail the mock-ups carry: depth, hover, and colour that means
+   something. Everything here reads a token, so it holds in both themes.
+   ───────────────────────────────────────────────────────────────────── */
+
+:root {
+  --lift-1: 0 1px 2px color-mix(in srgb, var(--shadow) 6%, transparent),
+            0 1px 3px color-mix(in srgb, var(--shadow) 8%, transparent);
+  --lift-2: 0 4px 10px color-mix(in srgb, var(--shadow) 10%, transparent),
+            0 2px 4px color-mix(in srgb, var(--shadow) 6%, transparent);
+  --lift-3: 0 16px 40px color-mix(in srgb, var(--shadow) 18%, transparent);
+}
+
+body { background: var(--surface); }
+.top { box-shadow: var(--lift-1); border-bottom-color: color-mix(in srgb, var(--outline-variant) 60%, transparent); }
+.card, .qcard { box-shadow: var(--lift-1); }
+
+/* Nothing to show is a moment to explain, not an empty box. */
+td.empty, .empty { text-align: center; color: var(--muted); padding: 40px 20px; font: var(--t-body-md); }
+td.empty::before, .empty::before { content: "inbox"; font-family: "Material Symbols Outlined"; font-size: 32px;
+  display: block; margin: 0 auto 10px; color: var(--outline); }
+
+/* Status, in the colour of what it means. */
+.pill { gap: 5px; }
+.spill { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-full); padding: 3px 10px; font: var(--t-label-md); }
+.spill::before { content: ""; width: 6px; height: 6px; border-radius: var(--r-full); background: currentColor; flex: none; }
+.spill.live, .spill.running { background: var(--good-soft); color: var(--on-good-soft); }
+.spill.live::before { animation: beat 1.6s ease-in-out infinite; }
+@keyframes beat { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+/* Inputs answer the focus ring with the primary colour rather than a browser default. */
+.input:focus, .field input:focus, .field select:focus, .field textarea:focus {
+  outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Sheets and dialogs sit above a blurred page, as the mock-ups show them. */
+.overlay { backdrop-filter: blur(3px); }
+.sheet { box-shadow: var(--lift-3); border: 1px solid color-mix(in srgb, var(--outline-variant) 50%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .set-card, .set-card::after, .btn, table.grid tr.click { transition: none; }
+  .set-card:hover { transform: none; }
+  .spill.live::before { animation: none; }
+}
+
+/* Nav tabs sit their icon beside the label. */
+.tab { display: inline-flex; align-items: center; gap: 7px; }
+.tab .material-symbols-outlined { font-size: 18px; }

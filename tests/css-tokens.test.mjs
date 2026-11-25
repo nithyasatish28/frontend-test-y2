@@ -50,3 +50,19 @@ for (const [f, text] of Object.entries(css)) {
   }
 }
 is("no stylesheet hard-codes a one-theme colour", sins, []);
+
+// ── the reskin's own promises ──
+const base = css["base.css"], admin = css["admin.css"];
+is("cards have depth", /--lift-1:/.test(base) && /box-shadow: var\(--lift-1\)/.test(base), true);
+is("a clickable card answers the mouse", /\.set-card:hover \{[^}]*--primary/.test(admin), true);
+is("every card carries the arrow the designs show", /\.set-card::after \{[^}]*arrow_forward/s.test(admin), true);
+is("an empty table explains itself", /td\.empty::before/.test(base), true);
+is("a running test has a pulse", /\.spill\.live::before \{[^}]*animation/s.test(admin), true);
+is("motion is dropped for anyone who asks", (base + admin).includes("prefers-reduced-motion"), true);
+is("the question itself leads, now the title has gone", /\.prompt > p:first-child \{[^}]*--t-title-lg/s.test(base), true);
+
+// the rules that moved to admin.css must not still be in base.css, where the cascade would lose them
+for (const sel of [".page-head h1", "table.grid th", ".set-card:hover"]) {
+  const inBase = new RegExp("^\\" + sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\{", "m").test(base);
+  is(`${sel} is defined once, after the file that would override it`, inBase, false);
+}

@@ -59,3 +59,8 @@ is("the note is shown", card.textContent.includes("what about redrawing"), true)
 is("scores the mark, less the hint", entryPoints(entry, session, q), 3);
 is("no longer pending", stats(session, { w1: entry }).pending, 0);
 
+
+// The title was dropped from the question card: the question itself is the heading now.
+const qsrc = (await import("node:fs")).readFileSync(new URL("../js/ui/question.js", import.meta.url), "utf8");
+is("no title on the card", /<h2>\$\{esc\(q\.title\)\}<\/h2>/.test(qsrc), false);
+is("the question text is still there", qsrc.includes('<div class="prompt">${markdown(q.prompt)}</div>'), true);

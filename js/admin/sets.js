@@ -39,7 +39,7 @@ export function mount(view, ctx, owner) {
         <div class="meta">${qs.length} question${qs.length === 1 ? "" : "s"} · ${s.minutes || 45} min${s.updatedAt ? " · edited " + day(s.updatedAt) : ""}${
           ctx.role === "super" && s.ownerUid && s.ownerUid !== ctx.user.uid ? ` · <b>${esc(s.ownerName || "another instructor")}</b>` : ""}</div>
         ${s.description ? `<div>${esc(s.description)}</div>` : ""}
-        <div class="meta">${Object.entries(counts).map(([k, n]) => `${n} ${esc(k)}`).join(" · ")}</div></a>`;
+        <div class="meta">${Object.entries(counts).map(([k, n]) => `<span${/code$/.test(k) ? ' class="code"' : ""}>${n} ${esc(k)}</span>`).join("")}</div></a>`;
     }).join("") : `<div class="card"><p style="margin:0">Setting up your question sets…</p></div>`;
   };
   let seeding = false;
