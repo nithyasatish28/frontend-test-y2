@@ -15,7 +15,7 @@
 //     correctly, so re-grading agrees with them. This finds made-up marks, not recovered keys.
 import { mcqRight, blanksMarks, stats } from "../lib/grade.js";
 import { checkCode } from "../runner/index.js";
-import { esc, fmtPts, csvLine, download, confirmClick, toast } from "../lib/util.js";
+import { esc, fmtPts, csvLine, download, confirmClick, toast, promptLine } from "../lib/util.js";
 import { dialog } from "./dialog.js";
 
 const LETTERS = "ABCDEFGH";
@@ -159,7 +159,7 @@ export function regradeDialog(ctx, sid, session, attempts, { canApply = false } 
         ${session.questions.length} question${session.questions.length === 1 ? "" : "s"} again from the answers themselves
         and lists anything that disagrees. <b>Nothing is changed</b> unless you press Apply afterwards.</p>
       <label class="field"><span>&nbsp;</span><span class="switch"><input type="checkbox" data-code> Re-run code tests too</span></label>
-      <p class="note" style="margin:-6px 0 0">Code tests are slower: every student’s saved code runs in this browser, Python included.</p>
+      <p class="note">Code tests are slower: every student’s saved code runs in this browser, Python included.</p>
       <p class="note">Hints can’t be checked. ${canApply ? "" : "Corrections can only be written once the test has ended."}</p>`;
     foot.innerHTML = `<button class="btn ghost" data-close="" type="button">Cancel</button><button class="btn" data-go type="button">Start</button>`;
     foot.querySelector("[data-go]").addEventListener("click", () => run(!!body.querySelector("[data-code]").checked));
@@ -188,7 +188,7 @@ export function regradeDialog(ctx, sid, session, attempts, { canApply = false } 
     const fixable = rows.filter(r => r.fixes.length);
     body.innerHTML = `
       <h2>${bad.length ? `${bad.length} student${bad.length === 1 ? "" : "s"} to look at` : "Every mark agrees"}</h2>
-      <div class="tiles" style="margin:12px 0 16px">
+      <div class="tiles">
         <div class="tile"><b>${rows.length}</b><span>students checked</span></div>
         <div class="tile"><b>${answers}</b><span>answers marked again</span></div>
         <div class="tile ${bad.length ? "warn" : ""}"><b>${bad.length}</b><span>with a mark that disagrees</span></div>
@@ -205,11 +205,11 @@ export function regradeDialog(ctx, sid, session, attempts, { canApply = false } 
           <td class="n">${k ? "" : `${fmtPts(r.saved.score)} → <b>${fmtPts(r.true_.score)}</b>`}</td>
         </tr>`).join("")).join("")}</tbody></table></div>`
         : `<p>${exam ? "No answers needed marking." : `All ${answers} answers were marked again and every saved mark matches${codeTests ? ", code tests included" : ""}.`}</p>`}
-      ${unchecked ? `<p class="note" style="margin-top:12px">${unchecked} answer${unchecked === 1 ? "" : "s"} couldn’t be checked${codeTests ? "" : " — code tests weren’t re-run"}. They’re in the CSV report.</p>` : ""}`;
+      ${unchecked ? `<p class="note">${unchecked} answer${unchecked === 1 ? "" : "s"} couldn’t be checked${codeTests ? "" : " — code tests weren’t re-run"}. They’re in the CSV report.</p>` : ""}`;
     foot.innerHTML =
       `<button class="btn ghost" data-csv type="button">Download report (CSV)</button>` +
       (fixable.length && canApply ? `<button class="btn ${exam ? "" : "danger"}" data-apply type="button">${exam ? `Write ${fixable.length} student${fixable.length === 1 ? "'s" : "s'"} marks` : `Apply ${fixable.length} correction${fixable.length === 1 ? "" : "s"}`}</button>` : "") +
-      (fixable.length && !canApply ? `<span class="note" style="margin-right:auto">End the test to write corrections.</span>` : "") +
+      (fixable.length && !canApply ? `<span class="note foot-note">End the test to write corrections.</span>` : "") +
       `<button class="btn" data-close="" type="button">Close</button>`;
     foot.querySelector("[data-csv]").addEventListener("click", () => csvReport(session, rows));
     foot.querySelector("[data-apply]")?.addEventListener("click", e => confirmClick(e.currentTarget, async () => {
@@ -228,11 +228,11 @@ export function regradeDialog(ctx, sid, session, attempts, { canApply = false } 
 }
 
 function csvReport(session, rows) {
-  const lines = [csvLine(["Student", "Question", "Title", "Type", "Saved mark", "Marked again", "Result", "Why", "Saved score", "Score after"])];
+  const lines = [csvLine(["Student", "Question", "What was asked", "Type", "Saved mark", "Marked again", "Result", "Why", "Saved score", "Score after"])];
   for (const r of rows) {
     for (const i of r.items) {
       if (i.status === "agrees") continue;
-      lines.push(csvLine([r.attempt.name, i.q.label, i.q.title, i.q.type, markName(i.saved), markName(i.computed), i.status, i.why, r.saved.score, r.true_.score]));
+      lines.push(csvLine([r.attempt.name, i.q.label, promptLine(i.q.prompt, 90), i.q.type, markName(i.saved), markName(i.computed), i.status, i.why, r.saved.score, r.true_.score]));
     }
   }
   const base = (session.title || "session").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").toLowerCase();

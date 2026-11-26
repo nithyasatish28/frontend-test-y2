@@ -101,7 +101,7 @@ export async function importOld(ctx) {
   const d = dialog(`
     <div class="dlg-body">
       <h2>Import results from the old app</h2>
-      <p class="note" style="margin-top:0">Each import becomes a past session here, with the same 27 questions, so you can open it like any other session.</p>
+      <p class="note">Each import becomes a past session here, with the same 27 questions, so you can open it like any other session.</p>
       <div class="seg" role="group"><button type="button" data-src="sheet" aria-pressed="true">From the Google Sheet</button><button type="button" data-src="csv" aria-pressed="false">From downloaded CSV files</button></div>
       <div data-pane="sheet">
         <label class="field"><span>Old Apps Script web app URL</span><input class="mono" data-url value="${esc(OLD_URL)}"></label>

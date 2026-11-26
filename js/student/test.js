@@ -288,10 +288,10 @@ export class Test {
     const written = s.questions.some(q => q.type === "subjective");
     const unmarked = s.examMode && !s.resultsReleased;
     lg.innerHTML = (unmarked
-      ? `<span><b style="color:var(--good)">Green</b> answered · nothing is marked until your instructor releases the results</span>`
-      : `<span><b style="color:var(--good)">Green</b> ${written ? "correct or handed in" : "correct"} · <b style="color:var(--bad)">red</b> wrong</span>`
-        + (written ? `<span><b style="color:var(--good)">✓</b> marked by your instructor</span>` : ""))
-      + `<span><b style="color:var(--hint)">●</b> hint opened</span>`;
+      ? `<span><b class="is-good">Green</b> answered · nothing is marked until your instructor releases the results</span>`
+      : `<span><b class="is-good">Green</b> ${written ? "correct or handed in" : "correct"} · <b class="is-bad">red</b> wrong</span>`
+        + (written ? `<span><b class="is-good">✓</b> marked by your instructor</span>` : ""))
+      + `<span><b class="is-hint">●</b> hint opened</span>`;
     box.append(lg);
     el("scoreTop").textContent = s.examMode && !s.resultsReleased ? "–" : fmtPts(stats(s, this.A.q).score);
   }
@@ -323,7 +323,7 @@ export class Test {
     const s = this.session, st = stats(s, this.A.q), pen = s.hintPenalty ?? 0.5;
     // An exam shows nothing until the instructor has marked it and released the results.
     const hidden = s.examMode && !s.resultsReleased;
-    el("bigScore").innerHTML = hidden ? `<span class="note" style="font-size:1rem">Not marked yet</span>` : `${fmtPts(st.score)}<small> / ${fmtPts(st.max)}</small>`;
+    el("bigScore").innerHTML = hidden ? `<span class="not-yet">Not marked yet</span>` : `${fmtPts(st.score)}<small> / ${fmtPts(st.max)}</small>`;
     el("stCorrect").textContent = hidden ? st.done : st.correct;
     el("stCorrectLabel").textContent = hidden ? "answered" : "correct";
     el("stHints").textContent = st.hints; el("stHintsLabel").textContent = `hints (−${fmtPts(pen)} each)`;
@@ -375,7 +375,7 @@ export class Test {
     for (const sec of s.sections) {
       const qs = s.questions.filter(q => q.sectionKey === sec.key), done = qs.filter(q => isDone(q, this.A.q[q.id], s)).length;
       if (!qs.length) continue;
-      rows += `<tr><td>Part ${sec.key} · ${esc(sec.title)}</td><td class="n">${done} / ${qs.length}</td><td style="width:45%"><div class="bar"><i style="width:${(done / qs.length) * 100}%"></i></div></td></tr>`;
+      rows += `<tr><td>Part ${sec.key} · ${esc(sec.title)}</td><td class="n">${done} / ${qs.length}</td><td class="barcell"><div class="bar"><i style="width:${(done / qs.length) * 100}%"></i></div></td></tr>`;
     }
     el("paceTable").innerHTML = rows + "</tbody>";
   }

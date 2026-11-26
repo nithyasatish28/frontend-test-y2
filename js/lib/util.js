@@ -19,6 +19,21 @@ export const uid = (n = 12) => {
 };
 
 // "Priya  Rao" → "priya-rao". Keeps letters from any script.
+// What a question is called, now that questions have no titles of their own: the first line of
+// the question itself, with its Markdown taken off. Used in the editor's list, in marking, and in
+// the regrade export — so one question reads the same everywhere it is named.
+export const promptLine = (text, max = 64) => {
+  const body = String(text || "").replace(/```[\s\S]*?```/g, " ");
+  const first = body.split("\n").map(l => l.trim()).find(Boolean) || "";
+  const flat = first
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[*_`>#]/g, "")
+    .replace(/^\s*[-+]\s+|^\s*\d+\.\s+/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return flat.length > max ? flat.slice(0, max - 1).trimEnd() + "\u2026" : flat;
+};
+
 export const nameKey = name => String(name).normalize("NFKC").toLowerCase().trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 60);
 
 export function debounce(fn, ms) {

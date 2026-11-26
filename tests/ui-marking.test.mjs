@@ -7,8 +7,8 @@ const { publishSet, stats } = await import("../js/lib/grade.js");
 
 
 const set = { sections: [{ id: "s1", title: "Written" }], questions: [
-  { id: "w1", section: "s1", type: "subjective", title: "Why state", prompt: "Explain why.", expected: "MY MARKING NOTES", points: 5 },
-  { id: "w2", section: "s1", type: "subjective", title: "Debugging", prompt: "Your steps?", expected: "notes 2", points: 4 },
+  { id: "w1", section: "s1", type: "subjective", prompt: "Explain **why** state is needed.", expected: "MY MARKING NOTES", points: 5 },
+  { id: "w2", section: "s1", type: "subjective", prompt: "What were your debugging steps?", expected: "notes 2", points: 4 },
 ] };
 const session = { ...publishSet(set, "salt"), salt: "salt", points: 1, hintPenalty: 0.5, id: "sess1", setId: "set1" };
 
@@ -37,7 +37,7 @@ markingDialog(ctx, "sess1", session, rows, { ended: false });
 await new Promise(r => setTimeout(r, 10));        // the notes are fetched, then it redraws
 let dlg = document.querySelector("dialog.dlg");
 is("the dialog opened", !!dlg, true);
-is("shows the first question", dlg.textContent.includes("Why state"), true);
+is("names the question by the question itself", dlg.textContent.includes("Explain why state is needed."), true);
 is("shows MY marking notes", dlg.textContent.includes("MY MARKING NOTES"), true);
 is("and the student never could have", JSON.stringify(session.questions).includes("MY MARKING NOTES"), false);
 is("lists the submitted students who wrote", [...dlg.querySelectorAll(".markrow .who b")].map(b => b.textContent), ["Radhika", "Tejas"]);
@@ -79,7 +79,7 @@ is("...and says so", first.querySelector("[data-state]").textContent.includes("b
 
 // ── move to the next question ──
 dlg.querySelector("[data-next]").click();
-is("second question opens", dlg.textContent.includes("Debugging"), true);
+is("second question opens", dlg.textContent.includes("What were your debugging steps?"), true);
 is("out of 4 marks this time", dlg.textContent.includes("4 marks"), true);
 is("only Tejas answered it", [...dlg.querySelectorAll(".markrow .who b")].map(b => b.textContent), ["Tejas"]);
 

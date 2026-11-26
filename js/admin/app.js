@@ -82,7 +82,12 @@ function route() {
   const h = location.hash.replace(/^#\/?/, "") || "live";
   const [page, id] = h.split("/");
   stop();
-  document.querySelectorAll("#nav [data-tab]").forEach(a => a.classList.toggle("on", a.dataset.tab === (page === "session" ? "sessions" : page)));
+  document.querySelectorAll("#nav [data-tab]").forEach(a => {
+    const on = a.dataset.tab === (page === "session" ? "sessions" : page);
+    a.classList.toggle("on", on);
+    // These are links to pages, not tabs over panels, so aria-current is what says where you are.
+    if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
   const view = el("view");
   if (page === "sessions") cleanup = sessions.mount(view, ctx);
   else if (page === "session" && id) cleanup = live.mount(view, ctx, id);

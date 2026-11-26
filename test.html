@@ -22,6 +22,7 @@
 <script type="module" src="js/student/app.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to the question</a>
 <div class="demo-bar" id="demoBar" hidden>Demo mode: everything is saved in this browser only.</div>
 <header class="top">
   <div class="top-inner">
@@ -41,13 +42,13 @@
 </header>
 <div class="banner" id="banner" hidden></div>
 
-<main class="wrap">
-  <section id="view-test" class="test" hidden>
+<main class="wrap" id="main">
+  <section id="view-test" class="test" role="tabpanel" aria-labelledby="tab-test" hidden>
     <aside class="qlist" id="qlist" aria-label="Questions"></aside>
     <article class="qcard" id="qcard" aria-live="polite"></article>
   </section>
 
-  <section id="view-scores" hidden>
+  <section id="view-scores" role="tabpanel" aria-labelledby="tab-scores" hidden>
     <div class="board">
       <div class="qcard">
         <div class="qhead"><span class="pill">Your score</span></div>
@@ -66,14 +67,14 @@
     </div>
   </section>
 
-  <section id="view-timer" hidden>
+  <section id="view-timer" role="tabpanel" aria-labelledby="tab-timer" hidden>
     <div class="board">
       <div class="qcard timer-card">
         <svg class="ring" viewBox="0 0 260 260" aria-hidden="true">
-          <circle cx="130" cy="130" r="112" fill="none" stroke="#e3e9e6" stroke-width="18"/>
-          <circle id="ringArc" cx="130" cy="130" r="112" fill="none" stroke="#0f7a5c" stroke-width="18" stroke-linecap="round" transform="rotate(-90 130 130)" stroke-dasharray="703.7" stroke-dashoffset="0"/>
-          <text id="ringText" x="130" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="38" font-weight="700" fill="#17201d">–</text>
-          <text x="130" y="172" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="14" fill="#5d6965">left</text>
+          <circle class="ring-track" cx="130" cy="130" r="112" fill="none" stroke-width="18"/>
+          <circle class="ring-arc" id="ringArc" cx="130" cy="130" r="112" fill="none" stroke-width="18" stroke-linecap="round" transform="rotate(-90 130 130)" stroke-dasharray="703.7" stroke-dashoffset="0"/>
+          <text class="ring-time" id="ringText" x="130" y="140" text-anchor="middle">–</text>
+          <text class="ring-label" x="130" y="172" text-anchor="middle">left</text>
         </svg>
         <div class="facts">
           <div><b id="tStart">–</b><span>Started at</span></div>

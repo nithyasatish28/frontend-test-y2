@@ -39,6 +39,28 @@
   --t-mono-sm: 400 12px/18px var(--f-mono);
   --ls-mono-sm: 0px;
 
+  /* A page title that fits the screen it is on, so there is no breakpoint to maintain. */
+  --t-page-title: 600 clamp(24px, 1.1rem + 1.6vw, 32px)/1.15 var(--f-display);
+  --ls-page-title: -0.4px;
+  --t-section: 600 17px/24px var(--f-headline);
+  /* An eyebrow: the small capitals above a heading or over a group of fields. */
+  --t-eyebrow: 600 11px/14px var(--f-label);
+  --ls-eyebrow: 0.7px;
+
+  /* space — one scale, so every gap in the app is a multiple of 4 */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 48px;
+
+  /* How far down the sticky header reaches. Anything that sticks underneath it starts here,
+     so there is one number to change rather than one per panel. */
+  --head-h: 102px;
+
   /* shape */
   --r-sm: 4px;
   --r-base: 6px;
@@ -110,6 +132,8 @@
   --shadow: #000000;
   --scrim: #000000;
 }
+
+@media (max-width: 640px) { :root { --head-h: 96px; } }
 
 /* The toggle, when it has been used. */
 :root[data-theme="dark"] {

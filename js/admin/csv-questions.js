@@ -6,8 +6,8 @@
 //               and "written"/"essay" also mean subjective)
 //   points      optional: this question's points (empty = the set's default)
 //   language    mcq/blanks: js, python, shell or text (for colouring)   code: js, react, python or terminal
-//   title       a few words
-//   question    what students read (Markdown: **bold**, `code`, - lists)
+//   question    what students read (Markdown: **bold**, `code`, - lists). Questions have no separate
+//               title: the first line of the question is what names it in the editor.
 //   code        mcq: code shown above the options · blanks: code with __1__, __2__ … · code: the starter code
 //               subjective: anything to read above the answer box (optional)
 //   solution    subjective: your marking notes. Only you ever see them.
@@ -31,7 +31,7 @@ import { DEFAULT_TERMINAL } from "../runner/terminal.js";
 import { parseCSV } from "./import-old.js";
 import { dialog } from "./dialog.js";
 
-export const COLUMNS = ["part", "type", "points", "language", "title", "question", "code", "option_a", "option_b", "option_c", "option_d", "option_e", "option_f",
+export const COLUMNS = ["part", "type", "points", "language", "question", "code", "option_a", "option_b", "option_c", "option_d", "option_e", "option_f",
   "answer", "any_order", "solution", "tests", "setup", "preview", "input", "hint"];
 const LETTERS = "ABCDEF";
 const OPS_OUT = { equals: "equals", includes: "contains", matches: "matches", truthy: "is true", source: "code matches" };
@@ -44,7 +44,7 @@ export function setToRows(set) {
   const secTitle = id => (set.sections.find(s => s.id === id) || {}).title || "";
   return set.questions.map(q => {
     const r = Object.fromEntries(COLUMNS.map(c => [c, ""]));
-    Object.assign(r, { part: secTitle(q.section), type: q.type, points: q.points ?? "", title: q.title || "", question: q.prompt || "", hint: q.hint || "" });
+    Object.assign(r, { part: secTitle(q.section), type: q.type, points: q.points ?? "", question: q.prompt || "", hint: q.hint || "" });
     if (q.type === "subjective") {
       Object.assign(r, { language: q.codeLang || "text", code: q.code || "", solution: q.expected || "", preview: q.guidance || "" });
     } else if (q.type === "mcq") {
@@ -88,7 +88,7 @@ function normType(v) {
 export function rowsToSet(table) {
   const head = (table[0] || []).map(h => String(h).trim().toLowerCase().replace(/\s+/g, "_"));
   const col = name => head.indexOf(name);
-  if (col("type") === -1 || col("title") === -1) throw new Error("This doesn’t look like the question template: it needs at least the columns type and title. Download the template to see the layout.");
+  if (col("type") === -1 || (col("question") === -1 && col("title") === -1)) throw new Error("This doesn’t look like the question template: it needs at least the columns type and question. Download the template to see the layout.");
   const get = (r, name) => { const i = col(name); return i === -1 ? "" : String(r[i] ?? "").replace(/\r\n/g, "\n"); };
   const sections = [], questions = [], problems = [];
   const sectionFor = title => {
@@ -102,14 +102,15 @@ export function rowsToSet(table) {
     if (!r.some(x => String(x).trim())) return;
     const type = normType(get(r, "type"));
     if (!type) { problems.push(`Row ${rowNo}: type “${get(r, "type")}” isn’t mcq, blanks, code or subjective, so it was skipped.`); return; }
-    const q = { id: "q" + randomId(8), section: sectionFor(get(r, "part")), type, title: get(r, "title").trim(), prompt: get(r, "question").trim(), hint: get(r, "hint").trim() };
-    if (!q.title) problems.push(`Row ${rowNo}: has no title.`);
+    const asked = get(r, "question").trim(), oldTitle = get(r, "title").trim();
+    const q = { id: "q" + randomId(8), section: sectionFor(get(r, "part")), type,
+      prompt: asked || oldTitle, hint: get(r, "hint").trim() };
+    if (!q.prompt) problems.push(`Row ${rowNo}: has nothing in the question column, so students would see an empty question.`);
     const pts = get(r, "points").trim();
     if (pts) { if (Number(pts) > 0) q.points = Number(pts); else problems.push(`Row ${rowNo}: points “${pts}” isn’t a number above 0, so the set’s default was used.`); }
     if (type === "subjective") {
       Object.assign(q, { code: get(r, "code"), codeLang: get(r, "language").trim() || "text",
         expected: get(r, "solution"), guidance: get(r, "preview").trim(), rows: 8 });
-      if (!q.prompt) problems.push(`Row ${rowNo}: a written answer needs a question, so it was left empty.`);
     } else if (type === "mcq") {
       q.code = get(r, "code").replace(/\s+$/, ""); q.codeLang = normLang(get(r, "language"), false);
       q.options = "abcdef".split("").map(l => get(r, "option_" + l).trim()).filter(Boolean);
@@ -152,42 +153,42 @@ export function rowsToSet(table) {
 
 /* ─────────── the template ─────────── */
 const EXAMPLES = [
-  { part: "Multiple choice", type: "mcq", language: "js", title: "Destructuring an object", question: "What is `price` after this line?",
+  { part: "Multiple choice", type: "mcq", language: "js", question: "What is `price` after this line?",
     code: 'const { name, price } = { name: "Dosa", price: 60 };', option_a: "`undefined`", option_b: "`60`", option_c: '`"price"`', option_d: "An error", answer: "B",
     hint: "Destructuring pulls out each property by its name." },
-  { part: "Multiple choice", type: "mcq", language: "python", title: "range", question: "Which numbers does this print?",
+  { part: "Multiple choice", type: "mcq", language: "python", question: "Which numbers does this print?",
     code: "for i in range(1, 4):\n    print(i)", option_a: "0, 1, 2, 3", option_b: "1, 2, 3", option_c: "1, 2, 3, 4", answer: "B" },
-  { part: "Fill in the blanks", type: "blanks", language: "js", title: "useState", question: "A like button that starts at 0 and goes up by 1.",
+  { part: "Fill in the blanks", type: "blanks", language: "js", question: "A like button that starts at 0 and goes up by 1.",
     code: 'import { __1__ } from "react";\n\nfunction LikeButton() {\n  const [likes, __2__] = useState(__3__);\n  return <button onClick={() => setLikes(__4__)}>❤️ {likes}</button>;\n}',
     answer: "useState ;; setLikes ;; 0 ;; likes + 1 OR 1 + likes" },
-  { part: "Fill in the blanks", type: "blanks", language: "js", title: "Destructuring", question: "Fill in the blanks so the console shows `Kavya C`.",
+  { part: "Fill in the blanks", type: "blanks", language: "js", question: "Fill in the blanks so the console shows `Kavya C`.",
     code: 'const student = { name: "Kavya", block: "C" };\nconst { __1__, __2__ } = student;\nconsole.log(name, block);', answer: "name OR block ;; name OR block", any_order: "yes" },
-  { part: "Write the code", type: "code", points: 3, language: "js", title: "Cheap titles",
+  { part: "Write the code", type: "code", points: 3, language: "js",
     question: "Write `cheapTitles(products, maxPrice)`. It gives back a **new array** with the title of every product whose price is ≤ `maxPrice`.",
     code: "function cheapTitles(products, maxPrice) {\n  // your code\n}\n",
     solution: "function cheapTitles(products, maxPrice) {\n  return products.filter(p => p.price <= maxPrice).map(p => p.title);\n}\n",
-    setup: 'const products = [{ title: "Notebook", price: 40 }, { title: "Backpack", price: 900 }, { title: "Pen", price: 10 }];',
+    setup: 'const products = [{ price: 40 }, { price: 900 }, { price: 10 }];',
     tests: 'cheapTitles(products, 50) → ["Notebook", "Pen"] | cheapTitles(products, 50) | equals | ["Notebook", "Pen"]\nNothing cheap enough → [] | cheapTitles(products, 5) | equals | []\nA price equal to maxPrice counts | cheapTitles(products, 40) | equals | ["Notebook", "Pen"] | Got {got}. Use <= so 40 counts.' },
-  { part: "Write the code", type: "code", language: "react", title: "A greeting card", preview: "App",
+  { part: "Write the code", type: "code", language: "react", preview: "App",
     question: "Write `Greeting` that shows `Hello, {name}!` in an `<h2>`, using the `name` prop. Use it in `App`.",
     code: "function Greeting(/* props */) {\n  return <h2></h2>;\n}\n\nfunction App() {\n  return <Greeting name=\"Priya\" />;\n}\n",
     solution: "function Greeting({ name }) {\n  return <h2>Hello, {name}!</h2>;\n}\n\nfunction App() {\n  return <Greeting name=\"Priya\" />;\n}\n",
     tests: 'Shows the name | (await render(Greeting, { name: "Ada" })).texts("h2") | equals | ["Hello, Ada!"]\nUses destructuring | | code matches | Greeting\\s*\\(\\s*\\{ | Write function Greeting({ name }).' },
-  { part: "Write the code", type: "code", language: "python", title: "Add two numbers", input: "3\n4",
+  { part: "Write the code", type: "code", language: "python", input: "3\n4",
     question: "Read two numbers with `input()` and print `Sum: 7`.",
     code: 'a = input("First number: ")\n', solution: 'a = int(input("First number: "))\nb = int(input("Second number: "))\nprint("Sum:", a + b)\n',
     tests: 'With 3 and 4 | OUTPUT | contains | Sum: 7\nWith 10 and -2 | run("10\\n-2") | contains | Sum: 8\nUses int() | | code matches | \\bint\\s*\\( | Turn the text into a number with int().' },
-  { part: "Debugging", type: "code", language: "python", title: "Counting vowels",
+  { part: "Debugging", type: "code", language: "python",
     question: "`count_vowels(\"banana\")` should be 3. Fix the **one line** that is wrong.",
     code: 'def count_vowels(word):\n    count = 0\n    for letter in word:\n        if letter in "aeiou":\n            count = 1\n    return count\n',
     solution: 'def count_vowels(word):\n    count = 0\n    for letter in word:\n        if letter in "aeiou":\n            count = count + 1\n    return count\n',
     tests: 'banana → 3 | count_vowels("banana") | equals | 3\nsky → 0 | count_vowels("sky") | equals | 0',
     hint: "count = 1 sets it to 1 every time." },
-  { part: "Debugging", type: "code", language: "terminal", title: "Run the app",
+  { part: "Debugging", type: "code", language: "terminal",
     question: "You are in **Desktop**. Your Vite app is in `Desktop/frontend/canteen-react`. Go into it, install the packages and start it.",
     code: "# You are in: Desktop\n", solution: "cd frontend/canteen-react\nnpm install\nnpm run dev\n",
     setup: '{"start": "Desktop", "app": "Desktop/frontend/canteen-react", "script": "dev"}' },
-  { part: "Written answers", type: "subjective", points: 5, language: "text", title: "Why state, not a variable",
+  { part: "Written answers", type: "subjective", points: 5, language: "text",
     question: "A counter built with a plain `let` variable doesn’t update on screen, but `useState` does. Explain why, in your own words.",
     preview: "Four or five sentences is plenty.",
     solution: "Full marks: says React re-runs the component to draw it, that a plain variable is thrown away and re-made each time, and that setting state is what asks React to draw again. Half marks for one of the three." },
@@ -205,7 +206,7 @@ export async function uploadCSV(ctx, file) {
   const d = dialog(`
     <div class="dlg-body">
       <h2>New question set from ${esc(file.name)}</h2>
-      <p style="margin-top:0">Found <b>${questions.length} question${questions.length === 1 ? "" : "s"}</b> in ${sections.length} part${sections.length === 1 ? "" : "s"}
+      <p>Found <b>${questions.length} question${questions.length === 1 ? "" : "s"}</b> in ${sections.length} part${sections.length === 1 ? "" : "s"}
         (${[["mcq", "multiple choice"], ["blanks", "blanks"], ["code", "code"], ["subjective", "written"]]
             .filter(([t]) => byType(t)).map(([t, name]) => `${byType(t)} ${name}`).join(" · ") || "none of a known type"}).</p>
       ${problems.length ? `<div class="issues"><b>Check these after importing</b> (they’re also flagged in the editor):<ul>${problems.slice(0, 10).map(p => `<li>${esc(p)}</li>`).join("")}${problems.length > 10 ? `<li>…and ${problems.length - 10} more</li>` : ""}</ul></div>` : ""}

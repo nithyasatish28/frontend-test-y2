@@ -15,11 +15,13 @@ export const isWorkEmail = e => {
   return /^[^@\s]+@[^@\s]+$/.test(v) && v.endsWith(AT);
 };
 
+// Every screen before you are let in covers the header, so the sheet carries the mark itself:
+// the first thing anyone sees should say which app they are looking at.
 const sheet = html => {
   el("gate").hidden = false;
   const s = el("gateSheet");
   s.className = "sheet";
-  s.innerHTML = html;
+  s.innerHTML = `<div class="brand gate-brand">${esc(APP_TITLE)}</div>` + html;
   return s;
 };
 const field = (name, label, type, extra = "") =>
@@ -40,7 +42,7 @@ function form(ctx, mode) {
   const newAccount = setup || signup;
   const s = sheet(`
     <h1>${setup ? "Set up" : signup ? "Create an instructor account" : "Instructor login"}</h1>
-    <p class="note" style="margin-top:0">${
+    <p class="note">${
       setup ? `Welcome to ${esc(APP_TITLE)}. The first account is yours, and it becomes an instructor straight away. Use your work email.`
       : signup ? `Use your <b>${esc(INSTRUCTOR_EMAIL_DOMAIN)}</b> email. You’ll confirm it by email, then an instructor already here lets you in.`
       : "Students don’t log in here. They use the student link."}</p>
@@ -48,8 +50,8 @@ function form(ctx, mode) {
       <svg viewBox="0 0 18 18" width="17" height="17" aria-hidden="true"><path fill="#4285F4" d="M17.6 9.2c0-.6-.1-1.2-.2-1.8H9v3.4h4.8a4.1 4.1 0 0 1-1.8 2.7v2.2h2.9c1.7-1.6 2.7-3.9 2.7-6.5z"/><path fill="#34A853" d="M9 18c2.4 0 4.5-.8 6-2.2l-2.9-2.3c-.8.6-1.9.9-3.1.9-2.4 0-4.4-1.6-5.1-3.8H.9v2.3A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.9 10.6a5.4 5.4 0 0 1 0-3.4V4.9H.9a9 9 0 0 0 0 8.1l3-2.4z"/><path fill="#EA4335" d="M9 3.6c1.3 0 2.5.5 3.4 1.3l2.6-2.6A9 9 0 0 0 .9 4.9l3 2.3C4.6 5.1 6.6 3.6 9 3.6z"/></svg>
       Continue with Google
     </button>
-    <p class="err" data-gerr style="margin:8px 0 0;text-align:center"></p>
-    <p class="note" data-gnote style="margin:8px 0 0;text-align:center">Use your <b>${esc(INSTRUCTOR_EMAIL_DOMAIN)}</b> account</p>
+    <p class="err center" data-gerr></p>
+    <p class="note center" data-gnote>Use your <b>${esc(INSTRUCTOR_EMAIL_DOMAIN)}</b> account</p>
     <div class="or"><span>or with a password</span></div>
     <form novalidate>
       ${newAccount ? field("who", "Your name", "text", 'autocomplete="name" maxlength="60"') : ""}
@@ -61,8 +63,8 @@ function form(ctx, mode) {
         <button class="btn" type="submit">${setup ? "Create the instructor account" : signup ? "Sign up" : "Log in"}</button>
         ${mode === "login" ? `<button class="linkbtn" type="button" data-forgot>Forgot the password?</button>` : ""}
       </div>
-      ${mode === "login" ? `<p class="note" style="margin:10px 0 0">New here? <button class="linkbtn" type="button" data-signup>Create an instructor account</button></p>`
-        : signup ? `<p class="note" style="margin:10px 0 0">Already have one? <button class="linkbtn" type="button" data-login>Log in</button></p>` : ""}
+      ${mode === "login" ? `<p class="note">New here? <button class="linkbtn" type="button" data-signup>Create an instructor account</button></p>`
+        : signup ? `<p class="note">Already have one? <button class="linkbtn" type="button" data-login>Log in</button></p>` : ""}
     </form>`);
   const f = s.querySelector("form"), err = s.querySelector("[data-err]"), go = f.querySelector('[type="submit"]');
   (newAccount ? f.who : f.email).focus();

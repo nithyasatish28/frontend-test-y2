@@ -6,7 +6,7 @@ export function showJoin(session, onJoin) {
   const n = (session.questions || []).length;
   const s = showGate(`
     <h1>${esc(session.title || "Test")}</h1>
-    <p class="note" style="margin-top:0">${n} question${n === 1 ? "" : "s"} · ${session.minutes} minutes</p>
+    <p class="note">${n} question${n === 1 ? "" : "s"} · ${session.minutes} minutes</p>
     <form novalidate>
       <label class="field"><span>Your full name</span><input name="fullname" autocomplete="name" maxlength="60" placeholder="e.g. Priya Rao" required></label>
       <p class="note">Use the name your instructor knows you by. If you close this tab by mistake, open the same link on this computer to carry on.</p>

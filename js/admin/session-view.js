@@ -18,10 +18,13 @@ export function mountActive(view, ctx) {
     inner && inner(); inner = null;
     if (id) { inner = mount(view, ctx, id, true); return; }
     view.innerHTML = `
-      <div class="card" style="text-align:center;padding:40px 20px">
-        <h1 style="margin:0 0 6px">No session is open</h1>
-        <p class="sub">Make a session from a question set. Students open the link, log in, and wait until you press Start.</p>
-        <div class="actions" style="justify-content:center;margin-top:14px"><button class="btn big-btn" data-new type="button">New session</button><a class="btn ghost" href="#/sessions">See past sessions</a></div>
+      <div class="card">
+        <div class="empty big-empty">
+          <b>No session is open</b>
+          <p class="note">Make a session from a question set. Students open the link, log in, and wait in the waiting
+            room until you press Start.</p>
+          <div class="actions"><button class="btn big-btn" data-new type="button">New session</button><a class="btn ghost" href="#/sessions">See past sessions</a></div>
+        </div>
       </div>`;
     view.querySelector("[data-new]").addEventListener("click", () => newSession(ctx));
   });
@@ -42,24 +45,25 @@ export function mount(view, ctx, sid, isLiveTab = false) {
         </div>
         <div class="sess-actions" data-actions></div>
       </div>
-      <p class="note" data-note style="min-height:1.2em;margin:10px 0 0"></p>
+      <p class="note holds-a-line" data-note></p>
       <div class="linkbox"><b>Student link</b><input readonly data-link aria-label="Student link"><button class="btn ghost small" data-copy type="button">Copy</button><a class="btn ghost small" data-open target="_blank" rel="noopener">Open</a></div>
-      <p class="note" data-linknote style="margin:6px 0 0"></p>
+      <p class="note tight" data-linknote></p>
     </section>
     <section class="tiles" data-tiles></section>
     <section class="card"><h2>Which questions are hardest</h2><div class="diff" data-diff></div>
-      <div class="legend"><span>% right, out of the students who have tried it ·</span><span><i style="background:var(--bad-soft);border:1px solid #f3c3bd"></i>under 40%</span><span><i style="background:var(--hint-soft);border:1px solid #f0d6a6"></i>40–70%</span><span><i style="background:var(--good-soft);border:1px solid #b9e3c9"></i>over 70%</span></div></section>
+      <div class="legend"><span>% right, out of the students who have tried it ·</span><span><i class="dq lo"></i>under 40%</span><span><i class="dq mid"></i>40–70%</span><span><i class="dq hi"></i>over 70%</span></div></section>
     <section class="card">
-      <div class="page-head" style="margin-bottom:8px"><h2 style="margin:0;margin-right:auto">Students</h2>
-        <button class="btn small" data-release type="button" hidden></button><button class="btn small" data-mark type="button" hidden>Mark written answers</button><button class="btn ghost small" data-regrade type="button">Re-grade &amp; verify</button><button class="btn ghost small" data-csv type="button">Download scores (CSV)</button><button class="btn ghost small" data-csv2 type="button">Download all answers (CSV)</button></div>
-      <p class="sub" style="margin:0 0 12px">Click a student to see exactly what they answered.</p>
+      <div class="page-head">
+        <div class="ph-text"><h2>Students</h2><p class="sub">Click a student to see exactly what they answered.</p></div>
+        <div class="ph-actions"><button class="btn small" data-release type="button" hidden></button><button class="btn small" data-mark type="button" hidden>Mark written answers</button><button class="btn ghost small" data-regrade type="button">Re-grade &amp; verify</button><button class="btn ghost small" data-csv type="button">Download scores (CSV)</button><button class="btn ghost small" data-csv2 type="button">Download all answers (CSV)</button></div>
+      </div>
       <div class="tools">
         <input type="search" data-search placeholder="Search by name" aria-label="Search students">
         <select data-sort aria-label="Sort by"><option value="score">Score, high to low</option><option value="roll">Order joined</option><option value="name">Name</option><option value="seen">Last seen, oldest first</option><option value="done">Questions done, fewest first</option></select>
         <select data-filter aria-label="Show"><option value="all">Everyone</option><option value="wait">In the waiting room</option><option value="work">Still working</option><option value="idle">Idle for ${IDLE_MIN}+ minutes</option><option value="done">Submitted</option><option value="late">Not submitted (test over)</option></select>
       </div>
-      <div class="legend" style="margin:0 0 10px"><span><i style="background:var(--good)"></i>correct</span><span><i style="background:var(--bad)"></i>wrong</span><span><i style="background:#b9c9e6"></i>code started</span><span><i style="background:var(--hint)"></i>to mark by hand</span><span><i style="background:#eef1ef"></i>not done</span><span><i style="background:var(--hint);border-radius:50%"></i>hint used</span></div>
-      <div class="tablewrap"><table class="grid" data-table></table></div>
+      <div class="legend lead"><span><i class="c c-c"></i>correct</span><span><i class="c c-w"></i>wrong</span><span><i class="c c-p"></i>code started</span><span><i class="c c-m"></i>to mark by hand</span><span><i class="c"></i>not done</span><span><i class="c h"></i>hint used</span></div>
+      <div class="tablewrap tall"><table class="grid" data-table></table></div>
     </section>`;
   const $ = s => view.querySelector(s);
   const link = ctx.studentLink(sid);

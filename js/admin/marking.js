@@ -13,7 +13,7 @@
 //   on  — each written answer gets its own "Hand in this answer" button. An answer appears here
 //         once it is handed in, so you are never marking something still being written. The
 //         marked text is remembered anyway, as a backstop against an answer changing after.
-import { esc, fmtPts } from "../lib/util.js";
+import { esc, fmtPts, promptLine } from "../lib/util.js";
 import { qPoints, needsMarking, written, cyrb53 } from "../lib/grade.js";
 import { dialog } from "./dialog.js";
 
@@ -70,12 +70,12 @@ export function markingDialog(ctx, sid, session, rows, { ended = false } = {}) {
     const writing = rows.filter(r => written((r.q || {})[q.id]) && !readyToMark(session, r, (r.q || {})[q.id], ended)).length;
 
     body.innerHTML = `
-      <h2 style="margin-bottom:4px">${esc(q.label)} · ${esc(q.title || "Written answer")}</h2>
-      <p class="note" style="margin:0 0 12px">Question ${qi + 1} of ${qs.length} · ${fmtPts(full)} mark${full === 1 ? "" : "s"} ·
+      <h2>${esc(q.label)} · ${esc(promptLine(q.prompt, 70) || "Written answer")}</h2>
+      <p class="note">Question ${qi + 1} of ${qs.length} · ${fmtPts(full)} mark${full === 1 ? "" : "s"} ·
         ${answered.length} ready · <b>${left}</b> still to mark${writing ? ` · ${writing} still being written` : ""}</p>
-      <label class="switch" style="margin:0 0 12px"><input type="checkbox" data-live ${live ? "checked" : ""}>
+      <label class="switch"><input type="checkbox" data-live ${live ? "checked" : ""}>
         Mark while the test is running</label>
-      <p class="note" style="margin:-8px 0 12px">${live
+      <p class="note">${live
         ? "On: each answer gets its own Hand in button, and lands here the moment a student presses it."
         : "Off: a student's answers can be marked once they submit, or once the test ends."}</p>
       <div class="markq">

@@ -22,11 +22,16 @@ export function mount(view, ctx, owner) {
   const who = owner || ctx.user.uid;
   const theirs = who !== ctx.user.uid;
   view.innerHTML = `
-    <div class="page-head"><h1>Question sets</h1>
-      <button class="btn ghost" data-tpl type="button">Download CSV template</button>
-      <button class="btn ghost" data-csv type="button">Upload CSV</button>
-      <button class="btn" data-new type="button">New question set</button></div>
-    <p class="sub" style="margin:-6px 0 0">A question set is a test you can reuse. The two starter sets are yours to change or delete. To write questions in Excel or Google Sheets, download the CSV template, fill it in, and upload it. Each session copies the questions when it’s created, so editing a set never changes past results.</p>
+    <div class="page-head">
+      <div class="ph-text"><h1>Question sets</h1>
+        <p class="sub">A question set is a test you can reuse. The two starter sets are yours to change or delete. To write questions
+          in Excel or Google Sheets, download the CSV template, fill it in, and upload it. Each session copies the questions when
+          it’s created, so editing a set never changes past results.</p></div>
+      <div class="ph-actions">
+        <button class="btn ghost" data-tpl type="button">Download CSV template</button>
+        <button class="btn ghost" data-csv type="button">Upload CSV</button>
+        <button class="btn" data-new type="button">New question set</button></div>
+    </div>
     <div class="set-cards" data-cards></div>
     <input type="file" accept=".csv,text/csv" data-csvfile hidden>`;
   const $ = s => view.querySelector(s);
@@ -46,7 +51,7 @@ export function mount(view, ctx, owner) {
           ctx.role === "super" && s.ownerUid && s.ownerUid !== ctx.user.uid ? ` · <b>${esc(s.ownerName || "another instructor")}</b>` : ""}</div>
         ${s.description ? `<div>${esc(s.description)}</div>` : ""}
         <div class="meta">${Object.entries(counts).map(([k, c]) => `<span class="${c.tone}">${c.n} ${esc(k)}</span>`).join("")}</div></a>`;
-    }).join("") : `<div class="card"><p style="margin:0">Setting up your question sets…</p></div>`;
+    }).join("") : `<div class="card"><p>Setting up your question sets…</p></div>`;
   };
   let seeding = false;
   const off = store.watchSets(async (l, err) => {

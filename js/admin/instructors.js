@@ -16,7 +16,7 @@ export function mount(view, ctx, uid) {
 
   view.innerHTML = `
     <section class="card">
-      <div class="page-head"><h1 style="margin:0;margin-right:auto">Instructors</h1>
+      <div class="page-head"><h1>Instructors</h1>
         <span class="spill done">You’re the super admin</span></div>
       <p class="sub">Anyone with a <b>${esc(INSTRUCTOR_EMAIL_DOMAIN)}</b> email can ask to be let in. They confirm their
         email first, then you approve them here. Until that happens they can’t see a single question, answer or score.</p>
@@ -45,7 +45,7 @@ export function mount(view, ctx, uid) {
           <td><b>${esc(r.name || "—")}</b></td>
           <td class="mono">${esc(r.email || "")}</td>
           <td>${r.askedAt ? esc(dateTime(r.askedAt)) : "—"}</td>
-          <td style="text-align:right;white-space:nowrap">
+          <td class="right">
             <button class="btn small" data-ok="${esc(r.uid)}" type="button">Let them in</button>
             <button class="btn ghost small" data-no="${esc(r.uid)}" type="button">Decline</button>
           </td></tr>`).join("")}</tbody>
@@ -87,7 +87,7 @@ function avatar(a) {
           <td><a class="person" href="#/instructors/${esc(a.id)}">${avatar(a)}<b>${esc(a.name || "—")}</b></a>${self ? ` <span class="spill done">you</span>` : ""}</td>
           <td class="mono">${esc(a.email || "")}</td>
           <td>${sup ? `<span class="spill live">super admin</span>` : `<span class="spill off">no</span>`}</td>
-          <td style="text-align:right;white-space:nowrap">${self
+          <td class="right">${self
             ? `<span class="note">That’s you</span>`
             : `${sup
                 ? `<button class="btn ghost small" data-demote="${esc(a.id)}" type="button">Take the role back</button>`
@@ -153,7 +153,7 @@ function one(view, ctx, uid) {
   let who = null, sets = [], sessions = [];
   view.innerHTML = `
     <a class="crumb" href="#/instructors">← All instructors</a>
-    <section class="card"><h1 style="margin:0" data-name>Loading…</h1><p class="sub" data-mail></p></section>
+    <section class="card"><div class="ph-text"><h1 data-name>Loading…</h1><p class="sub" data-mail></p></div></section>
     <section class="card"><h2>Question sets</h2><div class="set-cards" data-sets></div></section>
     <section class="card"><h2>Sessions</h2><div class="tablewrap"><table class="sc" data-sessions></table></div></section>`;
   const $ = s => view.querySelector(s);
@@ -170,7 +170,7 @@ function one(view, ctx, uid) {
       return `<a class="set-card" href="#/questions/${esc(x.id)}"><h3>${esc(x.title || "Untitled")}</h3>
         <div class="meta">${n} question${n === 1 ? "" : "s"} · ${x.minutes || 45} min${x.updatedAt ? " · edited " + day(x.updatedAt) : ""}</div>
         ${x.description ? `<div>${esc(x.description)}</div>` : ""}</a>`;
-    }).join("") : `<p class="note" style="margin:0">No question sets.</p>`;
+    }).join("") : `<p class="note">No question sets.</p>`;
   };
   const drawSessions = () => {
     const t = $("[data-sessions]");
