@@ -28,8 +28,28 @@ ctx.studentLink = sid => {
 };
 let current = "";
 
+// Whatever goes wrong before the first screen is drawn, say so. A page that sits on "Loading…"
+// for ever tells nobody anything, least of all in the middle of a lesson.
+function bootFailed(e) {
+  console.error(e);
+  const sheet = el("gateSheet");
+  if (!sheet) return;
+  el("gate").hidden = false;
+  sheet.innerHTML = `<h1>Couldn’t start</h1>
+    <p>Reload the page. If it keeps happening, the message below is what to report.</p>
+    <p class="note mono">${esc(e && e.message ? e.message : String(e))}</p>`;
+}
+
 async function boot() {
   mountTheme();
+  // The page routes on the hash, so the skip link moves the focus itself rather than
+  // navigating to a route called "view".
+  el("skipLink")?.addEventListener("click", e => {
+    e.preventDefault();
+    const v = el("view");
+    v.setAttribute("tabindex", "-1");
+    v.focus();
+  });
   document.title = `Instructor · ${APP_TITLE}`;
   el("brand").innerHTML = `${esc(APP_TITLE)} <span>·</span> Instructor`;
   try { ctx.store = await openStore("admin"); }
@@ -102,4 +122,5 @@ function route() {
   scrollTo(0, 0);
 }
 
-boot();
+boot().catch(bootFailed);
+addEventListener("error", e => { if (!ctx.store) bootFailed(e.error || e); });

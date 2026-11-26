@@ -67,7 +67,8 @@ function form(ctx, mode) {
         : signup ? `<p class="note">Already have one? <button class="linkbtn" type="button" data-login>Log in</button></p>` : ""}
     </form>`);
   const f = s.querySelector("form"), err = s.querySelector("[data-err]"), go = f.querySelector('[type="submit"]');
-  (newAccount ? f.who : f.email).focus();
+  const at = name => f.querySelector(`[name="${name}"]`);
+  at(newAccount ? "who" : "email").focus();
   const say = (msg, good) => { err.style.color = good ? "var(--good)" : ""; err.innerHTML = msg; };
   // Google has its own line under its own button: an error there is not the password form's fault.
   const gerr = s.querySelector("[data-gerr]"), gnote = s.querySelector("[data-gnote]");
@@ -84,26 +85,26 @@ function form(ctx, mode) {
   s.querySelector("[data-signup]")?.addEventListener("click", () => form(ctx, "signup"));
   s.querySelector("[data-login]")?.addEventListener("click", () => form(ctx, "login"));
   s.querySelector("[data-forgot]")?.addEventListener("click", async () => {
-    if (!f.email.value.trim()) { say("Type your email first, then press “Forgot the password?” again."); return; }
-    try { await store.adminResetPassword(f.email.value); say("Sent. Check your email for a link to set a new password.", true); }
+    if (!at("email").value.trim()) { say("Type your email first, then press “Forgot the password?” again."); return; }
+    try { await store.adminResetPassword(at("email").value); say("Sent. Check your email for a link to set a new password.", true); }
     catch (e) { say(esc(e.message)); }
   });
 
   f.addEventListener("submit", async e => {
     e.preventDefault(); say(""); sayGoogle("");
-    const email = f.email.value.trim(), pw = f.pw.value;
+    const email = at("email").value.trim(), pw = at("pw").value;
     if (newAccount) {
-      if (!f.who.value.trim()) { say("Type your name."); f.who.focus(); return; }
-      if (!isWorkEmail(email)) { say(`Use your work email: it has to end with <b>${esc(AT)}</b>.`); f.email.focus(); return; }
+      if (!at("who").value.trim()) { say("Type your name."); at("who").focus(); return; }
+      if (!isWorkEmail(email)) { say(`Use your work email: it has to end with <b>${esc(AT)}</b>.`); at("email").focus(); return; }
       if (pw.length < 8) { say("Use a password with at least 8 characters."); return; }
-      if (pw !== f.pw2.value) { say("The two passwords are different."); return; }
+      if (pw !== at("pw2").value) { say("The two passwords are different."); return; }
     } else {
-      if (!/^\S+@\S+\.\S+$/.test(email)) { say("Type your email address."); f.email.focus(); return; }
-      if (!pw) { say("Type your password."); f.pw.focus(); return; }
+      if (!/^\S+@\S+\.\S+$/.test(email)) { say("Type your email address."); at("email").focus(); return; }
+      if (!pw) { say("Type your password."); at("pw").focus(); return; }
     }
     go.disabled = true;
     // The name is kept here, so the next screen can offer it without asking again.
-    if (newAccount) ctx.pendingName = f.who.value.trim();
+    if (newAccount) ctx.pendingName = at("who").value.trim();
     try {
       if (newAccount) await store.adminSignUp(email, pw);     // signs them in; app.js takes over
       else await store.adminSignIn(email, pw);
@@ -176,10 +177,11 @@ function ask(ctx, user, out, wire) {
     </form>${out}`);
   wire(s);
   const f = s.querySelector("form"), err = s.querySelector("[data-err]"), go = f.querySelector('[type="submit"]');
-  f.who.focus();
+  const at = name => f.querySelector(`[name="${name}"]`);
+  at("who").focus();
   f.addEventListener("submit", async e => {
     e.preventDefault(); err.textContent = "";
-    const name = f.who.value.trim();
+    const name = at("who").value.trim();
     if (!name) { err.textContent = "Type your name."; return; }
     go.disabled = true;
     try {
