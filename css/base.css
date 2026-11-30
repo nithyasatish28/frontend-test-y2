@@ -1,498 +1,166 @@
-/* The shared look of both pages.
- *
- * How this file is arranged, and the rules it keeps to:
- *   · One definition per selector. A thing is styled in one place, so changing it is one edit.
- *   · No literal colour, size or radius: everything reads a token from tokens.css, which is what
- *     lets the whole app invert for dark mode without a second stylesheet.
- *   · Every gap is a step on the --s-* scale. Nothing is 7px because 7px looked right once.
- *   · Depth is rationed. Nothing here is a different colour from the page it sits on: a panel
- *     is raised out of the material and a field is pressed into it, and the light is what says
- *     which. But light only tells you something when most things are not catching any — give
- *     every button, box and disclosure a shadow of its own and the screen turns to gravel.
- *     So it is spent on four things and nothing else: a panel, a field, the one button the
- *     screen wants pressed, and anything that floats (the header, the save bar, a dialog).
- *     Everything else — the other buttons, the icon buttons, chips, help text, status blocks —
- *     is flat, and tells you what it is with a hairline or a fill, the ordinary way.
- *
- * Order: aliases · reset · type · shell · header · surfaces · buttons · forms · feedback ·
- *        question · code bench · tables · motion.
- */
-
-/* ─────────── aliases ───────────
-   The names the markup has always used, pointed at the Material 3 tokens. */
+/* Shared look for both pages: an exam sheet that answers back. */
 :root {
-  --paper: var(--surface);
-  --card: var(--surface-container-lowest);
-  --ink: var(--on-surface);
-  --muted: var(--on-surface-variant);
-  --line: var(--outline-variant);
-  --hair: color-mix(in srgb, var(--outline-variant) 60%, transparent);
-  --accent: var(--primary);
-  --on-accent: var(--on-primary);
-  --accent-soft: var(--secondary-container);
-  --on-accent-soft: var(--on-secondary-container);
-  --hint: var(--warning);
-  --hint-soft: var(--warning-container);
-  --on-hint-soft: var(--on-warning-container);
-  --good: var(--success);
-  --good-soft: var(--success-container);
-  --on-good-soft: var(--on-success-container);
-  --bad: var(--error);
-  --on-bad: var(--on-error);
-  --bad-soft: var(--error-container);
-  --on-bad-soft: var(--on-error-container);
-  --wip: var(--info-container);
-  --wip-ink: var(--on-info-container);
-  --code-bg: var(--code-bg-raw);
-  --code-2: var(--surface-container-high);
-  --f-head: var(--f-headline);
-  --f-code: var(--f-mono);
-
-  /* Depth. Light comes from the top left, always — the moment two things on a screen disagree
-     about where the sun is, the illusion is over and you are looking at grey smudges. Three
-     heights above the material, two depths into it, and one bevel for something that is merely
-     resting on it. Every panel, field and button in the app is one of these six. */
-  /* A flat fill under a pair of shadows still reads flat, because a real extrusion catches more
-     light on the face turned towards the lamp. --panel is that face; --well is the same idea
-     upside down, for anything carved in. These two do more for the look than the shadows do. */
-  --panel: linear-gradient(145deg, color-mix(in srgb, var(--neu-light) 42%, var(--card)),
-                                   color-mix(in srgb, var(--neu-dark) 18%, var(--card)));
-  --well: linear-gradient(145deg, color-mix(in srgb, var(--neu-dark) 16%, var(--card)),
-                                  color-mix(in srgb, var(--neu-light) 34%, var(--card)));
-  --sheen: linear-gradient(145deg, color-mix(in srgb, var(--neu-light) 38%, transparent),
-                                   color-mix(in srgb, var(--neu-dark) 14%, transparent));
-
-  /* The page is not one grey. Two very wide, very weak pools of the brand colours, fixed so they
-     stay put while the page scrolls — you should never catch it being a gradient, only notice
-     that the screen has a light source somewhere up and to the left. */
-  --wash: radial-gradient(1100px 620px at 8% -12%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 62%),
-          radial-gradient(900px 520px at 98% 2%, color-mix(in srgb, var(--tertiary-container) 8%, transparent), transparent 58%),
-          radial-gradient(760px 480px at 60% 108%, color-mix(in srgb, var(--info) 6%, transparent), transparent 60%);
-
-  --lift-1: 2px 2px 4px var(--neu-dark), -2px -2px 4px var(--neu-light);
-  --lift-2: 4px 4px 10px var(--neu-dark), -4px -4px 9px var(--neu-light);
-  --lift-3: 9px 9px 24px var(--neu-dark), -7px -7px 18px var(--neu-light);
-  --press-1: inset 1px 1px 3px var(--neu-dark), inset -1px -1px 2px var(--neu-light);
-  --press-2: inset 3px 3px 7px var(--neu-dark), inset -3px -3px 6px var(--neu-light);
-  --bevel: inset 1px 1px 1px var(--neu-light), inset -1px -1px 1px var(--neu-dark);
-
-  /* The hover and press layers, as Material does them: a wash of the element's own ink.
-     Anything interactive paints --state over itself, so one idea gives the whole app feedback. */
-  --state: transparent;
-  --state-hover: color-mix(in srgb, currentColor 8%, transparent);
-  --state-press: color-mix(in srgb, currentColor 14%, transparent);
+  --paper: #f7f8f6; --card: #ffffff; --ink: #17201d; --muted: #5d6965; --line: #dfe5e2;
+  --accent: #0f7a5c; --accent-soft: #e3f3ec; --hint: #b86a00; --hint-soft: #fff3df;
+  --good: #158a4a; --good-soft: #e3f6ea; --bad: #c2362f; --bad-soft: #fde8e6;
+  --wip: #e9eef7; --wip-ink: #3d5a8a; --code-bg: #111816; --code-2: #18211e;
+  --f-head: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+  --f-code: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
-
-/* ─────────── reset ─────────── */
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-html { -webkit-text-size-adjust: 100%; }
-body { background-color: var(--surface); background-image: var(--wash); background-attachment: fixed;
-  color: var(--ink); font: var(--t-body-lg); -webkit-font-smoothing: antialiased; }
+body { background: var(--paper); color: var(--ink); font: 16px/1.5 var(--f-body); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
 a { color: var(--accent); }
+code { font-family: var(--f-code); font-size: .88em; background: #eef2f0; padding: 1px 5px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--f-head); letter-spacing: -.01em; }
 
-/* One focus ring, everywhere, and only for the keyboard. It is a hard outline on purpose:
-   soft light is what this whole design is made of, so the one thing that must never be missed
-   is the one thing that is not made of it. */
-:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
-
-/* Skipping the header matters most to the people who need it most: on the student page it is
-   the difference between one Tab and a dozen before reaching the question. */
-.skip { position: absolute; left: var(--s-4); top: var(--s-2); z-index: 60; transform: translateY(-250%);
-  background: var(--primary); color: var(--on-primary); padding: var(--s-2) var(--s-4);
-  border-radius: var(--r-md); font: var(--t-label-lg); text-decoration: none; box-shadow: var(--lift-3); }
-.skip:focus { transform: none; }
-
-/* ─────────── type ───────────
-   Every block pushes down and never up. One direction means spacing adds up predictably, a
-   heading never needs margin:0 to sit at the top of a card, and nothing needs a negative margin
-   to undo someone else's — which is what a fifth of the markup in this app used to be doing. */
-h1 { font: var(--t-page-title); letter-spacing: var(--ls-page-title); margin: 0 0 var(--s-3); text-wrap: balance; }
-h2 { font: var(--t-headline-md); letter-spacing: var(--ls-headline-md); margin: 0 0 var(--s-3); text-wrap: balance; }
-h3 { font: var(--t-title-lg); letter-spacing: var(--ls-title-lg); margin: var(--s-5) 0 var(--s-2); }
-p { margin: 0 0 var(--s-3); text-wrap: pretty; }
-/* And the last thing in a panel does not push against its own floor. */
-.card > :last-child, .qcard > :last-child, .sheet > :last-child, .dlg-body > :last-child,
-.fgroup > :last-child, .tile > :last-child { margin-bottom: 0; }
-code { font-family: var(--f-code); font-size: .88em; background: var(--surface-container);
-  padding: 1px 5px; border-radius: var(--r-sm); }
-.mono { font-family: var(--f-code) !important; font-size: .9rem !important; }
-.note { color: var(--muted); font: var(--t-body-md); max-width: 72ch; }
-.eyebrow { font: var(--t-eyebrow); letter-spacing: var(--ls-eyebrow); text-transform: uppercase; color: var(--muted); }
-.bad-text { color: var(--bad) !important; }
-
-/* Material Symbols: an icon sits on the text baseline at its own size. */
-.material-symbols-outlined { font-family: "Material Symbols Outlined"; font-weight: normal; font-style: normal;
-  line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap;
-  direction: ltr; vertical-align: middle; font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
-  -webkit-font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; }
-
-/* ─────────── shell ─────────── */
-.wrap { max-width: 1200px; margin: 0 auto; padding: var(--s-6) max(var(--s-6), env(safe-area-inset-left)) var(--s-8); }
-
-/* ─────────── header ───────────
-   Sticky, lifted off the page, and carrying the three colour families along its bottom edge:
-   it is the one piece of chrome on every screen, so it is where the app says who it is.
-   Its shadow only falls downwards: it is a plate laid over the page, not a block cut out of it. */
-.top { position: sticky; top: 0; z-index: 20; box-shadow: 0 8px 18px -8px var(--neu-dark);
-  background: var(--panel) padding-box,
-              linear-gradient(90deg, var(--primary), var(--tertiary) 55%, var(--info)) border-box;
-  border: 0; border-bottom: 2px solid transparent; }
-.top-inner { max-width: 1200px; margin: 0 auto; padding: var(--s-2) max(var(--s-6), env(safe-area-inset-left));
-  min-height: 56px; display: flex; gap: var(--s-2) var(--s-4); align-items: center; flex-wrap: wrap; }
-.brand { font: var(--t-title-lg); margin-right: auto; display: inline-flex; align-items: center; gap: var(--s-3); }
-.brand::before { content: "fact_check"; font-family: "Material Symbols Outlined"; font-size: 18px; font-weight: normal;
-  width: 32px; height: 32px; border-radius: var(--r-md); background: var(--primary); color: var(--on-primary);
-  display: inline-grid; place-items: center; flex: none; }
+/* header */
+.top { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--line); }
+.top-inner { max-width: 1440px; margin: 0 auto; padding: 10px max(18px, env(safe-area-inset-left)); display: flex; gap: 10px 18px; align-items: center; flex-wrap: wrap; }
+.brand { font: 800 1.3rem var(--f-head); letter-spacing: -.01em; margin-right: auto; }
 .brand span { color: var(--accent); }
-.who { color: var(--muted); font: var(--t-body-md); }
-
-.tabs { display: flex; gap: var(--s-1); max-width: 1200px; margin: 0 auto;
-  padding: 0 max(var(--s-6), env(safe-area-inset-left)); overflow-x: auto; scrollbar-width: none; }
-.tabs::-webkit-scrollbar { display: none; }
-.tab { display: inline-flex; align-items: center; gap: var(--s-2); border: 0;
-  background-color: transparent; background-image: linear-gradient(var(--state), var(--state));
-  padding: var(--s-2) var(--s-4); border-radius: var(--r-md) var(--r-md) 0 0; border-bottom: 2px solid transparent;
-  font: var(--t-label-lg); color: var(--muted); white-space: nowrap; text-decoration: none; margin-bottom: var(--s-1);
-  transition: color var(--d-state-change) var(--e-state-change), box-shadow var(--d-state-change) var(--e-state-change),
-              background-color var(--d-state-change) var(--e-state-change); }
-.tab .material-symbols-outlined { font-size: 18px; }
-.tab:hover { color: var(--ink); --state: var(--state-hover); }
-.tab[aria-selected="true"], .tab.on { color: var(--on-secondary-container); border-bottom-color: var(--primary);
-  font-weight: 600; background-color: color-mix(in srgb, var(--secondary-container) 45%, transparent);
-  border-radius: var(--r-md); box-shadow: var(--press-1); }
-
-/* A chip states a fact in one glance: the colour says whether it is fine, and the number is
-   tabular so a ticking clock does not shuffle the row around it. */
-.chip { display: inline-flex; align-items: center; gap: var(--s-2); border: 1px solid var(--line);
-  border-radius: var(--r-full); padding: var(--s-1) var(--s-3); font: var(--t-label-md);
-  font-variant-numeric: tabular-nums; background-color: transparent;
-  background-image: linear-gradient(var(--state), var(--state)); }
+.who { color: var(--muted); font-size: .92rem; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-weight: 600; font-variant-numeric: tabular-nums; background: none; }
 .chip b { font-family: var(--f-code); }
-.chip.ok { background-color: var(--good-soft); color: var(--on-good-soft); }
-.chip.warn { background-color: var(--hint-soft); color: var(--on-hint-soft); }
-.chip.danger { background-color: var(--bad-soft); color: var(--on-bad-soft); }
-
-.banner { max-width: 1200px; margin: var(--s-3) auto 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
-  background: color-mix(in srgb, var(--warning-container) 55%, transparent); color: var(--on-warning-container);
-  font-weight: 600; }
-.banner.done { background: color-mix(in srgb, var(--success-container) 55%, transparent); color: var(--on-success-container); }
-.demo-bar { background: var(--hint-soft); color: var(--on-hint-soft); font: var(--t-label-md); font-weight: 600;
-  text-align: center; padding: var(--s-2) var(--s-3); }
+.chip.warn { border-color: var(--hint); color: var(--hint); }
+.chip.danger { border-color: var(--bad); color: var(--bad); }
+.chip.ok { border-color: var(--good); color: var(--good); }
+.tabs { display: flex; gap: 4px; max-width: 1440px; margin: 0 auto; padding: 0 max(18px, env(safe-area-inset-left)); overflow-x: auto; }
+.tab { border: 0; background: none; padding: 9px 16px; border-bottom: 3px solid transparent; font-weight: 600; color: var(--muted); white-space: nowrap; text-decoration: none; }
+.tab[aria-selected="true"], .tab.on { color: var(--ink); border-bottom-color: var(--accent); }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 18px max(18px, env(safe-area-inset-left)) 48px; }
+.banner { max-width: 1440px; margin: 12px auto 0; padding: 10px 16px; border-radius: 10px; background: var(--hint-soft); color: var(--hint); font-weight: 600; }
+.banner.done { background: var(--accent-soft); color: var(--accent); }
+.demo-bar { background: var(--hint-soft); color: var(--hint); font-weight: 600; font-size: .9rem; text-align: center; padding: 6px 12px; }
 .demo-bar button { border: 0; background: none; color: inherit; text-decoration: underline; font-weight: 700; }
 
-/* ─────────── surfaces ───────────
-   A panel is the page, pushed up. No fill of its own, no outline: just the two lights. */
-.card, .qcard { background: var(--panel); border: 0; border-radius: var(--r-lg); box-shadow: var(--lift-2);
-  padding: var(--s-5) var(--s-6); min-width: 0; }
-
-/* Three heights, and they mean three different things. --lift-2 is ordinary structure, which is
-   most panels. --lift-3 is the one thing on the screen you came here to do: the question being
-   answered, the question being written, the session running right now. --bevel is scaffolding
-   that has to be told apart from its parent without competing with it. A screen with three
-   heroes on it has none, so there is one per screen and it is always the obvious one. */
-
-/* ─────────── buttons ───────────
-   Four weights, one shape. The fill says how much the app wants it pressed: filled for the one
-   thing to do next, tonal beside it, bare for the rest.
-
-   Every one of them stands proud of the page and sinks into it when held down, which is the
-   single best thing this style has to offer: the press is not a colour change you have to
-   notice, it is the button going away under your finger. */
-.btn { border: 0; border-radius: var(--r-md); padding: 10px var(--s-4); font: var(--t-label-lg);
-  background-color: var(--accent); color: var(--on-accent); text-decoration: none;
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
-  background-image: linear-gradient(var(--state), var(--state)); box-shadow: var(--lift-1);
-  transition: background-color var(--d-state-change) var(--e-state-change),
-              box-shadow var(--d-state-change) var(--e-state-change),
-              transform var(--d-state-change) var(--e-state-change); }
-.btn:hover:not(:disabled) { --state: var(--state-hover); box-shadow: var(--lift-2); }
-.btn:active:not(:disabled) { --state: var(--state-press); box-shadow: var(--press-1); transform: translateY(1px); }
-.btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
-.btn .material-symbols-outlined { font-size: 18px; }
-.btn.tonal { background-color: var(--accent-soft); color: var(--on-accent-soft); }
-/* Everything that is not the main action is flat and outlined — the ordinary way. A toolbar of
-   six raised pills is six things shouting, and the one that matters is lost among them. */
-.btn.ghost { background-image: none; background-color: transparent; color: var(--ink);
-  border: 1px solid var(--line); box-shadow: none; }
-.btn.ghost:hover:not(:disabled) { background-color: var(--surface-container); box-shadow: none; }
-.btn.text { background-color: transparent; color: var(--accent); padding-inline: var(--s-3); box-shadow: none; }
-.btn.dark { background-color: var(--inverse-surface); color: var(--inverse-on-surface); }
-.btn.danger { background-color: var(--bad); color: var(--on-bad); }
-/* Raised, but lettered in the colour of what it does — and it fills in on hover, so the last
-   thing seen before the mouse button goes down is the warning. */
-.btn.ghost.danger { color: var(--bad); background-image: none; background-color: transparent; border-color: var(--bad); }
-.btn.ghost.danger:hover:not(:disabled) { background-color: var(--bad); color: var(--on-bad); }
-.btn.small { padding: var(--s-2) var(--s-3); font: var(--t-label-md); }
-/* "Press me again and I really will." It wears a hard ring for the same reason focus does. */
-.btn.armed, .chip.armed { outline: 3px solid var(--hint); outline-offset: 3px; }
+/* cards, buttons, forms */
+.card, .qcard { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; min-width: 0; }
+.btn { border: 0; border-radius: 10px; padding: 10px 18px; font-weight: 700; background: var(--accent); color: #fff; text-decoration: none; display: inline-block; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+.btn.ghost:hover:not(:disabled) { border-color: var(--muted); }
+/* A ghost button for something that can't be undone: the colour warns, the outline keeps it quiet. */
+.btn.ghost.danger { color: var(--bad); border-color: var(--bad); background: transparent; }
+.btn.ghost.danger:hover:not(:disabled) { background: var(--bad); color: #fff; }
+.btn.dark { background: var(--ink); }
+.btn.danger { background: var(--bad); }
+.btn.small { padding: 6px 12px; font-size: .88rem; border-radius: 8px; }
+.btn.armed, .chip.armed { outline: 3px solid var(--hint); outline-offset: 2px; }
 .linkbtn { border: 0; background: none; color: var(--accent); font-weight: 600; padding: 0; text-decoration: underline; }
-.actions { display: flex; gap: var(--s-3); flex-wrap: wrap; align-items: center; margin-top: var(--s-2); }
-
-/* A row of exclusive choices. It looks like one control because it is one decision: a groove
-   cut into the page with exactly one key standing up out of it. */
-.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 0; background: var(--well);
-  box-shadow: var(--press-1); border-radius: var(--r-full); padding: var(--s-1); gap: var(--s-1);
-  margin: var(--s-2) 0 var(--s-1); }
-.seg button { flex: 1 1 auto; white-space: nowrap; border: 0; border-radius: var(--r-full);
-  background-color: transparent; background-image: linear-gradient(var(--state), var(--state));
-  padding: var(--s-2) var(--s-5); font: var(--t-label-lg); color: var(--muted);
-  transition: box-shadow var(--d-state-change) var(--e-state-change); }
-.seg button:hover { --state: var(--state-hover); color: var(--ink); }
-.seg button[aria-pressed="true"] { background-color: var(--accent); color: var(--on-accent); box-shadow: var(--lift-1); }
-
-/* ─────────── forms ───────────
-   Label above the box, help text under the label, one height for every control.
-
-   Fields are the other half of the idea: a button comes towards you and a field goes away from
-   you, so "where do I type" is answered by the shape of the thing rather than by a box drawn
-   round it. The focus ring sits on top of the groove rather than replacing it. */
-.field { display: grid; gap: var(--s-1); margin: var(--s-3) 0; }
-.field > span, .field > label { font: var(--t-label-lg); font-weight: 600; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.note { color: var(--muted); font-size: .9rem; }
+.bad-text { color: var(--bad) !important; }
+.field { display: grid; gap: 4px; margin: 10px 0; }
+.field > span, .field > label { font-weight: 700; font-size: .92rem; }
 .field small { color: var(--muted); font-weight: 400; }
-.input, .field input, .field select, .field textarea { width: 100%; min-height: 40px; padding: var(--s-2) var(--s-3);
-  border: 0; border-radius: var(--r-md); background: var(--well);
-  color: var(--on-surface); box-shadow: var(--press-1);
-  transition: box-shadow var(--d-state-change) var(--e-state-change); }
-.field textarea { resize: vertical; line-height: 1.55; }
-.input::placeholder, .field input::placeholder, .field textarea::placeholder { color: var(--muted); opacity: .8; }
-.input:hover, .field input:hover, .field select:hover, .field textarea:hover { box-shadow: var(--press-2); }
-.input:focus, .field input:focus, .field select:focus, .field textarea:focus { outline: none;
-  box-shadow: var(--press-1), 0 0 0 2px var(--primary); }
-/* A field with something wrong in it keeps its groove and gains a ring, so the error reads as a
-   state of the field rather than as a different kind of field. */
-[aria-invalid="true"] { box-shadow: var(--press-1), 0 0 0 2px var(--bad) !important; }
-.switch { display: flex; align-items: center; gap: var(--s-3); font-weight: 600; }
-.switch input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
-.err { color: var(--bad); font-weight: 600; min-height: 1.4em; margin: var(--s-2) 0 0; font: var(--t-body-md); }
+.input, .field input, .field select, .field textarea { width: 100%; padding: 9px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+.field textarea { resize: vertical; }
+.mono { font-family: var(--f-code) !important; font-size: .9rem !important; }
+.err { color: var(--bad); font-weight: 600; min-height: 1.4em; margin: 6px 0 0; font-size: .92rem; }
+.pill { display: inline-block; border-radius: 6px; padding: 2px 9px; font-weight: 700; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; background: var(--accent-soft); color: var(--accent); }
+.pill.status-correct { background: var(--good-soft); color: var(--good); }
+.pill.status-wrong { background: var(--bad-soft); color: var(--bad); }
+.toasts { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); display: grid; gap: 8px; z-index: 100; width: min(92vw, 520px); }
+.toast { background: var(--ink); color: #fff; border-radius: 10px; padding: 10px 16px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.2); transition: opacity .3s, transform .3s; }
+.toast.err { background: var(--bad); }
+.toast.out { opacity: 0; transform: translateY(8px); }
 
-/* A button that is only an icon still has to be hittable, and on a touch screen that means 44px. */
-.icon-btn { border: 1px solid var(--line); background-color: transparent; background-image: none; box-shadow: none;
-  border-radius: var(--r-md); width: 32px; height: 32px; display: inline-grid; place-items: center; padding: 0; flex: none;
-  color: var(--muted); font-size: .9rem;
-  transition: box-shadow var(--d-state-change) var(--e-state-change),
-              background-color var(--d-state-change) var(--e-state-change); }
-.icon-btn:hover:not(:disabled) { color: var(--ink); background-color: var(--surface-container); }
-.icon-btn:active:not(:disabled) { box-shadow: var(--press-1); }
-.icon-btn:disabled { opacity: .35; cursor: default; box-shadow: none; }
-.icon-btn .material-symbols-outlined { font-size: 18px; }
-@media (pointer: coarse) { .icon-btn { width: 44px; height: 44px; } .btn { min-height: 44px; } }
-
-/* ─────────── feedback ─────────── */
-.pill { display: inline-flex; align-items: center; gap: var(--s-1); border-radius: var(--r-full);
-  padding: 3px var(--s-3); font: var(--t-label-sm); letter-spacing: var(--ls-label-sm);
-  text-transform: uppercase; background: var(--accent-soft); color: var(--on-accent-soft); }
-.pill.status-correct { background: var(--good-soft); color: var(--on-good-soft); }
-.pill.status-wrong { background: var(--bad-soft); color: var(--on-bad-soft); }
-
-/* Four kinds of question, four families from the palette, used wherever that kind appears —
-   so the colour becomes something to read rather than decoration. .qtint carries the same four
-   colours onto anything that is not a pill: the chips in the editor's list, for one. */
-.pill.q-mcq,        .qtint.q-mcq        { background: var(--info-container);      color: var(--on-info-container); }
-.pill.q-blanks,     .qtint.q-blanks     { background: var(--warning-container);   color: var(--on-warning-container); }
-.pill.q-code,       .qtint.q-code       { background: var(--secondary-container); color: var(--on-secondary-container); }
-.pill.q-subjective, .qtint.q-subjective { background: var(--tertiary-container);  color: var(--on-tertiary-container); }
-
-/* Nothing to show is a moment to explain, not an empty box. --empty-icon names a better symbol
-   than "inbox" where the screen knows what is missing. */
-td.empty, .empty { text-align: center; color: var(--muted); padding: var(--s-8) var(--s-5); font: var(--t-body-md); }
-td.empty b, .empty b { display: block; color: var(--ink); font: var(--t-title-lg); margin-bottom: var(--s-1); }
-.empty .note { margin-inline: auto; }
-/* The symbol gets a disc of its own: it is the one thing on an empty screen, so it may as well
-   be made of something. It is also the only place on these pages where depth is decoration. */
-td.empty::before, .empty::before { content: var(--empty-icon, "inbox"); font-family: "Material Symbols Outlined";
-  font-size: 28px; display: grid; place-items: center; width: 60px; height: 60px; margin: 0 auto var(--s-4);
-  color: var(--accent); background: var(--well); border-radius: var(--r-full); box-shadow: var(--press-1); }
-
-.toasts { position: fixed; bottom: var(--s-5); left: 50%; transform: translateX(-50%); display: grid;
-  gap: var(--s-3); z-index: 100; width: min(92vw, 520px); }
-.toast { background: var(--inverse-surface); color: var(--inverse-on-surface); border-radius: var(--r-lg);
-  padding: var(--s-3) var(--s-4); font-weight: 600; box-shadow: var(--lift-3); transition: opacity .3s, transform .3s; }
-.toast.err { background: var(--bad); color: var(--on-bad); }
-.toast.out { opacity: 0; transform: translateY(var(--s-2)); }
-
-/* Overlay sheets: login, the waiting room, dialogs. The page behind them goes soft, so there is
-   no question about which thing wants an answer. */
-.overlay { position: fixed; inset: 0; background: color-mix(in srgb, var(--scrim) 55%, transparent);
-  backdrop-filter: blur(3px); display: grid; place-items: center; padding: var(--s-5); z-index: 50; overflow: auto; }
-.overlay.light { background-color: var(--paper); background-image: var(--wash); backdrop-filter: none; }
-.sheet { background: var(--panel); border: 0; border-radius: var(--r-xl); max-width: 560px;
-  width: 100%; padding: var(--s-7); box-shadow: var(--lift-3); }
+/* overlay sheets (login, waiting, dialogs) */
+.overlay { position: fixed; inset: 0; background: rgba(23,32,29,.55); display: grid; place-items: center; padding: 20px; z-index: 50; overflow: auto; }
+.overlay.light { background: var(--paper); }
+.sheet { background: var(--card); border-radius: 18px; max-width: 560px; width: 100%; padding: 28px 30px; box-shadow: 0 24px 60px rgba(0,0,0,.18); }
 .sheet.wide { max-width: 760px; }
-.sheet h1 { font: var(--t-headline-lg); letter-spacing: var(--ls-headline-lg); margin: 0 0 var(--s-2); }
-.sheet h2 { margin: 0 0 var(--s-2); }
+.sheet h1 { font: 800 2rem var(--f-head); margin: 0 0 6px; }
+.sheet h2 { margin: 0 0 6px; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1.5px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; margin: 8px 0 4px; }
+.seg button { flex: 1 1 auto; white-space: nowrap; border: 0; background: none; border-radius: 7px; padding: 6px 14px; font-weight: 600; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 
-/* ─────────── the question ───────────
-   The one screen a student looks at for forty-five minutes. Everything here is in service of
-   reading: the question leads, the line length is bounded, and the colour down the card's edge
-   says what kind of question it is before a word of it is read. */
-/* This is the hero of the student page, and it is allowed to look like it: the highest panel
-   on the screen, with the kind of question written across the top in colour before a word of it
-   is read. One variable carries that colour, so the band and the wash can never disagree. */
-.qcard { --qtone: var(--outline); border-top: 3px solid var(--qtone); box-shadow: var(--lift-3);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--qtone) 6%, transparent), transparent 160px), var(--panel); }
-.qcard:has(.q-mcq)        { --qtone: var(--info); }
-.qcard:has(.q-blanks)     { --qtone: var(--warning); }
-.qcard:has(.q-code)       { --qtone: var(--primary); }
-.qcard:has(.q-subjective) { --qtone: var(--tertiary); }
-.qhead { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; color: var(--muted); font: var(--t-body-md); }
-.qcard h2 { font: var(--t-headline-md); margin: var(--s-3) 0; }
-/* With no title of its own, the first line of the question is the question's name. */
-.prompt > p:first-child { font: var(--t-title-lg); font-size: 17px; line-height: 26px;
-  color: var(--on-surface); margin-top: var(--s-1); }
-.prompt p { margin: 0 0 var(--s-3); max-width: 72ch; }
-.prompt ul, .prompt ol { margin: 0 0 var(--s-3); padding-left: var(--s-6); max-width: 72ch; }
-.prompt li { margin: var(--s-1) 0; }
-.tip { background: color-mix(in srgb, var(--secondary-container) 50%, var(--card)); border-left: 3px solid var(--primary);
-  border-radius: var(--r-md); padding: var(--s-3) var(--s-4); }
-pre.show { margin: var(--s-2) 0 var(--s-4); background: var(--code-bg); color: var(--on-code-bg);
-  border-radius: var(--r-md); padding: var(--s-4); font: 14px/1.6 var(--f-code); overflow-x: auto; white-space: pre; }
-.t-s { color: #f2c879; } .t-k { color: #8fc7f0; font-weight: 600; } .t-n { color: #f29eb3; }
-.t-c { color: #6f7f79; font-style: italic; } .t-f { color: #a7e2bc; } .t-tag { color: #7fd1c7; }
-
-/* The options. A whole row is the target, not a radio button the width of a full stop. */
-.opts { display: grid; gap: var(--s-3); margin: var(--s-3) 0 var(--s-4); }
-/* Pick one and it goes down into the page and stays down. Nothing else on the student page
-   does that, so "which one did I choose" is answerable from across the room. */
-.opt { display: flex; gap: var(--s-3); align-items: flex-start; text-align: left; background-color: var(--card);
-  background-image: var(--panel); border: 0; box-shadow: var(--lift-1);
-  border-radius: var(--r-md); padding: var(--s-3) var(--s-4);
-  transition: box-shadow var(--d-state-change) var(--e-state-change),
-              background-color var(--d-state-change) var(--e-state-change); }
-.opt:hover:not(:disabled) { box-shadow: var(--lift-2); }
-.opt:disabled { cursor: default; }
-.opt .l { flex: none; width: 26px; height: 26px; border-radius: var(--r-full); display: grid; place-items: center;
-  font: var(--t-mono-sm); font-weight: 600; background: var(--surface-container); color: var(--muted); }
+/* question */
+.qhead { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: .9rem; }
+.qcard h2 { font-weight: 800; font-size: 1.6rem; line-height: 1.15; margin: 10px 0 12px; text-wrap: balance; }
+.prompt p { margin: 0 0 10px; max-width: 75ch; }
+.prompt ul, .prompt ol { margin: 0 0 10px; padding-left: 22px; }
+.tip { background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px; }
+pre.show { margin: 8px 0 14px; background: var(--code-bg); color: #e6ece9; border-radius: 10px; padding: 14px 16px; font: 14px/1.6 var(--f-code); overflow-x: auto; white-space: pre; }
+.t-s { color: #f2c879; } .t-k { color: #8fc7f0; font-weight: 600; } .t-n { color: #f29eb3; } .t-c { color: #6f7f79; font-style: italic; } .t-f { color: #a7e2bc; } .t-tag { color: #7fd1c7; }
+.opts { display: grid; gap: 8px; margin: 6px 0 14px; }
+.opt { display: flex; gap: 12px; align-items: flex-start; text-align: left; background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 14px; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt .l { flex: none; width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font: 700 .85rem var(--f-code); background: #eef2f0; color: var(--muted); }
 .opt .x { min-width: 0; overflow-wrap: anywhere; }
 .opt .x code { background: none; padding: 0; }
-.opt[aria-pressed="true"] { box-shadow: var(--press-1), inset 0 0 0 2px var(--accent); background-image: none;
-  background-color: color-mix(in srgb, var(--secondary-container) 60%, var(--card)); }
-.opt[aria-pressed="true"] .l { background: var(--accent); color: var(--on-accent); }
-.opt.picked-good { box-shadow: var(--press-1), inset 0 0 0 2px var(--good); background-image: none;
-  background-color: var(--good-soft); }
-.opt.picked-bad { box-shadow: var(--press-1), inset 0 0 0 2px var(--bad); background-image: none;
-  background-color: var(--bad-soft); }
-.opt.was-right { box-shadow: var(--bevel), inset 0 0 0 2px var(--success); background-image: none;
-  background-color: color-mix(in srgb, var(--success-container) 55%, var(--card)); }
-.opt.was-right .l { background: var(--good); color: var(--on-success); }
-
-/* A word carrying the colour of what it names, in a line of explanation. */
-.is-good { color: var(--good); } .is-bad { color: var(--bad); } .is-hint { color: var(--hint); }
-
-pre.blanks input { font: 600 14px var(--f-code); background: #26332e; color: #fff; border: 1.5px dashed #6f8f84;
-  border-radius: 5px; padding: 1px 6px; }
+.opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.opt[aria-pressed="true"] .l { background: var(--accent); color: #fff; }
+.opt:disabled { cursor: default; }
+.opt.picked-good { border-color: var(--good); background: var(--good-soft); }
+.opt.picked-bad { border-color: var(--bad); background: var(--bad-soft); }
+pre.blanks input { font: 600 14px var(--f-code); background: #26332e; color: #fff; border: 1.5px dashed #6f8f84; border-radius: 5px; padding: 1px 6px; }
 pre.blanks input:focus { outline: 2px solid #8fc7f0; border-style: solid; }
 pre.blanks input.ok { border: 2px solid #5fd08f; background: #173326; }
 pre.blanks input.no { border: 2px solid #ff8b80; background: #3a1d1a; }
 pre.blanks .num { font-size: 11px; color: #8aa59b; vertical-align: super; margin-right: 1px; }
+.result { margin-top: 14px; border-radius: 10px; padding: 12px 16px; font-weight: 600; }
+.result.good { background: var(--good-soft); color: var(--good); }
+.result.bad { background: var(--bad-soft); color: var(--bad); }
+.hintbox { margin: 16px 0 4px; }
+.hintbtn { border: 1.5px dashed var(--hint); background: transparent; color: var(--hint); border-radius: 10px; padding: 8px 14px; font-weight: 600; }
+.hintbtn.armed { border-style: solid; background: var(--hint-soft); }
+.hinttext { background: var(--hint-soft); border-left: 4px solid var(--hint); border-radius: 8px; padding: 10px 14px; }
+.hinttext b { color: var(--hint); }
+.qnav { margin-top: 18px; }
 
-.result { margin-top: var(--s-4); border-radius: var(--r-md); padding: var(--s-3) var(--s-4); font-weight: 600; }
-.result.good { background: var(--good-soft); color: var(--on-good-soft); }
-.result.bad { background: var(--bad-soft); color: var(--on-bad-soft); }
-
-/* A hint costs marks, so it is the warning family everywhere it appears. */
-.hintbox { margin: var(--s-4) 0 var(--s-1); background: color-mix(in srgb, var(--warning-container) 45%, var(--card));
-  border-left: 3px solid var(--warning); border-radius: var(--r-md); padding: var(--s-3) var(--s-4); }
-.hintbtn { border: 1px solid var(--hint); background: transparent; color: var(--hint);
-  border-radius: var(--r-md); padding: var(--s-2) var(--s-4); font-weight: 600; }
-.hintbtn.armed { background-image: none; background-color: var(--hint-soft); box-shadow: var(--press-1); }
-.hinttext { background: var(--hint-soft); border-left: 3px solid var(--hint); border-radius: var(--r-md);
-  padding: var(--s-3) var(--s-4); }
-.hinttext b { color: var(--on-hint-soft); }
-.qnav { margin-top: var(--s-5); }
-
-/* ─────────── the code bench ───────────
-   The editor and its panes stay dark in both themes on purpose: a code pane that flips to white
-   mid-test is a distraction. These are the only literal colours in the app. */
-.bench { margin-top: var(--s-4); display: grid; gap: var(--s-3); }
-.editor { display: grid; grid-template-columns: 44px minmax(0, 1fr); background: var(--code-bg);
-  border-radius: var(--r-md); height: 380px; overflow: hidden; box-shadow: var(--press-1); }
-.gutter { font: 14px/1.6 var(--f-code); color: #4f615b; text-align: right; padding: 14px 10px 14px 0;
-  overflow: hidden; user-select: none; background: var(--code-2); white-space: pre; }
+/* code bench */
+.bench { margin-top: 14px; display: grid; gap: 12px; }
+.editor { display: grid; grid-template-columns: 44px minmax(0, 1fr); background: var(--code-bg); border-radius: 12px; height: 380px; overflow: hidden; }
+.gutter { font: 14px/1.6 var(--f-code); color: #4f615b; text-align: right; padding: 14px 10px 14px 0; overflow: hidden; user-select: none; background: var(--code-2); white-space: pre; }
 .code-wrap { position: relative; min-width: 0; }
-.code-wrap textarea, .code-wrap pre { position: absolute; inset: 0; margin: 0; border: 0; padding: 14px 16px;
-  font: 14px/1.6 var(--f-code); tab-size: 4; white-space: pre; overflow: auto; letter-spacing: 0; }
+.code-wrap textarea, .code-wrap pre { position: absolute; inset: 0; margin: 0; border: 0; padding: 14px 16px; font: 14px/1.6 var(--f-code); tab-size: 4; white-space: pre; overflow: auto; letter-spacing: 0; }
 .code-wrap pre { pointer-events: none; color: #e6ece9; scrollbar-width: none; }
 .code-wrap pre::-webkit-scrollbar { display: none; }
 .code-wrap textarea { background: transparent; color: transparent; caret-color: #f2c879; resize: none; outline: none; }
 .code-wrap textarea::selection { background: rgba(143,199,240,.3); color: transparent; }
 .code-wrap textarea[readonly] { caret-color: transparent; }
 .stdin summary { cursor: pointer; font-weight: 600; color: var(--muted); }
-.stdin textarea { width: 100%; margin-top: var(--s-2); font: 14px/1.5 var(--f-code); padding: var(--s-3);
-  border: 0; border-radius: var(--r-md); background: var(--well); color: var(--on-surface); box-shadow: var(--press-1); }
-.panes { display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr); }
+.stdin textarea { width: 100%; margin-top: 6px; font: 14px/1.5 var(--f-code); padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; }
+.panes { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1200px) { .panes.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-.pane { border: 1px solid var(--hair); border-radius: var(--r-md); overflow: hidden; min-width: 0;
-  background: var(--card); }
-.pane h4 { margin: 0; padding: var(--s-2) var(--s-3); font: var(--t-eyebrow); letter-spacing: var(--ls-eyebrow);
-  text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--hair);
-  background: var(--surface-container-low); }
-.console { font: 13px/1.55 var(--f-code); padding: var(--s-3); height: 180px; overflow: auto; white-space: pre-wrap;
-  overflow-wrap: anywhere; background: var(--code-bg); color: #e6ece9; }
-.console .err { color: #ff9b91; } .console .info { color: #71847d; font-style: italic; }
-.console .cmd { color: #9fe0c4; font-weight: 600; margin-top: var(--s-1); }
-.preview { padding: var(--s-4); min-height: 180px; max-height: 340px; overflow: auto; }
+.pane { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-width: 0; background: var(--card); }
+.pane h4 { margin: 0; padding: 8px 12px; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); background: #fafbfa; }
+.console { font: 13px/1.55 var(--f-code); padding: 10px 12px; height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--code-bg); color: #e6ece9; }
+.console .err { color: #ff9b91; } .console .info { color: #71847d; font-style: italic; } .console .cmd { color: #9fe0c4; font-weight: 600; margin-top: 4px; }
+.preview { padding: 14px; min-height: 180px; max-height: 340px; overflow: auto; }
 .preview img { max-width: 120px; }
-.checks { list-style: none; margin: 0; padding: var(--s-3); display: grid; gap: var(--s-2); }
-.checks li { display: grid; grid-template-columns: 22px 1fr; gap: var(--s-2); font: var(--t-body-md); }
+.checks { list-style: none; margin: 0; padding: 10px 12px; display: grid; gap: 6px; }
+.checks li { display: grid; grid-template-columns: 22px 1fr; gap: 6px; font-size: .93rem; }
 .checks .i { font-weight: 700; font-family: var(--f-code); }
-.checks .pass .i { color: var(--good); } .checks .fail .i { color: var(--bad); } .checks .wait .i { color: var(--outline); }
+.checks .pass .i { color: var(--good); } .checks .fail .i { color: var(--bad); } .checks .wait .i { color: #a0aaa6; }
 .checks .why { display: block; color: var(--bad); font-family: var(--f-code); font-size: .82rem; white-space: pre-wrap; }
 
-/* ─────────── tables ───────────
-   Numbers right-aligned and tabular so a column reads as a column.
-
-   A sticky heading only works inside something that scrolls, and .tablewrap is a scroll port
-   whether it needs to be or not — overflow-x without overflow-y is not a thing CSS offers. So
-   the heading is sticky everywhere, and .tall is what actually gives it something to stick to:
-   the one table long enough that its headings would otherwise scroll off the top. */
-.tablewrap { overflow: auto; }
-.tablewrap.tall { max-height: min(70vh, 640px); }
-table.sc { width: 100%; border-collapse: collapse; font: var(--t-body-md); }
-table.sc th { position: sticky; top: 0; z-index: 1; text-align: left; font: var(--t-eyebrow);
-  letter-spacing: var(--ls-eyebrow); text-transform: uppercase; color: var(--muted);
-  border-bottom: 1px solid var(--line); padding: var(--s-3) var(--s-2); white-space: nowrap;
-  background: var(--surface-container-low); }
-table.sc td { border-bottom: 1px solid var(--hair); padding: var(--s-2); vertical-align: middle; }
-table.sc td.n, table.sc th.n { font-family: var(--f-code); font-variant-numeric: tabular-nums;
-  text-align: right; white-space: nowrap; }
-table.sc tr.part td { background: var(--surface-container-low); font-weight: 700; }
-table.sc tbody tr:last-child td { border-bottom: 0; }
-.pos { color: var(--good); } .neg { color: var(--hint); }
-
-/* The theme switch is the one control in the header bar, so it is round: it reads as part of
-   the chrome rather than as a form field that wandered up there. */
-.icon-btn.theme-toggle { border-radius: var(--r-full); }
-
-/* A few helpers the screens ask for by name, rather than by an inline style apiece. */
+/* small helpers the screens ask for by name, rather than an inline style apiece */
+.skip { position: absolute; left: 16px; top: 8px; z-index: 60; transform: translateY(-250%); background: var(--accent); color: #fff; padding: 8px 16px; border-radius: 10px; font-weight: 600; text-decoration: none; }
+.skip:focus { transform: none; }
 .right { text-align: right; white-space: nowrap; }
 .center { text-align: center; }
 .tight { margin: 0; }
-/* In a row of buttons at the foot of a dialog, a line of explanation holds the left end. */
 .foot-note { margin-right: auto; }
-/* An empty state that is the whole screen, not one panel of it, gets room to breathe. */
-.empty.big-empty { padding: var(--s-8) var(--s-5) var(--s-7); }
-.empty.big-empty::before { font-size: 36px; width: 80px; height: 80px; }
-.empty .actions { justify-content: center; margin-top: var(--s-5); }
-/* A line of text that appears and disappears, holding its space so nothing jumps. */
-.holds-a-line { min-height: 1.3em; margin: var(--s-3) 0 0; }
+.holds-a-line { min-height: 1.3em; margin: 10px 0 0; }
+.is-good { color: var(--good); } .is-bad { color: var(--bad); } .is-hint { color: var(--hint); }
 
-/* ─────────── small screens ─────────── */
-@media (max-width: 560px) {
-  .editor { height: 320px; }
-  .sheet { padding: var(--s-6) var(--s-5); }
-  .card, .qcard { padding: var(--s-5) var(--s-4); }
-  .wrap { padding: var(--s-4) max(var(--s-4), env(safe-area-inset-left)) var(--s-7); }
-}
+/* tables */
+.tablewrap { overflow-x: auto; }
+table.sc { width: 100%; border-collapse: collapse; font-size: .92rem; }
+table.sc th { text-align: left; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); padding: 8px; white-space: nowrap; }
+table.sc td { border-bottom: 1px solid var(--line); padding: 8px; vertical-align: middle; }
+table.sc td.n, table.sc th.n { font-family: var(--f-code); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+table.sc tr.part td { background: var(--paper); font-weight: 700; }
+.pos { color: var(--good); } .neg { color: var(--hint); }
 
-/* ─────────── motion ───────────
-   Anyone who has asked their system for less movement gets none of it. (The one animation in
-   the app — the pulse on a running test — lives beside its .spill in admin.css.) */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important;
-    transition-duration: 0s !important; scroll-behavior: auto !important; }
-  .set-card:hover, .btn:active { transform: none; }
-}
+@media (max-width: 560px) { .editor { height: 320px; } .sheet { padding: 22px 18px; } .card, .qcard { padding: 18px 16px; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -19,7 +19,7 @@ export function mountActive(view, ctx) {
     if (id) { inner = mount(view, ctx, id, true); return; }
     view.innerHTML = `
       <div class="card">
-        <div class="empty big-empty">
+        <div class="empty">
           <b>No session is open</b>
           <p class="note">Make a session from a question set. Students open the link, log in, and wait in the waiting
             room until you press Start.</p>
@@ -62,8 +62,8 @@ export function mount(view, ctx, sid, isLiveTab = false) {
         <select data-sort aria-label="Sort by"><option value="score">Score, high to low</option><option value="roll">Order joined</option><option value="name">Name</option><option value="seen">Last seen, oldest first</option><option value="done">Questions done, fewest first</option></select>
         <select data-filter aria-label="Show"><option value="all">Everyone</option><option value="wait">In the waiting room</option><option value="work">Still working</option><option value="idle">Idle for ${IDLE_MIN}+ minutes</option><option value="done">Submitted</option><option value="late">Not submitted (test over)</option></select>
       </div>
-      <div class="legend lead"><span><i class="c c-c"></i>correct</span><span><i class="c c-w"></i>wrong</span><span><i class="c c-p"></i>code started</span><span><i class="c c-m"></i>to mark by hand</span><span><i class="c"></i>not done</span><span><i class="c h"></i>hint used</span></div>
-      <div class="tablewrap tall"><table class="grid" data-table></table></div>
+      <div class="legend"><span><i class="c c-c"></i>correct</span><span><i class="c c-w"></i>wrong</span><span><i class="c c-p"></i>code started</span><span><i class="c c-m"></i>to mark by hand</span><span><i class="c"></i>not done</span><span><i class="c h"></i>hint used</span></div>
+      <div class="tablewrap"><table class="grid" data-table></table></div>
     </section>`;
   const $ = s => view.querySelector(s);
   const link = ctx.studentLink(sid);
@@ -184,12 +184,10 @@ export function mount(view, ctx, sid, isLiveTab = false) {
     const n = rows.length, all = rows.map(rowStats), sub = rows.filter(r => r.status === "submitted").length, idle = rows.filter(r => stateOf(r) === "idle").length;
     const avg = n ? all.reduce((s, x) => s + x.score, 0) / n : 0, top = n ? Math.max(...all.map(x => x.score)) : 0, max = stats(session, {}).max;
     $("[data-tiles]").innerHTML = [
-      [n, "students joined", "t-info", "group"],
-      [`${sub}<small> / ${n}</small>`, "submitted", "t-good", "task_alt"],
-      [`${fmtPts(avg)}<small> / ${fmtPts(max)}</small>`, "average score", "t-primary", "trending_up"],
-      [`${fmtPts(top)}<small> / ${fmtPts(max)}</small>`, "highest score", "t-tertiary", "workspace_premium"],
-      [idle, `idle for ${IDLE_MIN}+ minutes`, idle ? "warn" : "t-quiet", "hourglass_empty"],
-    ].map(([v, l, c, icon]) => `<div class="tile ${c || ""}"><span class="t-icon material-symbols-outlined" aria-hidden="true">${icon}</span><b>${v}</b><span>${l}</span></div>`).join("");
+      [n, "students joined"], [`${sub}<small> / ${n}</small>`, "submitted"],
+      [`${fmtPts(avg)}<small> / ${fmtPts(max)}</small>`, "average score"], [`${fmtPts(top)}<small> / ${fmtPts(max)}</small>`, "highest score"],
+      [idle, `idle for ${IDLE_MIN}+ minutes`, idle ? "warn" : ""],
+    ].map(([v, l, c]) => `<div class="tile ${c || ""}"><b>${v}</b><span>${l}</span></div>`).join("");
     $("[data-diff]").innerHTML = session.questions.map(q => {
       const codes = rows.map(r => cellCode(q, (r.q || {})[q.id], session));
       const tried = codes.filter(c => /^[cwpm]/.test(c)).length, right = codes.filter(c => c.startsWith("c")).length;

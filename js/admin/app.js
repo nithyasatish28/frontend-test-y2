@@ -6,7 +6,6 @@
 import { APP_TITLE } from "../config.js";
 import { openStore } from "../store/index.js";
 import { el, esc } from "../lib/util.js";
-import { mountTheme } from "../ui/theme.js";
 import { showAdminLogin, showAccessGate } from "./login.js";
 import * as live from "./session-view.js";
 import * as sessions from "./sessions.js";
@@ -41,7 +40,6 @@ function bootFailed(e) {
 }
 
 async function boot() {
-  mountTheme();
   // The page routes on the hash, so the skip link moves the focus itself rather than
   // navigating to a route called "view".
   el("skipLink")?.addEventListener("click", e => {

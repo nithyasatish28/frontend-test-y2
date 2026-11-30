@@ -56,13 +56,13 @@ off();
 off = live.mount(view, ctx, sid);
 await tick(150);
 is("the live numbers are there", view.querySelectorAll(".tile").length > 0, true);
-is("each number carries its own colour", [...view.querySelectorAll(".tile")].every(t => /t-|warn/.test(t.className)), true);
-is("and its own symbol", view.querySelectorAll(".tile .t-icon").length, view.querySelectorAll(".tile").length);
 is("the student link is on the page", view.querySelector("[data-link]").value.includes("?s=" + sid), true);
-is("the students table scrolls under its own headings", !!view.querySelector(".tablewrap.tall"), true);
-// Each legend swatch wears the class of the cell it stands for, so neither can drift.
-const swatches = [...view.querySelectorAll(".legend.lead i")].map(i => i.className);
-is("the grid legend is drawn from the grid's own classes", swatches, ["c c-c", "c c-w", "c c-p", "c c-m", "c", "c h"]);
+is("the students table can scroll sideways on a narrow screen", !!view.querySelector(".tablewrap"), true);
+// Each legend swatch wears the class of the cell it stands for, so neither can drift. There are
+// two legends on this page; the one under the grid is the second.
+const swatches = [...view.querySelectorAll(".legend")].at(-1).querySelectorAll("i");
+is("the grid legend is drawn from the grid's own classes", [...swatches].map(i => i.className),
+  ["c c-c", "c c-w", "c c-p", "c c-m", "c", "c h"]);
 is("no legend swatch carries a colour of its own",
   [...view.querySelectorAll(".legend i")].filter(i => i.getAttribute("style")).length, 0);
 off();
@@ -70,7 +70,7 @@ off();
 // ── Live, with no session open at all ──
 off = live.mountActive(view, ctx);
 await tick(150);
-is("nothing running is explained, not left blank", !!view.querySelector(".empty.big-empty b"), true);
+is("nothing running is explained, not left blank", !!view.querySelector(".empty b"), true);
 is("...and offers the thing to do next", !!view.querySelector(".empty [data-new]"), true);
 off();
 
@@ -78,8 +78,6 @@ off();
 off = instructors.mount(view, ctx);
 await tick(150);
 is("the roster is drawn", !!view.querySelector("[data-admins] tbody"), true);
-is("a person is shown with their initials", view.querySelectorAll("[data-admins] .person .avatar").length, 1);
-is("the initials take a colour from the name", /tone-[0-5]/.test(view.querySelector(".avatar").className), true);
 is("row actions are right-aligned by class, not by style",
   [...view.querySelectorAll("[data-admins] td.right")].length > 0, true);
 off();
