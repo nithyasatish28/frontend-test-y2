@@ -56,9 +56,28 @@ const legends = [...view.querySelectorAll(".fgroup > legend")].map(l => (l.first
 is("the set's own settings are grouped", legends.includes("This set"), true);
 is("so is the question itself", legends.includes("Question"), true);
 is("and the group for this kind is named for it", legends.includes("Options"), true);
-is("and the marks come last", legends.includes("Marks and hint"), true);
+is("and the hint comes last", legends.includes("Hint"), true);
 is("the sentence that name used to be is behind an i",
   !!view.querySelector(".fgroup > legend .info-dot"), true);
+// ── what a question is, and what it is worth, sit at the top of it ──
+// The picker says "Multiple choice" by itself, so it replaced the heading that said the same.
+const head = view.querySelector("[data-form] .page-head");
+is("the kind is picked at the top", !!head.querySelector("select[data-type]"), true);
+is("...and nothing repeats it as a heading", !!head.querySelector("h2"), false);
+is("the marks are up there too", !!head.querySelector(".head-field input[data-points]"), true);
+is("the question itself is the first group", (view.querySelector("[data-form] .fgroup > legend").firstChild.textContent).trim(), "Question");
+// Only the prompt. The label repeated the legend, and the formatting help is on the legend's i.
+is("...holding one box and nothing else",
+  view.querySelectorAll("[data-form] .fgroup:first-of-type textarea").length, 1);
+is("...which a screen reader can still name",
+  !!view.querySelector('[data-q="prompt"]').getAttribute("aria-label"), true);
+const last = [...view.querySelectorAll("[data-form] .fgroup > legend")].at(-1);
+is("and the hint is last", last.firstChild.textContent.trim(), "Hint");
+// The code block is still editable, but folded, and its summary says whether it holds anything.
+const folded = view.querySelector("[data-typed] details.more > summary");
+is("the code above the options is folded away", !!folded, true);
+is("...and says how much is in it", /line|none/.test(folded.textContent), true);
+
 
 // ── what the screen does not show you until you ask ──
 is("the set's own settings fold away", !!view.querySelector(".side .more > summary"), true);
@@ -166,6 +185,7 @@ delete root.dataset.qside;
 // item in a list, so they are on the item in the list.
 is("the form keeps only the button that is about writing",
   [...view.querySelectorAll(".ph-actions button")].map(b => b.textContent.trim()), ["Preview as a student"]);
+
 is("every question carries its own ⋯", view.querySelectorAll(".qrow .menu-dot").length, 3);
 const rowMenu = view.querySelector(".qrow .menu-pop");
 is("...holding the four things that move or remove it",

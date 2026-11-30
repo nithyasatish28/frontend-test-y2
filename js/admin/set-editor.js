@@ -28,6 +28,12 @@ const TYPED_LEGEND = {
 };
 const OPS = { equals: "is equal to", includes: "contains the text", matches: "matches the pattern", truthy: "is true", source: "Their code matches the pattern" };
 const clone = v => JSON.parse(JSON.stringify(v));
+// What a folded code box says about itself on its own summary line, so that folding it away is
+// never the same as hiding the fact that a question has code attached to it.
+const codeNote = code => {
+  const n = String(code || "").trim() ? String(code).split("\n").length : 0;
+  return `<small>${n ? `${n} line${n === 1 ? "" : "s"}` : "none"}</small>`;
+};
 const newQuestion = (type, section) => {
   const base = { id: "q" + randomId(8), section, type, prompt: "", hint: "" };
   if (type === "mcq") return { ...base, code: "", codeLang: "js", options: ["", "", "", ""], answer: 0 };
@@ -251,32 +257,34 @@ export function mount(view, ctx, setId) {
     form.innerHTML = `
       <div class="page-head">
         <span class="pill q-${esc(q.type || "")}">${lab.label}</span>
-        <h2>${TYPES[q.type]}${q.type === "code" ? " · " + esc(LANGS[q.lang] || "") : ""}</h2>
+        <select class="head-pick" data-type aria-label="Kind of question">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${k === q.type ? "selected" : ""}>${v}</option>`).join("")}</select>
+        ${info("Changing the kind of question clears whatever marking is set up for it below.", "Changing the kind")}
+        <label class="head-field"><span>Points</span><input data-points type="number" min="0.5" step="0.5"
+          value="${q.points ?? ""}" placeholder="${set.points ?? 1}" title="Blank uses the set's own ${set.points ?? 1}"></label>
         <div class="ph-actions">
           <button class="btn ghost small" data-preview type="button">Preview as a student</button>
         </div>
       </div>
       <fieldset class="fgroup">
-        <legend>Question</legend>
-        <label class="field"><span>What students read ${info(
-          "The first line of this is what names the question in the list on the left, so make it the question itself " +
-          "rather than a heading.", "What students read")}</span><textarea data-q="prompt" rows="4" placeholder="What students read. You can use **bold**, \`code\`, lists and code blocks.">${esc(q.prompt)}</textarea></label>
-        <details class="help"><summary>Formatting</summary><p><code>**bold**</code> · <code>\`code\`</code> · lines starting with <code>- </code> or <code>1. </code> make lists · <code>&gt; </code> makes a tip box · three backticks on their own lines make a code block (<code>\`\`\`python</code> for Python).</p></details>
+        <legend>Question ${info(
+          "The first line is what names this question in the list, so make it the question itself rather than a heading. " +
+          "You can use **bold**, \`code\`, lists (lines starting with - or 1.), > for a tip box, and three backticks on " +
+          "their own lines for a code block — \`\`\`python to colour it as Python.",
+          "Writing the question")}</legend>
+        <div class="field"><textarea data-q="prompt" rows="5" aria-label="The question students read"
+          placeholder="What students read.">${esc(q.prompt)}</textarea></div>
       </fieldset>
       <fieldset class="fgroup">
         <legend>${esc((TYPED_LEGEND[q.type] || [""])[0])} ${info((TYPED_LEGEND[q.type] || ["", ""])[1], "What this is for")}</legend>
         <div data-typed></div>
       </fieldset>
       <fieldset class="fgroup">
-        <legend>Marks and hint</legend>
-        <div class="form-grid cols-2">
-          <label class="field"><span>Kind ${info(
-            "Changing the kind of question clears whatever marking is set up for it above.", "Changing the kind")}</span><select data-type>${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${k === q.type ? "selected" : ""}>${v}</option>`).join("")}</select></label>
-          <label class="field"><span>Points <small>(blank = ${set.points ?? 1})</small></span><input data-points type="number" min="0.5" step="0.5" value="${q.points ?? ""}" placeholder="${set.points ?? 1}"></label>
-        </div>
-        <label class="field"><span>Hint ${info(
+        <legend>Hint ${info(
           "A student who opens the hint loses the set's hint cost. Leave it empty and this question has no hint.",
-          "What a hint costs")}</span><textarea data-q="hint" rows="2">${esc(q.hint || "")}</textarea></label>
+          "What a hint costs")}</legend>
+        <div class="field"><textarea data-q="hint" rows="2" aria-label="The hint"
+          placeholder="Shown only if a student asks for it, and it costs them.">${esc(q.hint || "")}</textarea></div>
+
       </fieldset>`;
     form.querySelectorAll("[data-q]").forEach(inp => inp.addEventListener("input", () => {
       q[inp.dataset.q] = inp.value; markDirty();
@@ -315,11 +323,13 @@ export function mount(view, ctx, setId) {
   // code block stays with you — students never receive the marking notes.
   function subjectiveForm(box, q) {
     box.innerHTML = `
-      <label class="field"><span class="field-head">Shown above the box <small>(optional)</small>
-        <select data-lang aria-label="How to colour it"><option value="text">Plain text</option><option value="js">JavaScript / React</option>
-          <option value="python">Python</option><option value="shell">Terminal</option></select></span>
-        <textarea class="input mono" data-code rows="${Math.min(10, Math.max(2, (q.code || "").split("\n").length + 1))}"
-          placeholder="Paste anything they should read before answering.">${esc(q.code || "")}</textarea></label>
+      <details class="more"><summary>Code above the box ${codeNote(q.code)}</summary>
+        <label class="field"><span class="field-head">How to colour it
+          <select data-lang aria-label="How to colour it"><option value="text">Plain text</option><option value="js">JavaScript / React</option>
+            <option value="python">Python</option><option value="shell">Terminal</option></select></span>
+          <textarea class="input mono" data-code rows="${Math.min(10, Math.max(2, (q.code || "").split("\n").length + 1))}"
+            placeholder="Paste anything they should read before answering.">${esc(q.code || "")}</textarea></label>
+      </details>
       <div class="form-grid cols-2">
         <label class="field"><span>A note under the question <small>(optional)</small></span>
           <input data-guidance value="${esc(q.guidance || "")}" placeholder="e.g. Three or four sentences is plenty."></label>
@@ -342,9 +352,11 @@ export function mount(view, ctx, setId) {
 
   function mcqForm(box, q) {
     box.innerHTML = `
-      <label class="field"><span class="field-head">Shown above the options <small>(optional)</small>
-        <select data-lang aria-label="Code language"><option value="js">JavaScript / React</option><option value="python">Python</option><option value="shell">Terminal</option><option value="text">Plain text</option></select></span>
-        <textarea class="input mono" data-code rows="${Math.min(10, Math.max(2, (q.code || "").split("\n").length + 1))}" placeholder="const { price } = dish;">${esc(q.code || "")}</textarea></label>
+      <details class="more"><summary>Code above the options ${codeNote(q.code)}</summary>
+        <label class="field"><span class="field-head">Language
+          <select data-lang aria-label="Code language"><option value="js">JavaScript / React</option><option value="python">Python</option><option value="shell">Terminal</option><option value="text">Plain text</option></select></span>
+          <textarea class="input mono" data-code rows="${Math.min(10, Math.max(2, (q.code || "").split("\n").length + 1))}" placeholder="const { price } = dish;">${esc(q.code || "")}</textarea></label>
+      </details>
       <div class="field"><span>Options <small>(pick the correct one)</small></span><div data-opts></div>
       <div><button class="btn ghost small" data-addopt type="button">+ Add an option</button></div></div>`;
     box.querySelector("[data-lang]").value = q.codeLang || "js";
