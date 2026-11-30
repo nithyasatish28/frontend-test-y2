@@ -102,7 +102,8 @@
 [data-form] .fgroup > legend { margin-bottom: 8px; }
 .head-field { display: flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 700; color: var(--muted); }
 .head-field input { width: 66px; font-family: var(--f-code); }
-.gate-brand { margin-bottom: 18px; font: 800 1.1rem var(--f-head); }
+.gate-brand { margin-bottom: 20px; font: 800 1.25rem var(--f-head); }
+.gate-brand::before { width: 36px; height: 36px; border-radius: 9px; }
 .crumb { color: var(--muted); font-size: .9rem; text-decoration: none; }
 .crumb:hover { text-decoration: underline; }
 
