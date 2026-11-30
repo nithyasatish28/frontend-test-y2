@@ -97,8 +97,8 @@ export function mount(view, ctx, setId) {
       </div>
       <div class="issues" data-issues hidden></div>
       <div class="editor-grid">
-        <aside class="card side" data-side></aside>
-        <section class="card" data-form></section>
+        <aside class="side" data-side></aside>
+        <section class="card qform" data-form></section>
       </div>`;
     $("[data-save]").addEventListener("click", save);
     $("[data-dlcsv]").addEventListener("click", () => downloadSetCSV(clean(set)));
@@ -200,7 +200,7 @@ export function mount(view, ctx, setId) {
   function drawForm() {
     editors.length = 0;
     const form = $("[data-form]"), q = qById(sel);
-    if (!q) { form.innerHTML = `<div class="empty" style="--empty-icon:'edit_note'"><b>No question open</b><p class="note" style="margin:6px auto 0">Pick one from the list, or add a new one with the + buttons under a part.</p></div>`; return; }
+    if (!q) { form.innerHTML = `<div class="empty" style="--empty-icon:'edit_note'"><b>No question open</b><p class="note">Pick one from the list, or add a new one with the + buttons under a part.</p></div>`; return; }
     const lab = labelled().find(x => x.id === q.id), idx = set.questions.indexOf(q);
     form.innerHTML = `
       <div class="page-head">

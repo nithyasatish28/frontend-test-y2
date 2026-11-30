@@ -3,12 +3,12 @@
  * Loaded after base.css, so a selector here wins where the two agree — which is deliberate for
  * the handful of things the instructor page needs wider or denser than the student page, and a
  * bug anywhere else. Same rules as base.css: tokens only, one definition per selector, gaps on
- * the --s-* scale.
+ * the --s-* scale, and depth that means something — see the note over --lift-1 there.
  */
 
 /* ─────────── shell ───────────
    Wider than the student page: this is a page of tables and grids, read at a desk. */
-.admin .wrap { max-width: 1600px; display: grid; gap: var(--s-4); align-content: start; }
+.admin .wrap { max-width: 1600px; display: grid; gap: var(--s-6); align-content: start; }
 .admin .top-inner, .admin .tabs { max-width: 1600px; }
 .admin .card h2 { font: var(--t-section); margin: 0 0 var(--s-3); }
 .admin .card h3 { font: var(--t-title-lg); margin: var(--s-5) 0 var(--s-2); }
@@ -49,66 +49,74 @@
    Each figure gets its own family from the palette: a wash behind it, a band down the side and
    its own symbol, so a glance at the row tells you which number you are looking at before you
    read the label under it. */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s-3); }
-.tile { position: relative; overflow: hidden; background: var(--card); border: 1px solid var(--hair);
-  border-radius: var(--r-lg); padding: var(--s-4) var(--s-5); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s-4); }
+.tile { position: relative; overflow: hidden; background-color: var(--card); background-image: var(--sheen); border: 0;
+  box-shadow: var(--lift-1); border-radius: var(--r-lg); padding: var(--s-5); }
 .tile::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--tone, var(--outline)); }
-.tile .t-icon { position: absolute; top: var(--s-4); right: var(--s-4); font-size: 20px;
-  color: var(--tone, var(--outline)); opacity: .5; }
+/* .tile span below sets `font:`, which is a shorthand and takes font-family down with it — so
+   the icon has to be handed its font back here, or the ligature never forms and you read the
+   word "task_alt" across the tile. Specificity, not source order, is what fixes it. */
+.tile .t-icon { position: absolute; top: var(--s-4); right: var(--s-4); font-size: 22px;
+  font-family: "Material Symbols Outlined"; color: var(--tone, var(--outline)); opacity: .45; }
 .tile b { display: block; font: var(--t-page-title); letter-spacing: var(--ls-page-title);
   font-variant-numeric: tabular-nums; color: var(--tone-ink, var(--ink)); }
 .tile b small { font-size: .5em; color: var(--muted); font-weight: 600; }
 .tile span { color: var(--muted); font: var(--t-body-md); }
-.tile.t-info { --tone: var(--info); --tone-ink: var(--on-info-container); background: color-mix(in srgb, var(--info-container) 45%, var(--card)); }
-.tile.t-good { --tone: var(--success); --tone-ink: var(--on-success-container); background: color-mix(in srgb, var(--success-container) 45%, var(--card)); }
-.tile.t-primary { --tone: var(--primary); --tone-ink: var(--on-secondary-container); background: color-mix(in srgb, var(--secondary-container) 45%, var(--card)); }
-.tile.t-tertiary { --tone: var(--tertiary-container); --tone-ink: var(--on-tertiary-container); background: color-mix(in srgb, var(--tertiary-container) 22%, var(--card)); }
-.tile.warn { --tone: var(--warning); --tone-ink: var(--on-warning-container); background: color-mix(in srgb, var(--warning-container) 55%, var(--card)); }
+.tile.t-info { --tone: var(--info); --tone-ink: var(--on-info-container); background-color: color-mix(in srgb, var(--info-container) 45%, var(--card)); }
+.tile.t-good { --tone: var(--success); --tone-ink: var(--on-success-container); background-color: color-mix(in srgb, var(--success-container) 45%, var(--card)); }
+.tile.t-primary { --tone: var(--primary); --tone-ink: var(--on-secondary-container); background-color: color-mix(in srgb, var(--secondary-container) 45%, var(--card)); }
+.tile.t-tertiary { --tone: var(--tertiary); --tone-ink: var(--on-tertiary-container); background-color: color-mix(in srgb, var(--tertiary-container) 22%, var(--card)); }
+.tile.warn { --tone: var(--warning); --tone-ink: var(--on-warning-container); background-color: color-mix(in srgb, var(--warning-container) 55%, var(--card)); }
 .tile.t-quiet { --tone: var(--outline-variant); }
 
 /* ─────────── the session you are running ───────────
-   The one card on the page that is about right now, so it is allowed to shout. */
-.session { border-width: 2px; }
-.session.waiting { border-color: var(--accent); }
-.session.running { border-color: var(--good); }
+   The one card on the page that is about right now, so it is allowed to shout: it stands higher
+   off the page than anything around it, and the colour of its edge and of the light inside it
+   says whether the test has started. */
+.session { box-shadow: var(--lift-3); border-top: 3px solid var(--accent); }
+.session.waiting { background-image: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 180px), var(--panel); }
+.session.running { border-top-color: var(--good);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--good) 10%, transparent), transparent 180px), var(--panel); }
 .sess-row { display: flex; gap: var(--s-4) var(--s-6); justify-content: space-between; align-items: center; flex-wrap: wrap; }
 .sess-label { font: var(--t-eyebrow); letter-spacing: var(--ls-eyebrow); text-transform: uppercase; color: var(--accent); }
 .sess-big { font: var(--t-page-title); letter-spacing: var(--ls-page-title); font-variant-numeric: tabular-nums; }
 .sess-actions { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; }
 .mins { display: flex; gap: var(--s-2); align-items: center; color: var(--muted); font-weight: 600; }
-.mins input { width: 76px; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md);
-  font: 600 1rem var(--f-code); background: var(--surface-container-lowest); color: var(--on-surface); }
-.big-btn { padding: var(--s-3) var(--s-6); font: var(--t-title-lg); }
+.mins input { width: 86px; padding: var(--s-3); border: 0; border-radius: var(--r-md); box-shadow: var(--press-1);
+  font: 600 1rem var(--f-code); background: var(--well); color: var(--on-surface); text-align: center; }
+.big-btn { padding: var(--s-4) var(--s-7); font: var(--t-title-lg); box-shadow: var(--lift-2); }
 .linkbox { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; margin-top: var(--s-3);
   padding-top: var(--s-3); border-top: 1px solid var(--hair); }
-.linkbox input { flex: 1 1 280px; min-width: 0; padding: var(--s-2) var(--s-3); border: 1px solid var(--line);
-  border-radius: var(--r-md); font: var(--t-mono-sm); background: var(--paper); color: var(--on-surface); }
+.linkbox input { flex: 1 1 280px; min-width: 0; padding: var(--s-3) var(--s-4); border: 0; box-shadow: var(--press-1);
+  border-radius: var(--r-md); font: var(--t-mono-sm); background: var(--well); color: var(--on-surface); }
 
 /* How hard each question turned out to be, at a glance. */
-.diff { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: var(--s-2); }
-.dq { border-radius: var(--r-md); padding: var(--s-2) var(--s-1); text-align: center; border: 1px solid var(--hair); }
+.diff { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: var(--s-3); }
+.dq { border-radius: var(--r-md); padding: var(--s-3) var(--s-1); text-align: center; border: 0;
+  background-color: var(--card); background-image: var(--sheen); box-shadow: var(--lift-1); }
 .dq b { display: block; font: var(--t-mono-sm); font-weight: 600; }
 .dq span { font: var(--t-mono-md); font-weight: 700; }
-.dq.lo { background: var(--bad-soft); border-color: var(--error); color: var(--on-bad-soft); }
-.dq.mid { background: var(--hint-soft); border-color: var(--warning); color: var(--on-hint-soft); }
-.dq.hi { background: var(--good-soft); border-color: var(--success); color: var(--on-good-soft); }
+.dq.lo { background-color: var(--bad-soft); color: var(--on-bad-soft); }
+.dq.mid { background-color: var(--hint-soft); color: var(--on-hint-soft); }
+.dq.hi { background-color: var(--good-soft); color: var(--on-good-soft); }
 /* A legend whose swatches wear the same classes as the cells they explain, so the two can
    never drift apart — and so no colour has to be written down twice. */
 .legend { display: flex; gap: var(--s-4); flex-wrap: wrap; color: var(--muted); font: var(--t-body-sm); margin-top: var(--s-3); }
 .legend.lead { margin: 0 0 var(--s-3); }
-.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px;
-  margin-right: var(--s-1); padding: 0; flex: none; }
+.legend i { display: inline-block; width: 13px; height: 13px; border-radius: var(--r-sm); vertical-align: -2px;
+  margin-right: var(--s-1); padding: 0; flex: none; box-shadow: var(--bevel); }
 
 /* ─────────── the student grid ───────────
    One row per student, one cell per question. The header stays while the body scrolls, because
    a column of ticks says nothing without the question number above it. */
 .tools { display: flex; gap: var(--s-3); flex-wrap: wrap; align-items: center; margin-bottom: var(--s-3); }
-.tools input, .tools select { min-height: 36px; padding: var(--s-2) var(--s-3); border: 1px solid var(--line);
-  border-radius: var(--r-md); background: var(--surface-container-lowest); color: var(--on-surface); }
+.tools input, .tools select { min-height: 40px; padding: var(--s-2) var(--s-4); border: 0; box-shadow: var(--press-1);
+  border-radius: var(--r-md); background: var(--well); color: var(--on-surface); }
 .tools input[type=search] { min-width: 220px; flex: 1 1 220px; max-width: 340px; }
 table.grid { border-collapse: collapse; width: 100%; font: var(--t-body-md); }
 table.grid th { position: sticky; top: 0; z-index: 1; text-align: left; font: var(--t-label-md); color: var(--muted);
-  padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); white-space: nowrap; background: var(--card); }
+  padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); white-space: nowrap;
+  background: var(--surface-container-low); }
 table.grid td { padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--hair); white-space: nowrap; vertical-align: middle; }
 table.grid tbody tr:last-child td { border-bottom: 0; }
 table.grid td.n, table.grid th.n { text-align: right; font-family: var(--f-code); font-variant-numeric: tabular-nums; }
@@ -131,9 +139,9 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
   background: var(--hint); box-shadow: 0 0 0 1.5px var(--surface-container-lowest); }
 
 /* What one student actually typed, under their row. */
-.answers { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-2); }
-.ans { border: 1px solid var(--hair); border-radius: var(--r-md); padding: var(--s-2) var(--s-3);
-  background: var(--surface-container-lowest); min-width: 0; }
+.answers { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-3); }
+.ans { border: 0; border-radius: var(--r-md); padding: var(--s-3) var(--s-4);
+  background: var(--panel); box-shadow: var(--lift-1); min-width: 0; }
 .ans b { font: var(--t-mono-sm); font-weight: 700; }
 .ans .r { font-weight: 700; margin-left: var(--s-2); font: var(--t-label-md); }
 .ans .r.ok { color: var(--good); } .ans .r.no { color: var(--bad); } .ans .r.h { color: var(--hint); } .ans .r.p { color: var(--wip-ink); }
@@ -148,11 +156,10 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
 /* ─────────── question sets ───────────
    A card per set, and the card says what is in it: how many questions, how long, and a chip per
    kind in that kind's colour. The arrow and the lift are the card telling you it is a door. */
-.set-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s-4); margin-top: var(--s-4); }
-.set-card { position: relative; background: var(--card); border: 1px solid var(--hair); border-radius: var(--r-lg);
-  padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); text-decoration: none; color: inherit;
-  transition: border-color var(--d-state-change) var(--e-state-change), box-shadow 160ms var(--e-state-change),
-              transform 160ms var(--e-state-change); }
+.set-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s-5); margin-top: var(--s-5); }
+.set-card { position: relative; background: var(--panel); border: 0; box-shadow: var(--lift-1); border-radius: var(--r-lg);
+  padding: var(--s-5) var(--s-6); display: flex; flex-direction: column; gap: var(--s-2); text-decoration: none; color: inherit;
+  transition: box-shadow 160ms var(--e-state-change), transform 160ms var(--e-state-change); }
 .set-card h3 { font: var(--t-title-lg); margin: 0; padding-right: var(--s-7); text-wrap: balance; }
 .set-card .meta { color: var(--muted); font: var(--t-body-sm); font-variant-numeric: tabular-nums; }
 /* The arrow the designs put in the corner of every card. */
@@ -163,152 +170,206 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
 .set-card .meta:last-child { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: auto;
   padding-top: var(--s-4); border-top: 1px solid var(--hair); }
 .set-card .meta:last-child > span { background: var(--surface-container-low); color: var(--muted);
-  border-radius: var(--r-sm); padding: 2px var(--s-2); font: var(--t-label-md); }
+  border-radius: var(--r-full); padding: 3px var(--s-3); font: var(--t-label-md); box-shadow: var(--bevel); }
 .set-card .meta:last-child > span.code { background: var(--secondary-container); color: var(--on-secondary-container); }
 .set-card .meta:last-child > span.written { background: var(--tertiary-container); color: var(--on-tertiary-container); }
 .set-card .meta:last-child > span.mcq { background: var(--info-container); color: var(--on-info-container); }
 .set-card .meta:last-child > span.blanks { background: var(--warning-container); color: var(--on-warning-container); }
-.set-card:hover { border-color: var(--primary); box-shadow: var(--lift-2); transform: translateY(-2px); }
+/* It rises towards the pointer and takes a ring of the brand colour: a card you can open
+   should answer the mouse, and in this style rising is the only honest way to say so. */
+.set-card:hover { box-shadow: var(--lift-2), inset 0 0 0 2px var(--primary); transform: translateY(-3px); }
 .set-card:hover::after { color: var(--primary); transform: translateX(3px); }
 
 /* ─────────── the question editor ───────────
-   Two panes: the set and its questions on the left, the question you are writing on the right.
-   The left pane sticks under the header so the list of questions never scrolls out of reach. */
-.editor-grid { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+   Two panes, and they are deliberately not the same kind of thing. The left is a tray pressed
+   into the page with the questions lying in it; the right is the question you are actually
+   writing, standing higher off the page than anything else on the screen. Flat panes side by
+   side are what made this screen hard to read: with both at the same height your eye had no
+   reason to start anywhere.
+
+   One colour ties it together. Each kind of question owns a hue, and --qtone carries that hue
+   to all three places the question appears: the chip in the tray, the edge of its row, and the
+   band across the top of the form. Change kind and the whole right-hand side changes colour. */
+.editor-grid { display: grid; gap: var(--s-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 1100px) { .editor-grid { grid-template-columns: 360px minmax(0, 1fr); } }
 .side { position: sticky; top: calc(var(--head-h) + var(--s-2)); max-height: calc(100vh - var(--head-h) - var(--s-5));
-  overflow-y: auto; overflow-x: hidden; }
+  overflow-y: auto; overflow-x: hidden; background: var(--well); box-shadow: var(--press-1);
+  border-radius: var(--r-lg); padding: var(--s-4) var(--s-5) var(--s-5); min-width: 0; }
 @media (max-width: 1099px) { .side { position: static; max-height: none; } }
-.side h3 { font: var(--t-eyebrow); letter-spacing: var(--ls-eyebrow); text-transform: uppercase; color: var(--muted);
-  margin: var(--s-5) 0 var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--hair); }
+.side h3 { font: var(--t-eyebrow); letter-spacing: var(--ls-eyebrow); text-transform: uppercase; color: var(--accent);
+  margin: var(--s-6) 0 var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--hair); font-weight: 700; }
+
+/* The form is the hero of this screen, and the only one on it. */
+.qform { --qtone: var(--outline); box-shadow: var(--lift-3); border-top: 3px solid var(--qtone);
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--qtone) 9%, transparent), transparent 280px), var(--panel); }
+.qform:has(.q-mcq)        { --qtone: var(--info); }
+.qform:has(.q-blanks)     { --qtone: var(--warning); }
+.qform:has(.q-code)       { --qtone: var(--primary); }
+.qform:has(.q-subjective) { --qtone: var(--tertiary); }
 
 /* A part, and its name, which you can type over. */
 .sec-row { display: flex; gap: var(--s-2); align-items: center; margin: var(--s-3) 0 var(--s-1); }
 .sec-row b { font-family: var(--f-code); width: 1.4em; color: var(--muted); }
-.sec-row input { flex: 1; min-width: 0; min-height: 34px; padding: var(--s-1) var(--s-2); border: 1px solid transparent;
+.sec-row input { flex: 1; min-width: 0; min-height: 36px; padding: var(--s-2) var(--s-3); border: 0;
   border-radius: var(--r-md); font: var(--t-title-md); background: transparent; color: var(--on-surface); }
-.sec-row input:hover { border-color: var(--line); background: var(--surface-container-lowest); }
-.sec-row input:focus { outline: none; border-color: var(--primary); background: var(--surface-container-lowest);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
+.sec-row input:hover { background: var(--well); box-shadow: var(--press-1); }
+.sec-row input:focus { outline: none; background: var(--well); box-shadow: var(--press-1), 0 0 0 2px var(--primary); }
 
-/* One question in the list. With titles gone, what names a question is its own first line —
-   so that line gets the room, and the kind, the marks and any problem sit under it. */
-.qitems { display: grid; gap: 2px; grid-template-columns: minmax(0, 1fr); }
-.qitem { display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: var(--s-2); align-items: start;
-  border: 0; border-left: 3px solid transparent; border-radius: 0 var(--r-md) var(--r-md) 0;
-  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3); cursor: pointer; text-align: left; width: 100%;
-  background-color: transparent; background-image: linear-gradient(var(--state), var(--state));
-  transition: background-color var(--d-state-change) var(--e-state-change); }
-.qitem:hover { --state: var(--state-hover); }
-.qitem.on { border-left-color: var(--primary); color: var(--on-secondary-container);
-  background-color: color-mix(in srgb, var(--secondary-container) 45%, transparent); }
+/* One question in the tray. With titles gone, what names a question is its own first line —
+   so that line gets the room, and the kind, the marks and any problem sit under it. A card at
+   rest, lifting towards the pointer, and pressed flat into the tray while it is the one open. */
+.qitems { display: grid; gap: var(--s-2); grid-template-columns: minmax(0, 1fr); }
+.qitem { --qtone: var(--outline); display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: var(--s-2);
+  align-items: start; border: 0; border-left: 3px solid var(--qtone); border-radius: var(--r-md);
+  padding: var(--s-3); cursor: pointer; text-align: left; width: 100%;
+  background-color: var(--card); background-image: var(--panel); box-shadow: var(--lift-1);
+  transition: box-shadow var(--d-state-change) var(--e-state-change),
+              transform var(--d-state-change) var(--e-state-change); }
+.qitem:has(.q-mcq)        { --qtone: var(--info); }
+.qitem:has(.q-blanks)     { --qtone: var(--warning); }
+.qitem:has(.q-code)       { --qtone: var(--primary); }
+.qitem:has(.q-subjective) { --qtone: var(--tertiary); }
+.qitem:hover { box-shadow: var(--lift-2); transform: translateX(2px); }
+.qitem.on { color: var(--on-secondary-container); background-image: none; transform: none;
+  background-color: color-mix(in srgb, var(--secondary-container) 55%, var(--card));
+  box-shadow: var(--press-1), inset 0 0 0 2px var(--qtone); }
 .qitem .lab { font: var(--t-mono-sm); font-weight: 600; color: var(--muted); padding-top: 1px; }
 .qitem.on .lab { color: inherit; }
 .qitem .ttl { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font: var(--t-body-md); }
 .qitem .qmeta { display: flex; gap: var(--s-2); align-items: center; margin-top: var(--s-1); }
 .qitem .typ { font: var(--t-label-sm); letter-spacing: var(--ls-label-sm); text-transform: uppercase;
-  border-radius: var(--r-sm); padding: 1px 6px; background: var(--surface-container); color: var(--muted); }
+  border-radius: var(--r-full); padding: 2px var(--s-2); background: var(--surface-container); color: var(--muted);
+  box-shadow: var(--bevel); }
 .qitem .pts { font: var(--t-label-md); color: var(--muted); font-variant-numeric: tabular-nums; }
 /* A question with something missing in it carries a red badge here, and the same problem is
    spelled out in words above the editor. The badge is never the only place it is said. */
 .qitem .warnmark { margin-left: auto; flex: none; }
-.qitem .warnmark:not(:empty) { width: 16px; height: 16px; border-radius: var(--r-full); background: var(--bad);
-  color: var(--on-bad); display: inline-grid; place-items: center; font: 700 11px/1 var(--f-body); }
+.qitem .warnmark:not(:empty) { width: 17px; height: 17px; border-radius: var(--r-full); background-color: var(--bad);
+  background-image: var(--sheen);
+  color: var(--on-bad); display: inline-grid; place-items: center; font: 700 11px/1 var(--f-body);
+  box-shadow: var(--lift-1); }
 
-/* Adding a question: four dashed buttons, one per kind, under the part they go into. */
-.addrow { display: flex; gap: var(--s-2); flex-wrap: wrap; margin: var(--s-2) 0 var(--s-1) var(--s-3); }
-.addrow button { font: var(--t-label-md); padding: var(--s-1) var(--s-2); border-radius: var(--r-base);
-  border: 1px dashed var(--line); background: transparent; color: var(--muted); font-weight: 600; }
-.addrow button:hover { border-color: var(--accent); border-style: solid; color: var(--accent); }
+/* Adding a question: four buttons, one per kind, each already wearing the colour that kind will
+   have everywhere else. You learn the code by using it rather than by reading a key. */
+.addrow { display: flex; gap: var(--s-2); flex-wrap: wrap; margin: var(--s-3) 0 var(--s-1); }
+.addrow button { font: var(--t-label-md); padding: var(--s-2) var(--s-3); border-radius: var(--r-full);
+  border: 0; box-shadow: var(--lift-1); background-color: var(--surface-container); background-image: var(--sheen);
+  color: var(--muted); font-weight: 600;
+  transition: box-shadow var(--d-state-change) var(--e-state-change),
+              transform var(--d-state-change) var(--e-state-change); }
+.addrow button[data-add="mcq"]        { background-color: color-mix(in srgb, var(--info-container) 65%, var(--card));      color: var(--on-info-container); }
+.addrow button[data-add="blanks"]     { background-color: color-mix(in srgb, var(--warning-container) 65%, var(--card));   color: var(--on-warning-container); }
+.addrow button[data-add="code"]       { background-color: color-mix(in srgb, var(--secondary-container) 65%, var(--card)); color: var(--on-secondary-container); }
+.addrow button[data-add="subjective"] { background-color: color-mix(in srgb, var(--tertiary-container) 40%, var(--card));  color: var(--on-tertiary-container); }
+.addrow button:hover { box-shadow: var(--lift-2); transform: translateY(-1px); }
+.addrow button:active { box-shadow: var(--press-1); transform: none; }
 
 .add-part { margin-top: var(--s-3); }
 
-/* Fields that belong together, under the name of what they are for. */
-.fgroup { border: 0; margin: 0 0 var(--s-5); padding: 0; min-width: 0; }
+/* Fields that belong together, under the name of what they are for — each a band down the form
+   with the question's own colour running down its edge and fading off to the right, so the form
+   reads as three short steps rather than one long wall of boxes.
+
+   The grouping is a rule and a wash rather than a box, because a <legend> is laid out in its
+   fieldset's border, not its content: give the fieldset vertical padding and the legend stays
+   pinned to the top edge while everything under it moves down. A left edge has no such argument
+   with the browser, and the legend lines up with the fields either way. */
+.fgroup { border: 0; border-left: 3px solid color-mix(in srgb, var(--qtone, var(--accent)) 45%, transparent);
+  margin: 0 0 var(--s-6); padding: 0 0 0 var(--s-5); min-width: 0; border-radius: var(--r-sm);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--qtone, var(--accent)) 8%, transparent), transparent 220px); }
 .fgroup > legend { font: var(--t-eyebrow); letter-spacing: var(--ls-eyebrow); text-transform: uppercase;
-  color: var(--muted); padding: 0; margin-bottom: var(--s-1); }
+  color: var(--qtone, var(--accent)); padding: 0; margin-bottom: var(--s-2); font-weight: 700; }
+.fgroup > legend::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: var(--r-full);
+  background: currentColor; margin-right: var(--s-2); vertical-align: 1px; }
 .fgroup > .field:first-of-type { margin-top: var(--s-2); }
 .form-grid { display: grid; gap: 0 var(--s-4); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 760px) { .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; } .form-grid.cols-2 { grid-template-columns: 1fr 1fr; } }
 
 .opt-row { display: flex; gap: var(--s-2); align-items: center; margin: var(--s-2) 0; }
-.opt-row input[type=text] { flex: 1; min-width: 0; min-height: 36px; padding: var(--s-2) var(--s-3);
-  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-container-lowest); color: var(--on-surface); }
+.opt-row input[type=text] { flex: 1; min-width: 0; min-height: 40px; padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-md); border: 0; box-shadow: var(--press-1); background: var(--well); color: var(--on-surface); }
 .opt-row label { display: flex; align-items: center; gap: var(--s-1); font: var(--t-label-md); color: var(--muted); white-space: nowrap; }
 .blank-row { display: grid; grid-template-columns: 3.2em 1fr; gap: var(--s-2); align-items: start; margin: var(--s-2) 0; }
 .blank-row b { font-family: var(--f-code); padding-top: var(--s-2); }
-.blank-row textarea { width: 100%; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md);
-  font: var(--t-mono-md); resize: vertical; background: var(--surface-container-lowest); color: var(--on-surface); }
+.blank-row textarea { width: 100%; padding: var(--s-3); border-radius: var(--r-md);
+  font: var(--t-mono-md); resize: vertical; border: 0; box-shadow: var(--press-1); background: var(--well); color: var(--on-surface); }
 
 /* One check on a code question. It turns green or red once you have run the model answer. */
-.test-card { border: 1px solid var(--hair); border-radius: var(--r-lg); padding: var(--s-3); margin: var(--s-2) 0;
-  background: var(--surface-container-low); }
-.test-card.pass { border-color: var(--success); background: var(--good-soft); }
-.test-card.fail { border-color: var(--error); background: var(--bad-soft); }
+.test-card { border: 0; border-left: 4px solid var(--outline-variant); border-radius: var(--r-md);
+  padding: var(--s-4); margin: var(--s-3) 0; background-color: var(--card); background-image: var(--sheen);
+  box-shadow: var(--lift-1); }
+.test-card.pass { border-left-color: var(--success); background-color: var(--good-soft); }
+.test-card.fail { border-left-color: var(--error); background-color: var(--bad-soft); }
 .test-top { display: flex; gap: var(--s-2); align-items: center; }
-.test-top input { flex: 1; min-width: 0; min-height: 36px; padding: var(--s-2) var(--s-3); border: 1px solid var(--line);
-  border-radius: var(--r-md); font-weight: 600; background: var(--surface-container-lowest); color: var(--on-surface); }
+.test-top input { flex: 1; min-width: 0; min-height: 40px; padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-md); font-weight: 600; border: 0; box-shadow: var(--press-1); background: var(--well); color: var(--on-surface); }
 .test-body { display: grid; gap: var(--s-2); margin-top: var(--s-2); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .test-body { grid-template-columns: minmax(0, 3fr) 150px minmax(0, 2fr); } }
-.test-body input, .test-body select, .test-msg input { width: 100%; min-height: 36px; padding: var(--s-2) var(--s-3);
-  border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-container-lowest); color: var(--on-surface); }
+.test-body input, .test-body select, .test-msg input { width: 100%; min-height: 40px; padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-md); border: 0; box-shadow: var(--press-1); background: var(--well); color: var(--on-surface); }
 .test-msg { margin-top: var(--s-2); }
 .test-res { margin-top: var(--s-2); font: var(--t-mono-sm); white-space: pre-wrap; }
 .test-res.ok { color: var(--good); } .test-res.no { color: var(--bad); }
 
-.help { background: var(--surface-container-low); border-radius: var(--r-md); padding: var(--s-3) var(--s-4);
+.help { background: var(--well); box-shadow: var(--press-1); border-radius: var(--r-md); padding: var(--s-3) var(--s-4);
   font: var(--t-body-md); color: var(--muted); }
 .help code { background: var(--surface-container); }
 .help summary { cursor: pointer; font-weight: 600; color: var(--ink); }
 
-/* Whether your work is saved, and the way to save it, in the same place on every screen. */
+/* Whether your work is saved, and the way to save it, in the same place on every screen. It
+   rides above the page as you scroll, so it gets a real lift — and it goes amber the moment
+   there is something unsaved in it, which is the one thing you can lose on this screen. */
 .savebar { position: sticky; top: calc(var(--head-h) - var(--s-1)); z-index: 5; display: flex; gap: var(--s-3);
-  align-items: center; flex-wrap: wrap; background: var(--card); border: 1px solid var(--hair);
-  border-radius: var(--r-lg); padding: var(--s-3) var(--s-4); box-shadow: var(--lift-1); }
+  align-items: center; flex-wrap: wrap; background-image: var(--panel); border: 0; border-left: 4px solid var(--good);
+  border-radius: var(--r-lg); padding: var(--s-3) var(--s-5); box-shadow: var(--lift-2); }
+.savebar:has(.state.dirty) { border-left-color: var(--hint);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--hint) 12%, transparent), transparent 320px), var(--panel); }
 .savebar .state { color: var(--muted); font: var(--t-body-md); margin-right: auto; display: inline-flex;
   align-items: center; gap: var(--s-2); }
-.savebar .state::before { content: ""; width: 7px; height: 7px; border-radius: var(--r-full); background: var(--good); flex: none; }
+.savebar .state::before { content: ""; width: 8px; height: 8px; border-radius: var(--r-full); background: var(--good);
+  flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
 .savebar .state.dirty { color: var(--on-hint-soft); font-weight: 700; }
-.savebar .state.dirty::before { background: var(--hint); }
-.issues { background: var(--bad-soft); color: var(--on-bad-soft); border-radius: var(--r-md); padding: var(--s-3) var(--s-4);
-  font: var(--t-body-md); }
+.savebar .state.dirty::before { background: var(--hint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hint) 30%, transparent); }
+.issues { background: var(--bad-soft); color: var(--on-bad-soft); border-radius: var(--r-md); padding: var(--s-4) var(--s-5);
+  font: var(--t-body-md); border-left: 4px solid var(--bad); box-shadow: var(--lift-1); }
 .issues ul { margin: var(--s-1) 0; padding-left: var(--s-5); }
 
 /* The count of people waiting to be let in, on the Instructors tab. */
-.tab .badge { display: inline-block; min-width: 18px; margin-left: var(--s-2); padding: 1px 6px;
-  border-radius: var(--r-full); background: var(--hint); color: var(--on-warning); font: var(--t-label-sm);
-  line-height: 1.5; text-align: center; }
+.tab .badge { display: inline-block; min-width: 19px; margin-left: var(--s-2); padding: 2px 6px;
+  border-radius: var(--r-full); background-color: var(--hint); background-image: var(--sheen);
+  color: var(--on-warning); font: var(--t-label-sm);
+  line-height: 1.5; text-align: center; box-shadow: var(--lift-1); }
 
 /* ─────────── dialogs ─────────── */
 dialog.dlg { border: 0; border-radius: var(--r-xl); padding: 0; width: min(92vw, 560px); box-shadow: var(--lift-3);
-  background: var(--card); color: var(--ink); }
+  background: var(--panel); color: var(--ink); }
 dialog.dlg.wide { width: min(96vw, 1100px); }
 dialog.dlg::backdrop { background: color-mix(in srgb, var(--scrim) 55%, transparent); backdrop-filter: blur(3px); }
 .dlg-body { padding: var(--s-6); }
 .dlg-body h2 { margin: 0 0 var(--s-2); font: var(--t-headline-lg); letter-spacing: var(--ls-headline-lg); }
 .dlg-foot { display: flex; gap: var(--s-3); justify-content: flex-end; padding: var(--s-4) var(--s-6) var(--s-5);
   flex-wrap: wrap; border-top: 1px solid var(--hair); }
-.preview-frame { background: var(--paper); border-radius: var(--r-lg); padding: var(--s-3); }
+.preview-frame { background: var(--well); box-shadow: var(--press-1); border-radius: var(--r-lg); padding: var(--s-4); }
 
 /* ─────────── marking written answers ───────────
    One question across every student: you hold one question's standard in your head, and the
    marks come out consistent. The left edge of a row says whether it is still waiting. */
-.markq { background: var(--surface-container-low); border: 1px solid var(--hair); border-radius: var(--r-lg);
-  padding: var(--s-4); margin-bottom: var(--s-4); }
+.markq { background: var(--well); box-shadow: var(--press-1); border: 0; border-radius: var(--r-lg);
+  padding: var(--s-5); margin-bottom: var(--s-4); }
 .markq .prompt { font-weight: 600; }
 .markq .notes { margin-top: var(--s-3); }
 .markq .notes summary { cursor: pointer; font: var(--t-label-md); font-weight: 700; color: var(--muted); }
 .markq .notes div { margin-top: var(--s-2); white-space: pre-wrap; font: var(--t-body-md); color: var(--ink); }
-.marklist { display: flex; flex-direction: column; gap: var(--s-3); max-height: 60vh; overflow-y: auto; }
-.markrow { border: 1px solid var(--hair); border-left: 4px solid var(--hint); border-radius: var(--r-lg);
-  padding: var(--s-3) var(--s-4); background: var(--card); }
+.marklist { display: flex; flex-direction: column; gap: var(--s-4); max-height: 60vh; overflow-y: auto; padding: var(--s-1); }
+.markrow { border: 0; border-left: 4px solid var(--hint); border-radius: var(--r-md);
+  padding: var(--s-4) var(--s-5); background-image: var(--panel); box-shadow: var(--lift-1); }
 .markrow.done { border-left-color: var(--good); }
 .markrow .who { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-2); }
 .markrow .state { margin-left: auto; font: var(--t-label-md); color: var(--muted); font-weight: 600; }
 .markrow.done .state { color: var(--good); }
-.markrow .said { white-space: pre-wrap; background: var(--surface-container-low); border-radius: var(--r-md);
-  padding: var(--s-3); font: var(--t-body-lg); line-height: 1.6; }
+.markrow .said { white-space: pre-wrap; background: var(--well); box-shadow: var(--press-1); border-radius: var(--r-md);
+  padding: var(--s-4); font: var(--t-body-lg); line-height: 1.6; }
 .markrow .give { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); flex-wrap: wrap; }
 .markrow .give label { display: flex; align-items: center; gap: var(--s-2); font: var(--t-label-md); font-weight: 600; white-space: nowrap; }
 .markrow .give input[data-award] { width: 90px; }
@@ -319,26 +380,27 @@ dialog.dlg::backdrop { background: color-mix(in srgb, var(--scrim) 55%, transpar
    every time the list is drawn. */
 .person { display: inline-flex; align-items: center; gap: var(--s-3); text-decoration: none; color: inherit; }
 .person:hover b { text-decoration: underline; }
-.avatar { flex: none; width: 30px; height: 30px; border-radius: var(--r-full); display: inline-grid; place-items: center;
-  font: var(--t-label-md); font-weight: 600; letter-spacing: .02em; }
-.avatar.tone-0 { background: var(--secondary-container); color: var(--on-secondary-container); }
-.avatar.tone-1 { background: var(--info-container);      color: var(--on-info-container); }
-.avatar.tone-2 { background: var(--tertiary-container);  color: var(--on-tertiary-container); }
-.avatar.tone-3 { background: var(--success-container);   color: var(--on-success-container); }
-.avatar.tone-4 { background: var(--warning-container);   color: var(--on-warning-container); }
-.avatar.tone-5 { background: var(--primary-container);   color: var(--on-primary-container); }
+.avatar { flex: none; width: 32px; height: 32px; border-radius: var(--r-full); display: inline-grid; place-items: center;
+  font: var(--t-label-md); font-weight: 600; letter-spacing: .02em; box-shadow: var(--lift-1);
+  background-image: var(--sheen); }
+.avatar.tone-0 { background-color: var(--secondary-container); color: var(--on-secondary-container); }
+.avatar.tone-1 { background-color: var(--info-container);      color: var(--on-info-container); }
+.avatar.tone-2 { background-color: var(--tertiary-container);  color: var(--on-tertiary-container); }
+.avatar.tone-3 { background-color: var(--success-container);   color: var(--on-success-container); }
+.avatar.tone-4 { background-color: var(--warning-container);   color: var(--on-warning-container); }
+.avatar.tone-5 { background-color: var(--primary-container);   color: var(--on-primary-container); }
 
 /* ─────────── signing in ─────────── */
 /* The mark, on a screen where the header is hidden behind the sheet. */
-.gate-brand { margin-bottom: var(--s-5); font: var(--t-title-lg); }
+.gate-brand { margin-bottom: var(--s-6); font: var(--t-title-lg); }
 .btn.google { display: flex; align-items: center; justify-content: center; gap: var(--s-3); width: 100%;
-  background-color: var(--surface-container-lowest); color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
-.btn.google:hover { border-color: var(--outline); }
+  background-color: var(--card); background-image: var(--panel); color: var(--ink); border: 0; font-weight: 600; }
+.btn.google:hover { box-shadow: var(--lift-2); }
 .or { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-5) 0 2px; color: var(--muted); font: var(--t-body-sm); }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
 
 @media (prefers-reduced-motion: reduce) {
-  .set-card, .set-card::after, .qitem, table.grid tr.click { transition: none; }
-  .set-card:hover { transform: none; }
+  .set-card, .set-card::after, .qitem, .addrow button, table.grid tr.click { transition: none; }
+  .set-card:hover, .qitem:hover, .addrow button:hover { transform: none; }
   .set-card:hover::after { transform: none; }
 }

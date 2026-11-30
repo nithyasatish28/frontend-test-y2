@@ -62,11 +62,11 @@
   --head-h: 102px;
 
   /* shape */
-  --r-sm: 4px;
-  --r-base: 6px;
-  --r-md: 8px;
-  --r-lg: 12px;
-  --r-xl: 16px;
+  --r-sm: 6px;
+  --r-base: 9px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 26px;
   --r-full: 9999px;
 
   /* motion */
@@ -77,20 +77,8 @@
   --e-surface-enter: cubic-bezier(0.2, 0, 0, 1);
   --e-surface-exit: cubic-bezier(0.3, 0, 1, 1);
 
-  /* colour that does not change with the theme */
+  /* colour that does not change with the theme. The code panes are dark in both, on purpose. */
   --accent: #C2410C;
-  --success: #166534;
-  --on-success: #FFFFFF;
-  --success-container: #DCFCE7;
-  --on-success-container: #14532D;
-  --warning: #92400E;
-  --on-warning: #FFFFFF;
-  --warning-container: #FEF3C7;
-  --on-warning-container: #78350F;
-  --info: #1E40AF;
-  --on-info: #FFFFFF;
-  --info-container: #DBEAFE;
-  --on-info-container: #1E3A8A;
   --code-bg-raw: #11181C;
   --on-code-bg: #E6EDF0;
 
@@ -105,27 +93,49 @@
   --on-secondary-container: #53686A;
   --tertiary: #621A00;
   --on-tertiary: #FFFFFF;
-  --tertiary-container: #892800;
-  --on-tertiary-container: #FFA284;
+  --tertiary-container: #FFDBCF;
+  --on-tertiary-container: #7A2200;
   --error: #BA1A1A;
   --on-error: #FFFFFF;
   --error-container: #FFDAD6;
   --on-error-container: #93000A;
-  --background: #F8FAF9;
-  --on-background: #191C1C;
-  --surface: #F8FAF9;
-  --surface-dim: #D9DADA;
-  --surface-bright: #F8FAF9;
-  --surface-container-lowest: #FFFFFF;
-  --surface-container-low: #F2F4F4;
-  --surface-container: #EDEEEE;
-  --surface-container-high: #E7E8E8;
-  --surface-container-highest: #E1E3E3;
-  --on-surface: #191C1C;
-  --surface-variant: #DBE4E5;
-  --on-surface-variant: #404849;
-  --outline: #707979;
-  --outline-variant: #BFC8C9;
+  /* right, careful, and for information: a strong colour to write with, and a soft one to sit
+     behind. The four kinds of question take one family each, so the colour is something to
+     read rather than decoration — which only works if all four behave the same way. */
+  --success: #166534;
+  --on-success: #FFFFFF;
+  --success-container: #DCFCE7;
+  --on-success-container: #14532D;
+  --warning: #92400E;
+  --on-warning: #FFFFFF;
+  --warning-container: #FEF3C7;
+  --on-warning-container: #78350F;
+  --info: #1E40AF;
+  --on-info: #FFFFFF;
+  --info-container: #DBEAFE;
+  --on-info-container: #1E3A8A;
+  /* One material, and a card is cut from it rather than laid on top of it: the page and the
+     panel are the same colour, and what tells them apart is the light. That is the whole idea,
+     and it is why --surface-container-lowest is no longer white. */
+  --background: #E8EDEC;
+  --on-background: #171B1B;
+  --surface: #E8EDEC;
+  --surface-dim: #D2D8D7;
+  --surface-bright: #F3F7F6;
+  --surface-container-lowest: #E8EDEC;
+  --surface-container-low: #E1E7E6;
+  --surface-container: #DAE1E0;
+  --surface-container-high: #D2DAD9;
+  --surface-container-highest: #CBD3D2;
+  --on-surface: #171B1B;
+  --surface-variant: #D6DEDD;
+  --on-surface-variant: #3C4443;
+  --outline: #626B6A;
+  --outline-variant: #BAC3C2;
+  /* The two lights. Everything raised throws --neu-dark down-right and catches --neu-light
+     up-left; everything sunken does both the other way round. */
+  --neu-light: #FFFFFF;
+  --neu-dark: #BFC9C7;
   --inverse-surface: #2E3131;
   --inverse-on-surface: #EFF1F1;
   --inverse-primary: #96D0D6;
@@ -147,27 +157,43 @@
   --on-secondary-container: #A6BDBF;
   --tertiary: #FFB59D;
   --on-tertiary: #5D1800;
-  --tertiary-container: #892800;
-  --on-tertiary-container: #FFA284;
+  --tertiary-container: #7A2200;
+  --on-tertiary-container: #FFD5C4;
   --error: #FFB4AB;
   --on-error: #690005;
   --error-container: #93000A;
   --on-error-container: #FFDAD6;
-  --background: #111414;
-  --on-background: #E1E3E3;
-  --surface: #111414;
-  --surface-dim: #111414;
-  --surface-bright: #373A3A;
-  --surface-container-lowest: #0C0F0F;
-  --surface-container-low: #191C1C;
-  --surface-container: #1D2020;
-  --surface-container-high: #282A2B;
-  --surface-container-highest: #323535;
-  --on-surface: #E1E3E3;
-  --surface-variant: #404849;
-  --on-surface-variant: #BFC8C9;
-  --outline: #899293;
-  --outline-variant: #404849;
+  --success: #6EE7A0;
+  --on-success: #06331C;
+  --success-container: #14532D;
+  --on-success-container: #BBF7D0;
+  --warning: #FBBF57;
+  --on-warning: #3D2206;
+  --warning-container: #78350F;
+  --on-warning-container: #FDE68A;
+  --info: #8FC2FB;
+  --on-info: #0B2A5B;
+  --info-container: #1E3A8A;
+  --on-info-container: #BFDBFE;
+  /* Dark has to come up off the floor: a near-black page has nothing darker to cast with, so
+     the material sits in the middle and the highlight is a lighter grey rather than white. */
+  --background: #23292B;
+  --on-background: #E2E5E5;
+  --surface: #23292B;
+  --surface-dim: #1B2022;
+  --surface-bright: #343B3D;
+  --surface-container-lowest: #23292B;
+  --surface-container-low: #1E2325;
+  --surface-container: #272E30;
+  --surface-container-high: #2E3537;
+  --surface-container-highest: #353D3F;
+  --on-surface: #E2E5E5;
+  --surface-variant: #3D4546;
+  --on-surface-variant: #BCC5C4;
+  --outline: #87908F;
+  --outline-variant: #3D4546;
+  --neu-light: #2E3639;
+  --neu-dark: #161A1C;
   --inverse-surface: #E1E3E3;
   --inverse-on-surface: #2E3131;
   --inverse-primary: #2B676C;
@@ -188,27 +214,43 @@
     --on-secondary-container: #A6BDBF;
     --tertiary: #FFB59D;
     --on-tertiary: #5D1800;
-    --tertiary-container: #892800;
-    --on-tertiary-container: #FFA284;
+    --tertiary-container: #7A2200;
+    --on-tertiary-container: #FFD5C4;
     --error: #FFB4AB;
     --on-error: #690005;
     --error-container: #93000A;
     --on-error-container: #FFDAD6;
-    --background: #111414;
-    --on-background: #E1E3E3;
-    --surface: #111414;
-    --surface-dim: #111414;
-    --surface-bright: #373A3A;
-    --surface-container-lowest: #0C0F0F;
-    --surface-container-low: #191C1C;
-    --surface-container: #1D2020;
-    --surface-container-high: #282A2B;
-    --surface-container-highest: #323535;
-    --on-surface: #E1E3E3;
-    --surface-variant: #404849;
-    --on-surface-variant: #BFC8C9;
-    --outline: #899293;
-    --outline-variant: #404849;
+    --success: #6EE7A0;
+    --on-success: #06331C;
+    --success-container: #14532D;
+    --on-success-container: #BBF7D0;
+    --warning: #FBBF57;
+    --on-warning: #3D2206;
+    --warning-container: #78350F;
+    --on-warning-container: #FDE68A;
+    --info: #8FC2FB;
+    --on-info: #0B2A5B;
+    --info-container: #1E3A8A;
+    --on-info-container: #BFDBFE;
+    /* Dark has to come up off the floor: a near-black page has nothing darker to cast with, so
+       the material sits in the middle and the highlight is a lighter grey rather than white. */
+    --background: #23292B;
+    --on-background: #E2E5E5;
+    --surface: #23292B;
+    --surface-dim: #1B2022;
+    --surface-bright: #343B3D;
+    --surface-container-lowest: #23292B;
+    --surface-container-low: #1E2325;
+    --surface-container: #272E30;
+    --surface-container-high: #2E3537;
+    --surface-container-highest: #353D3F;
+    --on-surface: #E2E5E5;
+    --surface-variant: #3D4546;
+    --on-surface-variant: #BCC5C4;
+    --outline: #87908F;
+    --outline-variant: #3D4546;
+    --neu-light: #2E3639;
+    --neu-dark: #161A1C;
     --inverse-surface: #E1E3E3;
     --inverse-on-surface: #2E3131;
     --inverse-primary: #2B676C;
