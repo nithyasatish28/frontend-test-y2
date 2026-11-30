@@ -319,3 +319,39 @@ await tick(1400);
 is("the next edit tries again", stateNow(), "");
 is("...and carries what was lost with it",
   (await store.getSet(setId)).questions.find(q => q.id === liveId).prompt, "written once it is back");
+
+// ── finding one question among twenty-nine ──
+// Only offered once the list is longer than you can take in at a glance, so a three-question
+// set does not get a search box it will never need.
+is("a short set needs no search box", !!view.querySelector("[data-find]"), false);
+
+{
+  const many = { title: "Long one", minutes: 40, ownerUid: uid, sections: [{ id: "s1", title: "Part A" }, { id: "s2", title: "Part B" }],
+    questions: Array.from({ length: 10 }, (_, i) => ({ id: "n" + i, section: i < 6 ? "s1" : "s2", type: "mcq",
+      prompt: i === 3 ? "Something about recursion" : "Question number " + i, options: ["a", "b"], answer: 0, points: 1 })) };
+  const bigId = await store.saveSet(null, many);
+  const off2 = editor.mount(view, ctx, bigId);
+  await tick(200);
+  const find = view.querySelector("[data-find]");
+  is("a long one gets one", !!find, true);
+  is("...showing everything to start with", view.querySelectorAll(".qrow:not([hidden])").length, 10);
+
+  find.value = "recursion";
+  find.dispatchEvent(new window.Event("input", { bubbles: true }));
+  is("typing narrows it to what matches", view.querySelectorAll(".qrow:not([hidden])").length, 1);
+  is("...and hides a part with nothing left in it",
+    [...view.querySelectorAll(".part")].map(p => p.hidden), [false, true]);
+  // "Add a question" under a list showing only some of them reads like it would add one of those.
+  is("...and hides adding while it is filtered",
+    [...view.querySelectorAll(".addrow")].every(a => a.hidden), true);
+
+  find.value = "nothing like this";
+  find.dispatchEvent(new window.Event("input", { bubbles: true }));
+  is("a search that matches nothing says so", view.querySelector("[data-nofind]").hidden, false);
+
+  find.value = "";
+  find.dispatchEvent(new window.Event("input", { bubbles: true }));
+  is("clearing it puts everything back", view.querySelectorAll(".qrow:not([hidden])").length, 10);
+  is("...including the way to add one", [...view.querySelectorAll(".addrow")].every(a => a.hidden), false);
+  off2();
+}

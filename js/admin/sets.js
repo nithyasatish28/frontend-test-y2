@@ -10,6 +10,10 @@ import { downloadTemplate, uploadCSV } from "./csv-questions.js";
 
 // What a card says a set is made of. Four kinds, in the order a test tends to be built, and
 // short enough that the whole summary fits on one line of a card.
+// Whom this tab has already handed the starters to. It has to outlive mount(), because the
+// thing it guards against is mount() running again before the saved flag has made it back.
+const handedStarters = new Set();
+
 const KINDS = [["mcq", "MCQ"], ["blanks", "Blanks"], ["code", "Code"], ["subjective", "Written"]];
 // Which language a code question is in. It is too fine a detail for the card itself, so it
 // rides along on the Code count and appears when you hover it.
@@ -65,19 +69,20 @@ export function mount(view, ctx, owner) {
           ctx.role === "super" && s.ownerUid && s.ownerUid !== ctx.user.uid ? ` · <b>${esc(s.ownerName || "another instructor")}</b>` : ""}</div></a>`;
     }).join("") : `<div class="card"><p style="margin:0">Setting up your question sets…</p></div>`;
   };
-  let seeding = false;
   const off = store.watchSets(async (l, err) => {
     if (err) return toast(err.message, "err");
     sets = l; draw();
     // Nothing of their own, and they have never been given the starters: hand them over once.
-    if (theirs || sets.length || seeding || ctx.settings.starters || !ctx.user) return;
-    seeding = true;
+    // watchSets fires with an empty list before the saved flag has come back, so leaving this
+    // tab and returning used to seed a second copy of everything.
+    if (theirs || sets.length || !ctx.user || ctx.settings.starters || handedStarters.has(ctx.user.uid)) return;
+    handedStarters.add(ctx.user.uid);
     try {
       for (const starter of STARTER_SETS) {
         await store.saveSet(null, { ...JSON.parse(JSON.stringify(starter)), ownerUid: ctx.user.uid, ownerName: ctx.user.email || "" });
       }
       await store.setSettings({ starters: true }, ctx.user.uid);
-    } catch (e) { toast(e.message, "err"); seeding = false; }
+    } catch (e) { toast(e.message, "err"); handedStarters.delete(ctx.user.uid); }
   }, who);
 
   $("[data-new]").addEventListener("click", async () => {

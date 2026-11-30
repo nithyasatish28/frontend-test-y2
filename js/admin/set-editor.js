@@ -73,7 +73,7 @@ export function problems(q) {
 
 export function mount(view, ctx, setId) {
   const { store } = ctx;
-  let set = null, sel = null, dirty = false, saving = false, queued = false, failed = false, timer = null;
+  let set = null, sel = null, find = "", dirty = false, saving = false, queued = false, failed = false, timer = null;
   const editors = [];
   view.innerHTML = `<a class="crumb" href="#/questions">← All question sets</a><div class="card"><p class="note">Loading…</p></div>`;
 
@@ -244,17 +244,42 @@ export function mount(view, ctx, setId) {
     });
   }
 
+  // Hide what does not match, and hide a part whose questions have all gone. Adding is hidden
+  // while filtering, because "add a question" under a list that is only showing some of them
+  // reads like it would add one of those.
+  function applyFind() {
+    const side = $("[data-side]"); if (!side) return;
+    const t = find.trim().toLowerCase();
+    for (const part of side.querySelectorAll(".part")) {
+      let any = false;
+      for (const row of part.querySelectorAll(".qrow")) {
+        const hit = !t || row.textContent.toLowerCase().includes(t);
+        row.hidden = !hit;
+        if (hit) any = true;
+      }
+      part.hidden = !!t && !any;
+      const add = part.querySelector(".addrow"); if (add) add.hidden = !!t;
+    }
+    const none = side.querySelector("[data-nofind]");
+    if (none) none.hidden = !(t && !side.querySelector(".qrow:not([hidden])"));
+  }
+
   /* ─────────── left side: set details, parts, question list ─────────── */
   function drawSide() {
     // keep the list in part order, so moving up/down follows what you see
     const order = new Map(set.sections.map((s, i) => [s.id, i]));
     set.questions = set.questions.map((q, i) => [q, i]).sort((a, b) => (order.get(a[0].section) ?? 1e9) - (order.get(b[0].section) ?? 1e9) || a[1] - b[1]).map(x => x[0]);
     const side = $("[data-side]"), lab = labelled();
+    // Worth a box only once the list is longer than you can take in at a glance.
+    const searchable = set.questions.length > 8;
     side.innerHTML = `
       <h3>Parts and questions</h3>
+      ${searchable ? `<input class="qfind" type="search" data-find value="${esc(find)}"
+        placeholder="Find a question" aria-label="Find a question">
+        <p class="note" data-nofind hidden>Nothing matches that.</p>` : ""}
       ${set.sections.map((s, i) => {
         const qs = lab.filter(q => q.section === s.id);
-        return `<div class="sec-row"><b>${String.fromCharCode(65 + i)}</b><input data-sec="${esc(s.id)}" value="${esc(s.title)}" aria-label="Part ${String.fromCharCode(65 + i)} name">
+        return `<div class="part"><div class="sec-row"><b>${String.fromCharCode(65 + i)}</b><input data-sec="${esc(s.id)}" value="${esc(s.title)}" aria-label="Part ${String.fromCharCode(65 + i)} name">
           ${menu(
             `<button data-secup="${i}" role="menuitem" type="button" ${i === 0 ? "disabled" : ""}>Move part up</button>` +
             `<button data-secdel="${i}" role="menuitem" type="button" class="danger" title="${qs.length ? "Move or delete its questions first" : "Delete this part"}" ${qs.length || set.sections.length === 1 ? "disabled" : ""}>Delete part</button>`,
@@ -275,7 +300,7 @@ export function mount(view, ctx, setId) {
             `<button data-add="blanks" data-to="${esc(s.id)}" type="button" role="menuitem">Fill in the blanks</button>` +
             `<button data-add="code" data-to="${esc(s.id)}" type="button" role="menuitem">Code</button>` +
             `<button data-add="subjective" data-to="${esc(s.id)}" type="button" role="menuitem">Written answer</button>`,
-            `Add a question to part ${String.fromCharCode(65 + i)}`, "+ Add question", "btn ghost small")}</div>`;
+            `Add a question to part ${String.fromCharCode(65 + i)}`, "+ Add question", "btn ghost small")}</div></div>`;
       }).join("")}
       <button class="btn ghost small add-part" data-addsec type="button">+ Add a part</button>`;
     side.querySelectorAll("[data-k]").forEach(inp => inp.addEventListener("input", () => {
@@ -289,6 +314,8 @@ export function mount(view, ctx, setId) {
     side.querySelectorAll("[data-secdel]").forEach(b => b.addEventListener("click", () => { set.sections.splice(+b.dataset.secdel, 1); markDirty(); drawSide(); }));
     side.querySelector("[data-addsec]").addEventListener("click", () => { set.sections.push({ id: "s" + randomId(6), title: "New part" }); markDirty(); drawSide(); });
     side.querySelectorAll(".qitem").forEach(b => b.addEventListener("click", () => { sel = b.dataset.id; drawSide(); drawForm(); }));
+    side.querySelector("[data-find]")?.addEventListener("input", e => { find = e.target.value; applyFind(); });
+    applyFind();
     side.querySelectorAll("[data-qact]").forEach(b => b.addEventListener("click", e => {
       const id = b.dataset.qid, i = set.questions.findIndex(x => x.id === id);
       if (b.dataset.qact === "up") return move(-1, id);
@@ -319,7 +346,13 @@ export function mount(view, ctx, setId) {
   function drawForm() {
     editors.length = 0;
     const form = $("[data-form]"), q = qById(sel);
-    if (!q) { form.innerHTML = `<div class="empty"><b>No question open</b><p class="note">Pick one from the list, or add a new one with the + buttons under a part.</p></div>`; return; }
+    if (!q) {
+      const none = !set.questions.length;
+      form.innerHTML = `<div class="empty"><b>${none ? "No questions yet" : "No question open"}</b>
+        <p class="note">${none ? "Add the first one with <b>+ Add question</b>, under the part on the left."
+                               : "Pick one from the list on the left."}</p></div>`;
+      return;
+    }
     const lab = labelled().find(x => x.id === q.id);
     // The kind of question colours its own two panels, so the eye lands on what is being asked
     // and how it is answered rather than on the settings around them.

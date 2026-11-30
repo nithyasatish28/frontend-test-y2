@@ -239,6 +239,7 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
   [data-qside="mini"] .qrow .menu { display: none; }
   [data-qside="mini"] .qitem { justify-content: center; padding: 6px 2px; }
   [data-qside="mini"] .qitem .ttl, [data-qside="mini"] .qitem .qmeta { display: none; }
+  [data-qside="mini"] .qfind { display: none; }
   [data-qside="mini"] .qitem .lab { width: auto; }
   /* A question with something missing still says so when there is no room for the words. */
   [data-qside="mini"] .qitem:has(.warnmark:not(:empty)) { box-shadow: inset 2px 0 0 var(--bad); }
@@ -255,6 +256,11 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 .sec-row { display: flex; gap: 6px; align-items: center; margin: 4px 0; position: sticky; top: 0; z-index: 2;
   background: var(--card); padding: 4px 0; }
 .sec-row b { font-family: var(--f-code); width: 1.4em; color: var(--muted); }
+.qfind { width: 100%; padding: 6px 10px; margin-bottom: 8px; border: 1.5px solid var(--line);
+  border-radius: 8px; font-size: .88rem; background: #fff; }
+.qfind:focus { outline: none; border-color: var(--accent); }
+.part { min-width: 0; }
+
 /* A part's name is a heading that happens to be editable, so it reads as a heading until you
    go near it. A bordered box competes with the questions under it, which are the point. */
 .sec-row input { flex: 1; min-width: 0; padding: 5px 8px; border: 1.5px solid transparent; border-radius: 8px;

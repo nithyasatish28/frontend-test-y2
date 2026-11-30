@@ -55,3 +55,29 @@ is("CSV upload is still there", src.includes("data-csv"), true);
 const editor = (await import("node:fs")).readFileSync(new URL("../js/admin/set-editor.js", import.meta.url), "utf8");
 is("no JSON export in the editor", /data-dl\b|application\/json/.test(editor), false);
 is("CSV export is still there", editor.includes("data-dlcsv"), true);
+
+// ── and never twice ──
+// The guard used to be a local of mount(), so leaving the Questions tab and coming back made a
+// fresh one. The trigger is a watch that reports an empty list before the write has landed —
+// which is what Firebase does from its cache — so the second visit handed out a second copy of
+// everything: two "JS + React", two "Python basics". That empty first call is stubbed in here,
+// because the demo store answers straight away and would never produce the race by itself.
+{
+  const { fakeDom, tick } = await import("./helpers.mjs");
+  await fakeDom(`<div id="view"></div>`);
+  const sets = await import("../js/admin/sets.js");
+  const store = await (await import("../js/store/demo.js")).create("admin");
+  const uid = await store.adminSignUp("twice@atriauniversity.edu.in", "goodpassword");
+  const realWatch = store.watchSets.bind(store);
+  store.watchSets = (cb, who) => { cb([]); return realWatch(cb, who); };
+  const view = document.getElementById("view");
+  // ...and settings never reports the saved flag back either, which is the worst case.
+  const ctx = { store, user: { uid, email: "twice@…" }, settings: {}, scope: () => null, go: () => {} };
+  sets.mount(view, ctx)();
+  await tick(250);
+  sets.mount(view, ctx)();                        // straight back to the tab
+  await tick(250);
+  const all = await new Promise(r => { const off = realWatch(l => { off(); r(l); }, uid); });
+  is("coming back to the tab does not hand them out again", all.length, STARTER_SETS.length);
+  is("...and no set is there twice", new Set(all.map(s => s.title)).size, all.length);
+}
