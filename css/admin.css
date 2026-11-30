@@ -93,8 +93,13 @@
 [data-form].q-blanks     { --qtone: var(--hint-ink); }
 [data-form].q-code       { --qtone: var(--accent); }
 [data-form].q-subjective { --qtone: var(--note); }
-.fgroup.focus { border-left: 3px solid var(--qtone, var(--line)); padding-left: 14px; }
+.fgroup.focus { border-left: 3px solid var(--qtone, var(--line)); padding-left: 16px; }
 .fgroup.focus > legend { color: var(--qtone, var(--muted)); }
+/* The row naming the question needs air under it, and the last group needs none under itself —
+   the card's own padding is already there and two of them read as a dead strip. */
+[data-form] .page-head { margin-bottom: 18px; }
+[data-form] .fgroup:last-of-type { margin-bottom: 0; }
+[data-form] .fgroup > legend { margin-bottom: 8px; }
 .head-field { display: flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 700; color: var(--muted); }
 .head-field input { width: 66px; font-family: var(--f-code); }
 .gate-brand { margin-bottom: 18px; font: 800 1.1rem var(--f-head); }
@@ -206,7 +211,8 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
    against the nav. :has keeps that structural — there is no flag to leave switched on by a
    view that failed to clean up after itself. */
 .admin .wrap:has(.editor-shell) { max-width: none; padding: 0; gap: 0; }
-.editor-main { min-width: 0; max-width: 940px; display: grid; gap: 13px; align-content: start; padding: 14px 18px 36px; }
+.editor-main { min-width: 0; width: 100%; max-width: 1000px; margin-inline: auto;
+  display: grid; gap: 14px; align-content: start; padding: 16px 20px 40px; }
 .side { background: var(--card); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
 .side-head { display: flex; justify-content: flex-end; padding: 8px 8px 2px; }
 /* The fold arrow is chrome, and chrome should not compete with the questions beside it. It is
