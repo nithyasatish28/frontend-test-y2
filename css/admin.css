@@ -87,6 +87,14 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 .set-card:hover { border-color: var(--accent); }
 .set-card h3 { margin: 0; font-size: 1.15rem; }
 .set-card .meta { color: var(--muted); font-size: .85rem; }
+/* What is in this set, at a glance: one chip per kind of question, the count first because the
+   count is what you are scanning for. It replaces a sentence that ran to three lines. */
+.set-sum { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0; }
+.set-sum span { display: inline-flex; align-items: baseline; gap: 5px; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: .76rem; color: var(--muted); }
+.set-sum b { font: 700 .92rem var(--f-code); color: var(--ink); }
+/* The set's own note. Two lines is enough to tell two sets apart; past that it is just noise
+   on a card you are only trying to pick out of four. */
+.set-desc { margin: 0; color: var(--muted); font-size: .88rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* editor */
 .editor-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }

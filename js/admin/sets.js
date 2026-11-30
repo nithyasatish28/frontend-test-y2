@@ -4,10 +4,29 @@
 // are copies, owned by them, to change or delete as they like — so this runs once per person and
 // remembers that it has, rather than putting them back each time the page is opened.
 import { esc, day, uid as randomId, toast } from "../lib/util.js";
+import { info } from "../ui/info.js";
 import { STARTER_SETS } from "../data/starter-sets.js";
 import { downloadTemplate, uploadCSV } from "./csv-questions.js";
 
-const TYPE_NAMES = { mcq: "multiple choice", blanks: "fill in the blanks", code: "code", subjective: "written" };
+// What a card says a set is made of. Four kinds, in the order a test tends to be built, and
+// short enough that the whole summary fits on one line of a card.
+const KINDS = [["mcq", "MCQ"], ["blanks", "Blanks"], ["code", "Code"], ["subjective", "Written"]];
+// Which language a code question is in. It is too fine a detail for the card itself, so it
+// rides along on the Code count and appears when you hover it.
+const LANGS = { python: "Python", terminal: "Terminal", react: "React" };
+
+// The counts behind one card: how many of each kind, and how the code questions break down.
+function summarise(questions) {
+  const kinds = {}, langs = {};
+  for (const q of questions) {
+    kinds[q.type] = (kinds[q.type] || 0) + 1;
+    if (q.type === "code") { const l = LANGS[q.lang] || "JavaScript"; langs[l] = (langs[l] || 0) + 1; }
+  }
+  return KINDS.filter(([k]) => kinds[k]).map(([k, label]) => {
+    const detail = k === "code" ? Object.entries(langs).map(([l, c]) => `${c} ${l}`).join(" · ") : "";
+    return `<span${detail ? ` title="${esc(detail)}"` : ""}><b>${kinds[k]}</b>${label}</span>`;
+  }).join("");
+}
 export const blankSet = () => ({
   title: "New question set", description: "", minutes: 45, points: 1, hintPenalty: 0.5, partMarks: true,
   // A neutral name: a part can hold any mix of question types, and naming it after one of
@@ -23,10 +42,11 @@ export function mount(view, ctx, owner) {
   const theirs = who !== ctx.user.uid;
   view.innerHTML = `
     <div class="page-head">
-      <div class="ph-text"><h1>Question sets</h1>
-        <p class="sub">A question set is a test you can reuse. The two starter sets are yours to change or delete. To write questions
-          in Excel or Google Sheets, download the CSV template, fill it in, and upload it. Each session copies the questions when
-          it’s created, so editing a set never changes past results.</p></div>
+      <div class="ph-text"><h1>Question sets ${info(
+        "A question set is a test you can reuse. Each session copies its questions when it is created, so editing a set " +
+        "later never changes a result that has already been marked. To write questions in Excel or Google Sheets, download " +
+        "the CSV template, fill it in and upload it. The two starter sets are yours to change or delete.",
+        "What a question set is")}</h1></div>
       <div class="ph-actions">
         <button class="btn ghost" data-tpl type="button">Download CSV template</button>
         <button class="btn ghost" data-csv type="button">Upload CSV</button>
@@ -38,13 +58,12 @@ export function mount(view, ctx, owner) {
   let sets = [];
   const draw = () => {
     $("[data-cards]").innerHTML = sets.length ? sets.map(s => {
-      const qs = s.questions || [], counts = {};
-      qs.forEach(q => { const k = q.type === "code" ? (q.lang === "python" ? "Python" : q.lang === "terminal" ? "terminal" : q.lang === "react" ? "React" : "JavaScript") + " code" : (TYPE_NAMES[q.type] || q.type); counts[k] = (counts[k] || 0) + 1; });
+      const qs = s.questions || [];
       return `<a class="set-card" href="#/questions/${esc(s.id)}"><h3>${esc(s.title || "Untitled")}</h3>
+        ${qs.length ? `<div class="set-sum">${summarise(qs)}</div>` : ""}
+        ${s.description ? `<p class="set-desc">${esc(s.description)}</p>` : ""}
         <div class="meta">${qs.length} question${qs.length === 1 ? "" : "s"} · ${s.minutes || 45} min${s.updatedAt ? " · edited " + day(s.updatedAt) : ""}${
-          ctx.role === "super" && s.ownerUid && s.ownerUid !== ctx.user.uid ? ` · <b>${esc(s.ownerName || "another instructor")}</b>` : ""}</div>
-        ${s.description ? `<div>${esc(s.description)}</div>` : ""}
-        <div class="meta">${Object.entries(counts).map(([k, n]) => `${n} ${esc(k)}`).join(" · ")}</div></a>`;
+          ctx.role === "super" && s.ownerUid && s.ownerUid !== ctx.user.uid ? ` · <b>${esc(s.ownerName || "another instructor")}</b>` : ""}</div></a>`;
     }).join("") : `<div class="card"><p style="margin:0">Setting up your question sets…</p></div>`;
   };
   let seeding = false;

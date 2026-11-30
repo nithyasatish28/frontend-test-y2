@@ -17,7 +17,8 @@ await boss.approveRequest(await her.getRequest(herUid));
 
 await boss.adoptUnowned(bossUid);                                  // the seeded sets become his
 await her.saveSet(null, { title: "Her private set", ownerUid: herUid, ownerName: "r.menon@…",
-  minutes: 45, sections: [{ id: "s1", title: "A" }], questions: [{ id: "q1", section: "s1", type: "subjective", title: "T", prompt: "P", expected: "n" }] });
+  description: "Week 3, the one about recursion", minutes: 45, sections: [{ id: "s1", title: "A" }], questions: [{ id: "q1", section: "s1", type: "subjective", prompt: "P", expected: "n" },
+    { id: "q2", section: "s1", type: "wat", prompt: "P" }] });
 await her.createSession({ title: "Her class", ownerUid: herUid, minutes: 30, status: "waiting", questions: [], sections: [], stats: { joined: 4, submitted: 2 } });
 
 const view = document.getElementById("view");
@@ -54,10 +55,21 @@ await tick(120);
 is("every instructor links to their own page", !!view.querySelector(`a[href="#/instructors/${herUid}"]`), true);
 off();
 
-// ── the label bug that showed "undefined" on every card with a written answer ──
-const src = (await import("node:fs")).readFileSync(new URL("../js/admin/sets.js", import.meta.url), "utf8");
-is("written answers have a name", /subjective:\s*"written"/.test(src), true);
-is("and an unknown type falls back to its own name", src.includes('(TYPE_NAMES[q.type] || q.type)'), true);
+// ── what a card says a set is made of ──
+// This used to be a sentence that ran to three lines on every card ("10 multiple choice · 6 fill
+// in the blanks · 5 JavaScript code · …"), which is a paragraph to answer a question you were
+// only glancing at. It is a row of counts now. The summary also fixes the old label bug the
+// hard way: it names the four kinds it knows and drops anything else, so a type nobody has
+// heard of can no longer print the word "undefined" onto a card.
+off = sets.mount(view, ctx, herUid);
+await tick(120);
+const card = view.querySelector(".set-card");
+is("each kind of question is counted on the card",
+  [...card.querySelectorAll(".set-sum span")].map(c => c.textContent), ["1Written"]);
+is("and a type nobody knows is left off, not printed", card.textContent.includes("undefined"), false);
+is("the set's own note is still there to tell two sets apart",
+  card.querySelector(".set-desc").textContent, "Week 3, the one about recursion");
+off();
 
 // ── the super admin can build a session from a colleague's set, but only on purpose ──
 const sess = (await import("node:fs")).readFileSync(new URL("../js/admin/sessions.js", import.meta.url), "utf8");
