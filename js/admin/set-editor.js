@@ -128,7 +128,9 @@ export function mount(view, ctx, setId) {
       <div class="editor-main">
       <div class="editor-top">
         <a class="crumb" href="#/questions">← All question sets</a>
+        <b class="set-name" data-settitle>${esc(set.title || "Untitled")}</b>
         <span class="state" data-state></span>
+        <button class="btn ghost small" data-settings type="button">Settings</button>
         ${menu(
           `<button data-dlcsv type="button" role="menuitem">Download as CSV</button>` +
           `<button data-dup type="button" role="menuitem">Duplicate set</button>` +
@@ -139,6 +141,7 @@ export function mount(view, ctx, setId) {
       <section class="card" data-form></section>
       </div>
       </div>`;
+    $("[data-settings]").addEventListener("click", openSettings);
     fold($("[data-foldside]"), { key: "checkpoint-qside", attr: "qside",
       expand: "Show the question list", collapse: "Hide the question list" });
     $("[data-dlcsv]").addEventListener("click", () => downloadSetCSV(clean(set)));
@@ -198,6 +201,49 @@ export function mount(view, ctx, setId) {
   }
   const clean = s => { const c = clone(s); c.questions.forEach(q => { delete q.terminalError; delete q.terminalText; }); return c; };
 
+  // Everything about the set rather than about one question. It is a dialog because it is not
+  // what you came to this screen to do: you set it when you make the set and once in a while
+  // after that, and in between it should not be taking up the rail you work in.
+  function openSettings() {
+    const d = dialog(`<div class="dlg-body"><h2>Question set settings</h2>
+      <label class="field"><span>Title</span><input data-k="title" value="${esc(set.title || "")}"></label>
+      <label class="field"><span>Description <small>(only you see it)</small></span><input data-k="description" value="${esc(set.description || "")}"></label>
+      <label class="field"><span>Minutes <small>(for the whole test)</small></span><input data-k="minutes" type="number" min="1" max="300" value="${set.minutes ?? 45}"></label>
+      <!-- Each answer is the next one's question: there is no cost to set until hints are
+           allowed, and no number to set until they cost something. -->
+      <label class="switch"><input type="checkbox" data-hints ${set.hintsAllowed !== false ? "checked" : ""}> Questions can have hints</label>
+      <label class="switch" data-costrow ${set.hintsAllowed === false ? "hidden" : ""}><input type="checkbox" data-hintcost ${(set.hintPenalty ?? 0.5) > 0 ? "checked" : ""}> A hint costs marks</label>
+      <label class="field" data-costnum ${set.hintsAllowed === false || !((set.hintPenalty ?? 0.5) > 0) ? "hidden" : ""}><span>How many marks a hint costs</span><input data-k="hintPenalty" type="number" min="0.25" step="0.25" value="${(set.hintPenalty ?? 0.5) || 0.5}"></label>
+      <label class="switch"><input type="checkbox" data-part ${set.partMarks !== false ? "checked" : ""}> Part marks ${info(
+        "On by default: 3 of 4 blanks right is worth three quarters of the question, and so is 3 of 4 checks " +
+        "passing on a code question. Turn it off and only a completely right answer scores. Either way nobody " +
+        "loses a mark they already had — a student who once passed every check keeps the whole mark.",
+        "What part marks do")}</label>
+      </div><div class="dlg-foot"><button class="btn" data-close type="button">Done</button></div>`);
+    const at = sel => d.el.querySelector(sel);
+    // Nothing to apply on the way out: each field writes straight through, and the set saves
+    // itself, so closing is only closing.
+    at("[data-k=title]").addEventListener("input", e => {
+      set.title = e.target.value; markDirty();
+      const name = view.querySelector("[data-settitle]"); if (name) name.textContent = e.target.value;
+    });
+    d.el.querySelectorAll("[data-k]:not([data-k=title])").forEach(inp => inp.addEventListener("input", () => {
+      set[inp.dataset.k] = inp.type === "number" ? Number(inp.value) : inp.value; markDirty();
+    }));
+    at("[data-part]").addEventListener("change", e => { set.partMarks = e.target.checked; markDirty(); });
+    const hintsOn = at("[data-hints]"), costOn = at("[data-hintcost]");
+    const costRow = at("[data-costrow]"), costNum = at("[data-costnum]");
+    const syncHints = () => {
+      costRow.hidden = !hintsOn.checked;
+      costNum.hidden = !(hintsOn.checked && costOn.checked);
+    };
+    hintsOn.addEventListener("change", () => { set.hintsAllowed = hintsOn.checked; syncHints(); markDirty(); });
+    costOn.addEventListener("change", () => {
+      set.hintPenalty = costOn.checked ? (Number(costNum.querySelector("input").value) || 0.5) : 0;
+      syncHints(); markDirty();
+    });
+  }
+
   /* ─────────── left side: set details, parts, question list ─────────── */
   function drawSide() {
     // keep the list in part order, so moving up/down follows what you see
@@ -205,25 +251,6 @@ export function mount(view, ctx, setId) {
     set.questions = set.questions.map((q, i) => [q, i]).sort((a, b) => (order.get(a[0].section) ?? 1e9) - (order.get(b[0].section) ?? 1e9) || a[1] - b[1]).map(x => x[0]);
     const side = $("[data-side]"), lab = labelled();
     side.innerHTML = `
-      <fieldset class="fgroup">
-        <legend>This set</legend>
-        <label class="field"><span>Set title</span><input data-k="title" value="${esc(set.title)}"></label>
-        <details class="more">
-          <summary>Settings</summary>
-          <label class="field"><span>Description <small>(only you see it)</small></span><input data-k="description" value="${esc(set.description || "")}"></label>
-          <label class="field"><span>Minutes <small>(for the whole test)</small></span><input data-k="minutes" type="number" min="1" max="300" value="${set.minutes ?? 45}"></label>
-          <!-- Each answer is the next one's question: there is no cost to set until hints are
-               allowed, and no number to set until they cost something. -->
-          <label class="switch"><input type="checkbox" data-hints ${set.hintsAllowed !== false ? "checked" : ""}> Questions can have hints</label>
-          <label class="switch" data-costrow ${set.hintsAllowed === false ? "hidden" : ""}><input type="checkbox" data-hintcost ${(set.hintPenalty ?? 0.5) > 0 ? "checked" : ""}> A hint costs marks</label>
-          <label class="field" data-costnum ${set.hintsAllowed === false || !((set.hintPenalty ?? 0.5) > 0) ? "hidden" : ""}><span>How many marks a hint costs</span><input data-k="hintPenalty" type="number" min="0.25" step="0.25" value="${(set.hintPenalty ?? 0.5) || 0.5}"></label>
-          <label class="switch"><input type="checkbox" data-part ${set.partMarks !== false ? "checked" : ""}> Part marks ${info(
-            "On by default: 3 of 4 blanks right is worth three quarters of the question, and so is 3 of 4 checks " +
-            "passing on a code question. Turn it off and only a completely right answer scores. Either way nobody " +
-            "loses a mark they already had — a student who once passed every check keeps the whole mark.",
-            "What part marks do")}</label>
-        </details>
-      </fieldset>
       <h3>Parts and questions</h3>
       ${set.sections.map((s, i) => {
         const qs = lab.filter(q => q.section === s.id);
@@ -256,22 +283,7 @@ export function mount(view, ctx, setId) {
       set[k] = inp.type === "number" ? Number(inp.value) : inp.value;
       markDirty();
     }));
-    side.querySelector("[data-part]")?.addEventListener("change", e => { set.partMarks = e.target.checked; markDirty(); });
-    // The two switches reveal what they make sense of, without redrawing the panel underneath
-    // the hand that is using it.
-    const hintsOn = side.querySelector("[data-hints]"), costOn = side.querySelector("[data-hintcost]");
-    const costRow = side.querySelector("[data-costrow]"), costNum = side.querySelector("[data-costnum]");
-    const syncHints = () => {
-      costRow.hidden = !hintsOn.checked;
-      costNum.hidden = !(hintsOn.checked && costOn.checked);
-    };
-    hintsOn.addEventListener("change", () => { set.hintsAllowed = hintsOn.checked; syncHints(); markDirty(); });
-    costOn.addEventListener("change", () => {
-      // Nothing is remembered about a cost that was switched off: it was either some marks or
-      // none, and "none" is a number the rest of the app already understands.
-      set.hintPenalty = costOn.checked ? (Number(costNum.querySelector("input").value) || 0.5) : 0;
-      syncHints(); markDirty();
-    });
+
     side.querySelectorAll("[data-sec]").forEach(inp => inp.addEventListener("input", () => { set.sections.find(s => s.id === inp.dataset.sec).title = inp.value; markDirty(); }));
     side.querySelectorAll("[data-secup]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.secup; [set.sections[i - 1], set.sections[i]] = [set.sections[i], set.sections[i - 1]]; markDirty(); drawSide(); drawForm(); }));
     side.querySelectorAll("[data-secdel]").forEach(b => b.addEventListener("click", () => { set.sections.splice(+b.dataset.secdel, 1); markDirty(); drawSide(); }));

@@ -56,7 +56,6 @@ is("the question box is there", !!view.querySelector('[data-q="prompt"]'), true)
 // A legend is a name now, not a sentence — the sentence it used to be is behind the "i" beside
 // it, so the legend's own text is its first child rather than everything inside it.
 const legends = [...view.querySelectorAll(".fgroup > legend")].map(l => (l.firstChild?.textContent || "").trim());
-is("the set's own settings are grouped", legends.includes("This set"), true);
 is("so is the question itself", legends.includes("Question"), true);
 is("and the group for this kind is named for it", legends.includes("Options"), true);
 is("and the hint comes last", legends.includes("Hint"), true);
@@ -95,15 +94,29 @@ is("...and what names it in the list ignores the code", items[0].querySelector("
 
 
 // ── what the screen does not show you until you ask ──
-is("the set's own settings fold away", !!view.querySelector(".side .more > summary"), true);
-is("...and start folded, because you set them once", view.querySelector(".side .more").open, false);
+// ── what a set is lives in a dialog you can open at any time ──
+// It is not what anybody came to this screen to do: you set it when you make the set and once
+// in a while after that, so it should not be taking up the rail you work in.
+is("the rail holds the questions and nothing else", !!view.querySelector(".side .fgroup"), false);
+is("the top says which set you are inside", view.querySelector("[data-settitle]").textContent, "Sprint 5");
+view.querySelector("[data-settings]").click();
+await tick(30);
+const dlg = document.querySelector("dialog.dlg");
+is("Settings opens a dialog", !!dlg, true);
+is("...holding everything that is about the set rather than one question",
+  [...dlg.querySelectorAll("[data-k]")].map(i => i.dataset.k), ["title", "description", "minutes", "hintPenalty"]);
+// Typing the title there renames it at the top, with no Apply to press — the set saves itself.
+const titleBox = dlg.querySelector("[data-k=title]");
+titleBox.value = "Sprint 6";
+titleBox.dispatchEvent(new window.Event("input", { bubbles: true }));
+is("renaming it shows at once", view.querySelector("[data-settitle]").textContent, "Sprint 6");
 
 // ── the settings ask one thing at a time ──
 // There is no cost to set until hints are allowed, and no number to set until they cost
 // something, so each answer decides whether the next question is worth asking.
-const hints = view.querySelector("[data-hints]");
-const costSwitch = view.querySelector("[data-hintcost]");
-const costRow = view.querySelector("[data-costrow]"), costNum = view.querySelector("[data-costnum]");
+const hints = dlg.querySelector("[data-hints]");
+const costSwitch = dlg.querySelector("[data-hintcost]");
+const costRow = dlg.querySelector("[data-costrow]"), costNum = dlg.querySelector("[data-costnum]");
 const change = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));
 is("hints are allowed to begin with", hints.checked, true);
 is("...so whether they cost marks is asked", costRow.hidden, false);
@@ -115,6 +128,9 @@ is("and with no hints at all, neither is asked", [costRow.hidden, costNum.hidden
 hints.checked = true; change(hints);
 costSwitch.checked = true; change(costSwitch);
 is("turning them back on asks again", [costRow.hidden, costNum.hidden], [false, false]);
+dlg.querySelector("[data-close]").click();
+await tick(30);
+is("and closing it is only closing", !!document.querySelector("dialog.dlg"), false);
 
 
 // ── typing in the question box renames it in the list, with no save needed ──
