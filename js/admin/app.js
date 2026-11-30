@@ -25,10 +25,12 @@ ctx.onSettings = fn => { settingsSubs.add(fn); fn(ctx.settings); return () => se
 ctx.scope = () => (ctx.role === "super" ? null : ctx.user?.uid || "__nobody__");
 ctx.studentLink = sid => {
   const u = new URL("test.html" + (sid ? "?s=" + sid : ""), location.href);
-  if (ctx.store && ctx.store.mode === "demo") u.searchParams.set("demo", "1");
+  // Presenting: hand the student the same link with the notice off, so a recording never shows
+  // the word "demo" in an address somebody is about to read out.
+  if (ctx.store && ctx.store.mode === "demo") u.searchParams.set(presenting() ? "present" : "demo", "1");
   return u.href;
 };
-let current = "";
+let current = "", autoIn = false;
 
 // Whatever goes wrong before the first screen is drawn, say so. A page that sits on "Loading…"
 // for ever tells nobody anything, least of all in the middle of a lesson.
@@ -68,7 +70,17 @@ async function boot() {
     if (creating) { try { await creating; } catch {} }
     ctx.user = u;
     if (ctx.onGateLeave) { try { ctx.onGateLeave(); } catch {} ctx.onGateLeave = null; }
-    if (!u) { stop(); el("nav").hidden = true; el("signOut").hidden = true; el("who").textContent = ""; showAdminLogin(ctx); return; }
+    if (!u) {
+      stop(); el("nav").hidden = true; el("signOut").hidden = true; el("who").textContent = "";
+      // Presentation mode lets itself in. The account is the demo one whose password the demo
+      // bar prints on screen anyway, the data is this browser's and nobody else's, and a
+      // recording that opens on a login form is a recording of a login form.
+      if (presenting() && store.mode === "demo" && !autoIn) {
+        autoIn = true;
+        try { await store.adminSignIn("demo@example.com", "demo1234"); return; } catch {}
+      }
+      showAdminLogin(ctx); return;
+    }
     let ok = false;
     try { ctx.role = await store.adminRole(u.uid); ok = !!ctx.role; } catch { ctx.role = null; }
     if (!ok) {

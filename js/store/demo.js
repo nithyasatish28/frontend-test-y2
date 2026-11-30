@@ -4,7 +4,7 @@
 import { nameKey, uid as randomId } from "../lib/util.js";
 import { STARTER_SETS } from "../data/starter-sets.js";
 import { publishSet, sessionSecret } from "../lib/grade.js";
-import { askedForDemo } from "../config.js";
+import { presenting } from "../config.js";
 
 const KEY = "class-test-demo-v1";
 const fail = msg => { const e = new Error(msg); e.friendly = true; return e; };
@@ -98,11 +98,17 @@ function seed() {
     "settings/app": { activeSessionId: null },
   };
   STARTER_SETS.forEach((s, i) => { docs["questionSets/starter" + i] = { ...clone(s), createdAt: Date.now() - (i + 1) * 1000, updatedAt: Date.now() - (i + 1) * 1000 }; });
+  // Only for ?present. Plain ?demo is somebody trying the app out, and they should meet it the
+  // way a new instructor does: two question sets and nothing else. ?present is for showing it
+  // to a room, where an empty Live page is the wrong first impression.
+  if (presenting()) {
+    for (let i = 0; i < STARTER_SETS.length; i++) {
+      Object.assign(docs["questionSets/starter" + i], { ownerUid: owner, ownerName: "demo@example.com" });
+    }
+    docs["instructorSettings/" + owner] = { starters: true };   // ...and the live one, below.
+  }
 
-  // ...and only for somebody who actually asked for the demo. A test building a store is not
-  // asking for a classroom full of invented students, and neither is an app whose Firebase
-  // settings merely have not been filled in yet.
-  if (!askedForDemo()) return { docs };
+  if (!presenting()) return { docs };
 
   // Last week's, finished and marked; and today's, eight minutes in.
   demoSession(docs, { id: "demo-week4", setKey: "starter1", title: "Week 4 · Python basics",
@@ -110,7 +116,9 @@ function seed() {
   const live = demoSession(docs, { id: "demo-today", setKey: "starter0", title: "Today · JS + React",
     status: "running", minutes: 45, startedMinutesAgo: 8, people: 22,
     howFar: i => [0.55, 0.3, 0.75, 0.4, 0.6, 0.2, 0.85, 0.45, 0.35, 0.7][i % 10] });
+  // Which session the Live tab opens on is an instructor's own setting, not the app's.
   docs["settings/app"].activeSessionId = live;
+  docs["instructorSettings/" + owner].activeSessionId = live;
   return { docs };
 }
 
