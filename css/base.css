@@ -8,13 +8,27 @@
      and a fourth soft family, because the four kinds of question need four and this palette
      had three. Every pair below is at or above 4.5:1 — see tests/css-contrast. */
   --hint-ink: #9a5800; --note: #63459c; --note-soft: #f0eafa;
+
+  /* The page is not quite one flat colour. Three very weak pools of the app's own two colours,
+     fixed so they stay where they are while the page scrolls — you should never catch it being
+     a gradient, only notice that the screen has a light somewhere up and to the left.
+
+     The percentages are the whole design and they are not free: grey text sits straight on this
+     in .meta, .sub and .note, and white cards have to stay separate from it. At 9% the grey is
+     4.77:1 and the cards separate better than they did on flat paper. Past about 12% the grey
+     stops clearing AA — tests/css-contrast does that sum, so the number cannot drift. */
+  --wash:
+    radial-gradient(1100px 560px at 8% -12%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%),
+    radial-gradient(820px 440px at 95% 0%, color-mix(in srgb, var(--hint) 6%, transparent), transparent 58%),
+    radial-gradient(780px 460px at 55% 108%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 60%);
   --f-head: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --f-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
   --f-code: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--paper); color: var(--ink); font: 16px/1.5 var(--f-body); }
+body { background-color: var(--paper); background-image: var(--wash); background-attachment: fixed;
+  color: var(--ink); font: 16px/1.5 var(--f-body); }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -77,7 +91,7 @@ h1, h2, h3 { font-family: var(--f-head); letter-spacing: -.01em; }
 
 /* overlay sheets (login, waiting, dialogs) */
 .overlay { position: fixed; inset: 0; background: rgba(23,32,29,.55); display: grid; place-items: center; padding: 20px; z-index: 50; overflow: auto; }
-.overlay.light { background: var(--paper); }
+.overlay.light { background-color: var(--paper); background-image: var(--wash); background-attachment: fixed; }
 .sheet { background: var(--card); border-radius: 18px; max-width: 560px; width: 100%; padding: 28px 30px; box-shadow: 0 24px 60px rgba(0,0,0,.18); }
 .sheet.wide { max-width: 760px; }
 .sheet h1 { font: 800 2rem var(--f-head); margin: 0 0 6px; }
