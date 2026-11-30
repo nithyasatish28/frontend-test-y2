@@ -6,27 +6,16 @@
 // a rail at all and it slides over the page instead; it is never remembered, because nobody
 // wants to come back to a menu sitting open over the thing they were reading.
 import { el } from "../lib/util.js";
+import { fold } from "./fold.js";
 
 const KEY = "checkpoint-nav";
 
 export function mountNav() {
   const root = document.documentElement;
-  const fold = el("navToggle"), open = el("navOpen"), scrim = el("navScrim"), nav = el("nav");
+  const foldBtn = el("navToggle"), open = el("navOpen"), scrim = el("navScrim"), nav = el("nav");
 
   // ── wide or narrow, and remembered ──
-  const say = () => {
-    const mini = root.dataset.nav === "mini";
-    const label = mini ? "Expand the menu" : "Collapse the menu";
-    fold?.setAttribute("aria-label", label);
-    fold?.setAttribute("title", label);
-  };
-  say();
-  fold?.addEventListener("click", () => {
-    const mini = root.dataset.nav === "mini";
-    if (mini) delete root.dataset.nav; else root.dataset.nav = "mini";
-    try { localStorage.setItem(KEY, mini ? "wide" : "mini"); } catch {}
-    say();
-  });
+  fold(foldBtn, { key: KEY, attr: "nav", expand: "Expand the menu", collapse: "Collapse the menu" });
 
   // ── the drawer ──
   const shut = () => {

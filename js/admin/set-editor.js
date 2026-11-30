@@ -5,6 +5,7 @@ import { labelQuestions, publishQuestion, blankNumbers } from "../lib/grade.js";
 import { renderQuestion } from "../ui/question.js";
 import { info } from "../ui/info.js";
 import { menu } from "../ui/menu.js";
+import { fold } from "../ui/fold.js";
 import { createEditor } from "../ui/editor.js";
 import { checkCode, LANGS } from "../runner/index.js";
 import { DEFAULT_TERMINAL } from "../runner/terminal.js";
@@ -94,6 +95,12 @@ export function mount(view, ctx, setId) {
 
   function layout() {
     view.innerHTML = `
+      <div class="editor-shell">
+      <aside class="side">
+        <div class="side-head"><button class="nav-toggle" data-foldside type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5"/></svg></button></div>
+        <div class="side-body" data-side></div>
+      </aside>
+      <div class="editor-main">
       <a class="crumb" href="#/questions">← All question sets</a>
       <div class="savebar">
         <span class="state" data-state></span>
@@ -105,10 +112,11 @@ export function mount(view, ctx, setId) {
         <button class="btn" data-save type="button">Save</button>
       </div>
       <div class="issues" data-issues hidden></div>
-      <div class="editor-grid">
-        <aside class="card side" data-side></aside>
-        <section class="card" data-form></section>
+      <section class="card" data-form></section>
+      </div>
       </div>`;
+    fold($("[data-foldside]"), { key: "checkpoint-qside", attr: "qside",
+      expand: "Show the question list", collapse: "Hide the question list" });
     $("[data-save]").addEventListener("click", save);
     $("[data-dlcsv]").addEventListener("click", () => downloadSetCSV(clean(set)));
     $("[data-dup]").addEventListener("click", async () => {

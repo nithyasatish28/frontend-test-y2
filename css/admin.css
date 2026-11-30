@@ -172,9 +172,46 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 .set-sum .k-subjective { background: var(--note-soft); color: var(--note); }
 
 /* editor */
-.editor-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
-@media (min-width: 1100px) { .editor-grid { grid-template-columns: 340px minmax(0, 1fr); } }
-.side { position: sticky; top: calc(var(--top-h) + 14px); max-height: calc(100vh - var(--top-h) - 30px); overflow-y: auto; overflow-x: hidden; }
+/* ─────────── the question editor's own rail ───────────
+   A second rail, flush against the app's, holding the one set you are inside: a sub-sidebar,
+   not a card floating in the page. It folds the same way the nav does and remembers it, because
+   while you are writing a long code question the form wants the width — and when you want to
+   move to another question you want the rail back.
+
+   Folded it keeps the question codes, A1, A2, B1, and nothing else. That is the whole reason
+   to unfold it, so it is the one thing worth 52px. */
+.editor-shell { display: grid; grid-template-columns: minmax(0, 1fr); }
+/* The page breaks out of the padding .wrap gives every other screen, so the rail can sit
+   against the nav. :has keeps that structural — there is no flag to leave switched on by a
+   view that failed to clean up after itself. */
+.admin .wrap:has(.editor-shell) { max-width: none; padding: 0; gap: 0; }
+.editor-main { min-width: 0; display: grid; gap: 13px; align-content: start; padding: 14px 16px 36px; }
+.side { background: var(--card); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
+.side-head { display: flex; justify-content: flex-end; padding: 8px 8px 2px; }
+.side-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 12px 16px; }
+
+@media (min-width: 1100px) {
+  :root { --side-w: 320px; }
+  .editor-shell { grid-template-columns: var(--side-w) minmax(0, 1fr); align-items: start; }
+  .side { position: sticky; top: var(--top-h); height: calc(100vh - var(--top-h));
+    border-bottom: 0; border-right: 1px solid var(--line); }
+
+  /* Folded. */
+  [data-qside="mini"] { --side-w: 52px; }
+  [data-qside="mini"] .side-head { justify-content: center; }
+  [data-qside="mini"] .side-body { padding: 0 4px 12px; }
+  [data-qside="mini"] .side-body .fgroup, [data-qside="mini"] .side-body h3,
+  [data-qside="mini"] .side-body .sec-row, [data-qside="mini"] .side-body .addrow,
+  [data-qside="mini"] .side-body .add-part { display: none; }
+  [data-qside="mini"] .qitem { justify-content: center; padding: 6px 2px; }
+  [data-qside="mini"] .qitem > span:last-child { display: none; }
+  [data-qside="mini"] .qitem .lab { width: auto; }
+  /* A question with something missing still says so when there is no room for the words. */
+  [data-qside="mini"] .qitem:has(.warnmark:not(:empty)) { box-shadow: inset 2px 0 0 var(--bad); }
+  [data-qside="mini"] .nav-toggle svg { transform: rotate(180deg); }
+}
+/* Below that the rail is simply the top of the page, and there is nothing to fold it into. */
+@media (max-width: 1099px) { .side-head { display: none; } }
 @media (max-width: 1099px) { .side { position: static; max-height: none; } }
 .side h3 { font: 700 .78rem var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
 .sec-row { display: flex; gap: 6px; align-items: center; margin: 4px 0; }

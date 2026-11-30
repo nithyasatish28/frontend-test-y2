@@ -135,3 +135,28 @@ waiting.remove(); ordinary.remove();
 addDots[0].click();
 document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" }));
 is("Escape closes it", addPop.hidden, true);
+
+// ── the questions are a rail of their own, and it folds ──
+// A second rail beside the app's own, holding the set you are inside. While you are writing a
+// long code question the form wants the width; when you want another question you want the
+// rail back. Folded it keeps the question codes, which is the whole reason to unfold it.
+is("the questions sit in a rail", !!view.querySelector(".editor-shell > .side .side-body"), true);
+is("and the form is the column beside it", !!view.querySelector(".editor-shell > .editor-main > [data-form]"), true);
+
+const root = document.documentElement;
+const foldBtn = view.querySelector("[data-foldside]");
+is("it starts open", root.dataset.qside, undefined);
+foldBtn.click();
+is("the toggle folds it away", root.dataset.qside, "mini");
+is("and says what pressing it again will do", foldBtn.getAttribute("aria-label"), "Show the question list");
+is("the choice is remembered", localStorage.getItem("checkpoint-qside"), "mini");
+is("a screen reader is told it is shut", foldBtn.getAttribute("aria-expanded"), "false");
+foldBtn.click();
+is("pressing it again brings it back", root.dataset.qside, undefined);
+is("...and that is remembered too", localStorage.getItem("checkpoint-qside"), "wide");
+
+// Folded, every question is still one click away — that is what the codes are for.
+foldBtn.click();
+is("the codes survive the fold",
+  [...view.querySelectorAll(".qitem .lab")].map(l => l.textContent), ["A1", "A2", "A3"]);
+delete root.dataset.qside;
