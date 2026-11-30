@@ -48,9 +48,9 @@ export function mount(view, ctx, owner) {
         "the CSV template, fill it in and upload it. The two starter sets are yours to change or delete.",
         "What a question set is")}</h1></div>
       <div class="ph-actions">
-        <button class="btn ghost" data-tpl type="button">Download CSV template</button>
+        <button class="btn ghost" data-tpl type="button" title="Download the CSV template">CSV template</button>
         <button class="btn ghost" data-csv type="button">Upload CSV</button>
-        <button class="btn" data-new type="button">New question set</button></div>
+        <button class="btn" data-new type="button">New set</button></div>
     </div>
     <div class="set-cards" data-cards></div>
     <input type="file" accept=".csv,text/csv" data-csvfile hidden>`;

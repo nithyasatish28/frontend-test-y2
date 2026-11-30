@@ -12,23 +12,30 @@
      drawer  under 900px there is no room for a rail, so it slides over the page instead.
    --top-h is 0 while the rail is in the layout and 54px once the small bar appears, and every
    sticky thing on the page is measured from it rather than from a number copied about. */
-:root { --nav-w: 232px; --top-h: 0px; }
+:root { --nav-w: 208px; --top-h: 0px; }
 .shell { display: grid; grid-template-columns: var(--nav-w) minmax(0, 1fr); align-items: start; }
+/* The page and everything above it. The rail is 100vh and starts at the top of the shell, so
+   nothing may sit above it in the page, or its foot — and the way out — goes under the fold. */
+.col { min-width: 0; }
+/* Wider than the student page, and a grid, so the heading, the panels and the cards below them
+   are spaced by one number rather than by whatever margin each of them happens to carry. */
+.admin .wrap { max-width: 1600px; display: grid; gap: 13px; align-content: start; }
 .topbar { display: none; }
 .sidebar { position: sticky; top: 0; height: 100vh; z-index: 40; display: flex; flex-direction: column;
-  padding: 14px 10px; background: var(--card); border-right: 1px solid var(--line); overflow: hidden; }
+  padding: 12px 8px; background: var(--card); border-right: 1px solid var(--line); overflow: hidden; }
 .side-top { display: flex; align-items: center; gap: 4px; padding: 2px 4px 12px; }
-.sidebar .brand { font-size: 1.02rem; white-space: nowrap; overflow: hidden; }
-.nav-toggle { flex: none; width: 30px; height: 30px; display: grid; place-items: center; padding: 0;
+/* It wraps rather than being cut off: "Checkpoint · Instructo" is worse than two short lines. */
+.sidebar .brand { font-size: .92rem; line-height: 1.3; white-space: normal; }
+.nav-toggle { flex: none; width: 27px; height: 27px; display: grid; place-items: center; padding: 0;
   border: 1px solid var(--line); border-radius: 9px; background: none; color: var(--muted); }
 .nav-toggle:hover { border-color: var(--accent); color: var(--accent); }
-.sidebar svg, .topbar svg, .side-foot svg { width: 19px; height: 19px; flex: none; fill: none;
+.sidebar svg, .topbar svg, .side-foot svg { width: 18px; height: 18px; flex: none; fill: none;
   stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
 /* The tabs, now that they run down rather than across. */
 .admin .tabs { display: flex; flex-direction: column; gap: 2px; max-width: none; margin: 0; padding: 0; overflow: visible; }
-.admin .tab { position: relative; display: flex; align-items: center; gap: 11px; padding: 9px 10px; border: 0;
-  border-radius: 10px; font-size: .95rem; }
+.admin .tab { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 9px; border: 0;
+  border-radius: 9px; font-size: .9rem; }
 .admin .tab:hover { background: var(--paper); color: var(--ink); }
 .admin .tab.on { background: var(--accent-soft); color: var(--accent); }
 .admin .tab .badge { margin-left: auto; }
@@ -62,11 +69,11 @@
   [data-drawer="open"] .sidebar { transform: none; }
   .sidebar .nav-toggle { display: none; }
 }
-.admin .card h2 { font: 800 1.15rem var(--f-head); margin: 0 0 10px; }
+.admin .card h2 { font: 800 1.02rem var(--f-head); margin: 0 0 9px; }
 .page-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.page-head h1 { font: 800 1.6rem var(--f-head); margin: 0; margin-right: auto; }
+.page-head h1 { font: 800 1.35rem var(--f-head); margin: 0; margin-right: auto; }
 .sub { color: var(--muted); }
-.ph-text { min-width: 0; flex: 1 1 300px; margin-right: auto; }
+.ph-text { min-width: 0; flex: 1 1 220px; margin-right: auto; }
 .ph-text h1, .ph-text h2 { margin: 0 0 4px; }
 .ph-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .gate-brand { margin-bottom: 18px; font: 800 1.1rem var(--f-head); }
@@ -143,22 +150,22 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 .empty { color: var(--muted); padding: 20px 4px; }
 
 /* question sets */
-.set-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-.set-card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; gap: 10px; text-decoration: none; color: inherit; transition: border-color .15s ease-out, box-shadow .15s ease-out, transform .15s ease-out; }
+.set-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(228px, 1fr)); gap: 10px; }
+.set-card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 11px; padding: 13px 15px; display: grid; gap: 8px; text-decoration: none; color: inherit; transition: border-color .15s ease-out, box-shadow .15s ease-out, transform .15s ease-out; }
 /* It is a door, so it says so when the pointer is on it: a little off the page, and the arrow
    moves towards where it is taking you. */
 .set-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(23,32,29,.09); }
-.set-card::after { content: "→"; position: absolute; top: 15px; right: 18px; color: var(--line); font-size: 1.05rem; transition: color .15s ease-out, transform .15s ease-out; }
+.set-card::after { content: "→"; position: absolute; top: 12px; right: 14px; color: var(--line); font-size: 1.05rem; transition: color .15s ease-out, transform .15s ease-out; }
 .set-card:hover::after { color: var(--accent); transform: translateX(3px); }
-.set-card h3 { margin: 0; font-size: 1.15rem; padding-right: 24px; }
-.set-card .meta { color: var(--muted); font-size: .85rem; }
+.set-card h3 { margin: 0; font-size: 1rem; padding-right: 20px; }
+.set-card .meta { color: var(--muted); font-size: .8rem; }
 /* What is in this set, at a glance: one chip per kind of question, the count first because the
    count is what you are scanning for. It replaces a sentence that ran to three lines. */
 /* Each kind of question takes a colour and keeps it, so the shape of a set is something you
    see rather than something you read. The count leads, because the count is what you came for. */
 .set-sum { display: flex; flex-wrap: wrap; gap: 5px; }
-.set-sum span { display: inline-flex; align-items: baseline; gap: 5px; border-radius: 999px; padding: 4px 11px; font-size: .74rem; font-weight: 600; letter-spacing: .02em; }
-.set-sum b { font: 700 .95rem var(--f-code); }
+.set-sum span { display: inline-flex; align-items: baseline; gap: 5px; border-radius: 999px; padding: 3px 9px; font-size: .72rem; font-weight: 600; letter-spacing: .02em; }
+.set-sum b { font: 700 .86rem var(--f-code); }
 .set-sum .k-mcq { background: var(--wip); color: var(--wip-ink); }
 .set-sum .k-blanks { background: var(--hint-soft); color: var(--hint-ink); }
 .set-sum .k-code { background: var(--accent-soft); color: var(--accent); }

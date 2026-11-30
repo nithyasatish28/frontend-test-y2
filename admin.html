@@ -22,13 +22,7 @@
 </head>
 <body class="admin">
 <a class="skip" href="#view" id="skipLink">Skip to the page</a>
-<div class="demo-bar" id="demoBar" hidden>Demo mode: data lives in this browser only. Instructor login: demo@example.com / demo1234. <button type="button" id="resetDemo">Reset demo data</button></div>
 <div class="shell">
-  <!-- Only on a narrow screen, where the rail becomes a drawer and needs a way to be opened. -->
-  <header class="topbar">
-    <button class="nav-toggle" id="navOpen" type="button" aria-label="Show the menu" aria-expanded="false" aria-controls="sideNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <div class="brand">Checkpoint <span>·</span> Instructor</div>
-  </header>
   <aside class="sidebar" id="sideNav">
     <div class="side-top">
       <div class="brand" id="brand">Checkpoint <span>·</span> Instructor</div>
@@ -46,7 +40,15 @@
     </div>
   </aside>
   <div class="nav-scrim" id="navScrim" hidden></div>
-  <main class="wrap" id="view"></main>
+  <div class="col">
+    <!-- Only on a narrow screen, where the rail becomes a drawer and needs a way to be opened. -->
+    <header class="topbar">
+      <button class="nav-toggle" id="navOpen" type="button" aria-label="Show the menu" aria-expanded="false" aria-controls="sideNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="brand">Checkpoint <span>·</span> Instructor</div>
+    </header>
+    <div class="demo-bar" id="demoBar" hidden>Demo mode: data lives in this browser only. Instructor login: demo@example.com / demo1234. <button type="button" id="resetDemo">Reset demo data</button></div>
+    <main class="wrap" id="view"></main>
+  </div>
 </div>
 <div class="overlay light" id="gate">
   <div class="sheet" id="gateSheet"><h1>Instructor</h1><p class="note">Loading…</p></div>

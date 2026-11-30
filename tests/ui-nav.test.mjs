@@ -37,7 +37,12 @@ await tick(900);
 
 // ── the rail itself ──
 is("the nav is a rail beside the page, not a bar above it", !!$(".shell > .sidebar"), true);
-is("the page sits next to it", !!$(".shell > main#view"), true);
+is("the page sits next to it", !!$(".shell > .col > main#view"), true);
+// The rail is 100vh tall and starts at the top of the shell, so anything placed above it in the
+// page pushes its foot — and the only way to sign out — below the fold. That is what happened
+// to the demo notice. The shell holds the rail and the column, and nothing else.
+is("nothing is allowed above the rail", $(".shell").firstElementChild.id, "sideNav");
+is("the demo notice rides with the page, not above the rail", !!$(".col > #demoBar"), true);
 is("every tab is in the rail", [...d.querySelectorAll("#nav .tab")].map(t => t.dataset.tab),
   ["live", "sessions", "questions", "instructors"]);
 
