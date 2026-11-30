@@ -111,9 +111,23 @@ off();
 const { mountMenu } = await import("../js/ui/menu.js");
 mountMenu();
 
-const bar = view.querySelector(".savebar");
-is("Save is the only button left out in the open",
-  [...bar.querySelectorAll(":scope > .btn")].map(b => b.textContent.trim()), ["Save"]);
+// ── it saves itself ──
+// There is no Save to press. The word in the corner is the whole of the interface for it.
+const bar = view.querySelector(".editor-top");
+is("there is no Save button", !!view.querySelector("[data-save]"), false);
+const state = view.querySelector("[data-state]");
+await tick(1400);                                   // let anything typed earlier settle
+is("...and it says so when there is nothing to do", state.textContent, "Saved");
+const openId = view.querySelector(".qitem.on").dataset.id;
+const typed = view.querySelector('[data-q="prompt"]');
+typed.value = "Changed, and never saved by hand";
+typed.dispatchEvent(new window.Event("input", { bubbles: true }));
+is("typing puts it to work", state.textContent, "Saving…");
+await tick(1400);
+is("...and it lands on its own", state.textContent, "Saved");
+is("...in the store, not just on the page",
+  (await store.getSet(setId)).questions.find(q => q.id === openId).prompt, "Changed, and never saved by hand");
+
 const dot = bar.querySelector(".menu-dot"), pop = bar.querySelector(".menu-pop");
 is("the rest are behind one button",
   [...pop.querySelectorAll("[role=menuitem]")].map(b => b.textContent.trim()),
@@ -214,3 +228,46 @@ is("...and says so on the button itself", del.textContent, "Click again to delet
 del.click();
 await tick(30);
 is("asked twice, it goes", view.querySelectorAll(".qitem").length, 3);
+
+// ── the two ways saving itself goes wrong ──
+// Everything above has re-drawn the form more than once, so take the live one.
+const realSave = store.saveSet.bind(store);
+const liveId = view.querySelector(".qitem.on").dataset.id;
+const qbox = view.querySelector('[data-q="prompt"]');
+const type = text => { qbox.value = text; qbox.dispatchEvent(new window.Event("input", { bubbles: true })); };
+const stateNow = () => view.querySelector("[data-state]").textContent;
+
+// One. An edit made while a save is still in the air. Whatever happens underneath, what must
+// come out at the end is the thing typed last — not whichever write happened to finish second.
+let release = null;
+store.saveSet = (id, data) => new Promise(r => { release = () => realSave(id, data).then(r); });
+type("first");
+await tick(1200);
+is("a save is in the air", typeof release, "function");
+type("second");                                    // ...and the next edit arrives mid-flight
+is("and the page knows there is still work to do", stateNow(), "Saving…");
+store.saveSet = realSave;
+release();
+await tick(1600);
+is("the edit made mid-save is the one that survives",
+  (await store.getSet(setId)).questions.find(q => q.id === liveId).prompt, "second");
+is("...and it settles", stateNow(), "Saved");
+
+// Two. A save that does not land must not be reported as one that did, and must not turn a
+// broken connection into a loop that retries and toasts for as long as it lasts.
+store.saveSet = () => Promise.reject(new Error("no network"));
+type("written while the network is down");
+await tick(1400);
+is("a save that fails says so", stateNow(), "Not saved");
+let tries = 0;
+store.saveSet = () => { tries++; return Promise.reject(new Error("no network")); };
+await tick(2200);
+is("...and does not sit there retrying by itself", tries, 0);
+
+// It picks itself up on the next thing you do, with the words that never reached the store.
+store.saveSet = realSave;
+type("written once it is back");
+await tick(1400);
+is("the next edit tries again", stateNow(), "Saved");
+is("...and carries what was lost with it",
+  (await store.getSet(setId)).questions.find(q => q.id === liveId).prompt, "written once it is back");

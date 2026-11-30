@@ -73,14 +73,17 @@ export function problems(q) {
 
 export function mount(view, ctx, setId) {
   const { store } = ctx;
-  let set = null, sel = null, dirty = false, saving = false;
+  let set = null, sel = null, dirty = false, saving = false, queued = false, failed = false, timer = null;
   const editors = [];
   view.innerHTML = `<a class="crumb" href="#/questions">← All question sets</a><div class="card"><p class="note">Loading…</p></div>`;
 
-  leaveGuard = () => !dirty || confirm("You have unsaved changes to this question set. Leave without saving?");
-  const onUnload = e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } };
+  // Nothing to ask about any more: leaving simply stops waiting out the pause and saves now.
+  // The write carries on after the view has gone, since it never needed the page.
+  leaveGuard = () => { flush(); return true; };
+  // Closing the tab is the one thing that cannot be waited for.
+  const onUnload = e => { if (dirty || saving) { e.preventDefault(); e.returnValue = ""; } };
   addEventListener("beforeunload", onUnload);
-  const onKey = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); save(); } };
+  const onKey = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); flush(); } };
   addEventListener("keydown", onKey);
 
   store.getSet(setId).then(s => {
@@ -101,7 +104,14 @@ export function mount(view, ctx, setId) {
   const $ = s => view.querySelector(s);
   const qById = id => set.questions.find(q => q.id === id);
   const labelled = () => labelQuestions(set);
-  const markDirty = () => { dirty = true; drawState(); refreshIssues(); };
+  const markDirty = () => { dirty = true; failed = false; drawState(); refreshIssues(); schedule(); };
+
+  // It saves itself, on a pause rather than on a keystroke: long enough that a sentence is one
+  // save and not thirty, short enough that nobody gets up and leaves ahead of it.
+  const QUIET = 900;
+  const schedule = () => { clearTimeout(timer); timer = setTimeout(save, QUIET); };
+  // Leaving, or Ctrl+S: do not wait out the pause.
+  const flush = () => { clearTimeout(timer); timer = null; if (dirty) save(); };
 
   function layout() {
     view.innerHTML = `
@@ -111,15 +121,14 @@ export function mount(view, ctx, setId) {
         <div class="side-body" data-side></div>
       </aside>
       <div class="editor-main">
-      <a class="crumb" href="#/questions">← All question sets</a>
-      <div class="savebar">
+      <div class="editor-top">
+        <a class="crumb" href="#/questions">← All question sets</a>
         <span class="state" data-state></span>
         ${menu(
           `<button data-dlcsv type="button" role="menuitem">Download as CSV</button>` +
           `<button data-dup type="button" role="menuitem">Duplicate set</button>` +
           `<button data-delset type="button" role="menuitem" class="danger">Delete set</button>`,
           "More for this set")}
-        <button class="btn" data-save type="button">Save</button>
       </div>
       <div class="issues" data-issues hidden></div>
       <section class="card" data-form></section>
@@ -127,7 +136,6 @@ export function mount(view, ctx, setId) {
       </div>`;
     fold($("[data-foldside]"), { key: "checkpoint-qside", attr: "qside",
       expand: "Show the question list", collapse: "Hide the question list" });
-    $("[data-save]").addEventListener("click", save);
     $("[data-dlcsv]").addEventListener("click", () => downloadSetCSV(clean(set)));
     $("[data-dup]").addEventListener("click", async () => {
       try { const id = await store.saveSet(null, { ...clone(set), title: (set.title || "Untitled") + " (copy)", ownerUid: ctx.user.uid, ownerName: ctx.user.email || "" }); toast("Copied. You’re now editing the copy."); dirty = false; ctx.go("#/questions/" + id); }
@@ -141,9 +149,9 @@ export function mount(view, ctx, setId) {
   }
   function drawState() {
     const s = $("[data-state]"); if (!s) return;
-    s.className = "state" + (dirty ? " dirty" : "");
-    s.textContent = saving ? "Saving…" : dirty ? "Unsaved changes (Ctrl + S saves)" : "All changes saved";
-    $("[data-save]").disabled = saving || !dirty;
+    s.className = "state" + (failed ? " bad-text" : "");
+    s.title = failed ? "The last save didn’t go through. It will try again when you next change something." : "";
+    s.textContent = failed ? "Not saved" : (dirty || saving) ? "Saving…" : "Saved";
   }
   function refreshIssues() {
     const box = $("[data-issues]"); if (!box) return;
@@ -155,13 +163,31 @@ export function mount(view, ctx, setId) {
     view.querySelectorAll(".qitem").forEach(b => { const q = qById(b.dataset.id); b.querySelector(".warnmark").textContent = q && problems(q).length ? "!" : ""; });
   }
   async function save() {
-    if (!dirty || saving) return;
-    saving = true; drawState();
+    clearTimeout(timer); timer = null;
+    if (!dirty) return;
+    // One save at a time. An edit made while one is in the air queues another rather than
+    // racing it, or whichever finished last would decide what the set contains.
+    if (saving) { queued = true; return; }
+    saving = true;
+    // Cleared before the wait, not after: anything typed while this is in the air must set it
+    // again, or that edit would be quietly counted as part of a save that went without it.
+    dirty = false;
+    drawState();
     // drop accepted answers for blanks that are no longer in the code
     for (const q of set.questions) if (q.type === "blanks") { const nums = blankNumbers(q.code); q.blanks = (q.blanks || []).filter(b => nums.includes(Number(b.n))); }
-    try { await store.saveSet(setId, { ...clean(set), ownerUid: set.ownerUid || ctx.user.uid, ownerName: set.ownerName || ctx.user.email || "" }); dirty = false; toast("Saved"); }
-    catch (e) { toast("Couldn’t save: " + e.message, "err"); }
-    saving = false; drawState();
+    try {
+      await store.saveSet(setId, { ...clean(set), ownerUid: set.ownerUid || ctx.user.uid, ownerName: set.ownerName || ctx.user.email || "" });
+      failed = false;
+    } catch (e) {
+      // It did not land, so do not let the page say it did.
+      dirty = true; failed = true;
+      toast("Couldn’t save: " + e.message, "err");
+    }
+    saving = false;
+    drawState();
+    // Go again for whatever arrived while this one was out — but never after a failure, or a
+    // broken connection becomes a loop that toasts once a second for as long as it lasts.
+    if (!failed && (queued || dirty)) { queued = false; schedule(); }
   }
   const clean = s => { const c = clone(s); c.questions.forEach(q => { delete q.terminalError; delete q.terminalText; }); return c; };
 
@@ -490,7 +516,7 @@ export function mount(view, ctx, setId) {
     draw();
   }
 
-  return () => { leaveGuard = null; removeEventListener("beforeunload", onUnload); removeEventListener("keydown", onKey); };
+  return () => { flush(); leaveGuard = null; removeEventListener("beforeunload", onUnload); removeEventListener("keydown", onKey); };
 }
 
 function exprPlaceholder(lang) {
