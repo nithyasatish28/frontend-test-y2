@@ -40,8 +40,9 @@ is("...and no name in the list runs past 80 characters",
   items.every(b => b.querySelector(".ttl").textContent.length <= 80), true);
 is("one with nothing written says so", items[2].querySelector(".ttl").textContent, "Not written yet");
 is("each carries its kind", items.map(b => b.querySelector(".typ").textContent), ["MCQ", "Python", "Written"]);
+// The four kinds wear the same four colours here that they wear on the set cards.
 is("and its kind's colour", items.map(b => b.querySelector(".typ").className),
-  ["typ qtint q-mcq", "typ qtint q-code", "typ qtint q-subjective"]);
+  ["typ k-mcq", "typ k-code", "typ k-subjective"]);
 // Marks belong to a question now rather than being a set-wide default that a few override, so
 // every question says what it is worth and the rail is where you compare them.
 is("every question says what it is worth",
@@ -88,6 +89,8 @@ is("and the hint is last", last.firstChild.textContent.trim(), "Hint");
 // fenced blocks, and both rendered through the same path all along — so there is one box to
 // write a question in rather than two, and sets saved under the old shape fold in when opened.
 is("there is no second box for code", !!view.querySelector("[data-typed] [data-code]"), false);
+is("the right answer is marked, not left to a radio",
+  [...view.querySelectorAll("[data-typed] .opt-row")].map(r => r.classList.contains("right")), [false, true]);
 is("the code is in the question itself", view.querySelector('[data-q="prompt"]').value.includes("```js"), true);
 is("...with the code that was beside it", view.querySelector('[data-q="prompt"]').value.includes("const { price } = p;"), true);
 is("...and what names it in the list ignores the code", items[0].querySelector(".ttl").textContent, "What is price after this line?");

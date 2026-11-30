@@ -262,7 +262,7 @@ export function mount(view, ctx, setId) {
           <div class="qitems">${qs.map(q => { const gi = set.questions.findIndex(x => x.id === q.id); return `<div class="qrow"><button class="qitem${q.id === sel ? " on" : ""}" data-id="${esc(q.id)}" type="button" title="${esc(promptLine(q.prompt, 120) || "Not written yet")}">
             <span class="lab">${q.label}</span>
             <span><span class="ttl">${esc(promptLine(q.prompt, 80) || "Not written yet")}</span>
-              <span class="qmeta"><span class="typ qtint q-${esc(q.type || "")}">${esc(shortType(q))}</span>${
+              <span class="qmeta"><span class="typ k-${esc(q.type || "")}">${esc(shortType(q))}</span>${
                 q.points ? `<span class="pts">${q.points} pt</span>` : ""}<span class="warnmark" title="Something is missing in this question"></span></span></span>
           </button>${menu(
             `<button data-qact="up" data-qid="${esc(q.id)}" role="menuitem" type="button" ${gi === 0 ? "disabled" : ""}>Move up</button>` +
@@ -406,7 +406,7 @@ export function mount(view, ctx, setId) {
       <div class="actions"><button class="btn ghost small" data-addopt type="button">+ Add an option</button></div>`;
     const drawOpts = () => {
       const o = box.querySelector("[data-opts]");
-      o.innerHTML = q.options.map((t, i) => `<div class="opt-row"><label title="Mark ${"ABCDEFGH"[i]} as the right answer"><input type="radio" name="right-${q.id}" value="${i}" ${q.answer === i ? "checked" : ""} aria-label="${"ABCDEFGH"[i]} is correct"> ${"ABCDEFGH"[i]}</label><input type="text" data-o="${i}" value="${esc(t)}" placeholder="Option ${"ABCDEFGH"[i]} (use \`backticks\` for code)"><button class="icon-btn" data-delopt="${i}" type="button" title="Remove" ${q.options.length <= 2 ? "disabled" : ""}>✕</button></div>`).join("");
+      o.innerHTML = q.options.map((t, i) => `<div class="opt-row${q.answer === i ? " right" : ""}"><label title="Mark ${"ABCDEFGH"[i]} as the right answer"><input type="radio" name="right-${q.id}" value="${i}" ${q.answer === i ? "checked" : ""} aria-label="${"ABCDEFGH"[i]} is correct"> ${"ABCDEFGH"[i]}</label><input type="text" data-o="${i}" value="${esc(t)}" placeholder="Option ${"ABCDEFGH"[i]} (use \`backticks\` for code)"><button class="icon-btn" data-delopt="${i}" type="button" title="Remove" ${q.options.length <= 2 ? "disabled" : ""}>✕</button></div>`).join("");
       o.querySelectorAll("[data-o]").forEach(inp => inp.addEventListener("input", () => { q.options[+inp.dataset.o] = inp.value; markDirty(); }));
       o.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => { q.answer = +r.value; markDirty(); }));
       o.querySelectorAll("[data-delopt]").forEach(b => b.addEventListener("click", () => {

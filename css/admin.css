@@ -250,8 +250,11 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 @media (max-width: 1099px) { .side-head { display: none; } }
 @media (max-width: 1099px) { .side { position: static; max-height: none; } }
 .side h3 { font: 700 .78rem var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
-.sec-row { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
-.sec-row b { font-family: var(--f-code); width: 1.4em; }
+/* A part's name stays at the top of the rail while its own questions scroll under it, so a long
+   set never leaves you wondering which part you are looking at. */
+.sec-row { display: flex; gap: 6px; align-items: center; margin: 4px 0; position: sticky; top: 0; z-index: 2;
+  background: var(--card); padding: 4px 0; }
+.sec-row b { font-family: var(--f-code); width: 1.4em; color: var(--muted); }
 .sec-row input { flex: 1; min-width: 0; padding: 6px 9px; border: 1.5px solid var(--line); border-radius: 8px; }
 .icon-btn { border: 1.5px solid var(--line); background: #fff; border-radius: 8px; width: 30px; height: 30px; display: inline-grid; place-items: center; font-size: .9rem; padding: 0; flex: none; }
 .icon-btn:hover:not(:disabled) { border-color: var(--muted); }
@@ -275,7 +278,12 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 .pts { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .qitem .lab { font: 700 .8rem var(--f-code); width: 2.6em; flex: none; }
 .qitem .ttl { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0; }
-.qitem .typ { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; flex: none; }
+.qitem .typ { font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; flex: none; font-weight: 700;
+  border-radius: 999px; padding: 1px 7px; background: var(--paper); color: var(--muted); }
+.qitem .typ.k-mcq        { background: var(--wip);        color: var(--wip-ink); }
+.qitem .typ.k-blanks     { background: var(--hint-soft);  color: var(--hint-ink); }
+.qitem .typ.k-code       { background: var(--accent-soft); color: var(--accent); }
+.qitem .typ.k-subjective { background: var(--note-soft);  color: var(--note); }
 .qitem .warnmark { color: var(--bad); font-weight: 800; }
 .addrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 4px 8px; }
 
@@ -297,8 +305,12 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 .menu-pop button.armed { background: var(--hint-soft); color: var(--hint-ink); }
 .form-grid { display: grid; gap: 0 14px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 760px) { .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; } .form-grid.cols-2 { grid-template-columns: 1fr 1fr; } }
-.opt-row { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
-.opt-row input[type=text] { flex: 1; min-width: 0; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 9px; }
+.opt-row { display: flex; gap: 8px; align-items: center; margin: 6px 0; padding: 3px 6px; border-radius: 10px; }
+/* Checking that the key is right is the one thing you come back to a written question for, so
+   the right answer says so rather than leaving you to find the filled radio. */
+.opt-row.right { background: var(--good-soft); }
+.opt-row.right label { color: var(--good); font-weight: 700; }
+.opt-row input[type=text] { flex: 1; min-width: 0; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; }
 .opt-row label { display: flex; align-items: center; gap: 4px; font-size: .85rem; color: var(--muted); white-space: nowrap; }
 .blank-row { display: grid; grid-template-columns: 3.2em 1fr; gap: 8px; align-items: start; margin: 6px 0; }
 .blank-row b { font-family: var(--f-code); padding-top: 8px; }
