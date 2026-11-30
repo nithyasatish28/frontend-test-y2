@@ -4,6 +4,7 @@ import { esc, uid as randomId, toast, confirmClick, debounce, promptLine } from 
 import { labelQuestions, publishQuestion, blankNumbers } from "../lib/grade.js";
 import { renderQuestion } from "../ui/question.js";
 import { info } from "../ui/info.js";
+import { menu } from "../ui/menu.js";
 import { createEditor } from "../ui/editor.js";
 import { checkCode, LANGS } from "../runner/index.js";
 import { DEFAULT_TERMINAL } from "../runner/terminal.js";
@@ -96,9 +97,11 @@ export function mount(view, ctx, setId) {
       <a class="crumb" href="#/questions">← All question sets</a>
       <div class="savebar">
         <span class="state" data-state></span>
-        <button class="btn ghost small" data-dlcsv type="button">Download as CSV</button>
-        <button class="btn ghost small" data-dup type="button">Duplicate set</button>
-        <button class="btn ghost small" data-delset type="button">Delete set</button>
+        ${menu(
+          `<button data-dlcsv type="button" role="menuitem">Download as CSV</button>` +
+          `<button data-dup type="button" role="menuitem">Duplicate set</button>` +
+          `<button data-delset type="button" role="menuitem" class="danger">Delete set</button>`,
+          "More for this set")}
         <button class="btn" data-save type="button">Save</button>
       </div>
       <div class="issues" data-issues hidden></div>
@@ -181,7 +184,12 @@ export function mount(view, ctx, setId) {
               <span class="qmeta"><span class="typ qtint q-${esc(q.type || "")}">${esc(shortType(q))}</span>${
                 q.points ? `<span class="pts">${q.points} pt</span>` : ""}<span class="warnmark" title="Something is missing in this question"></span></span></span>
           </button>`).join("")}</div>
-          <div class="addrow"><button data-add="mcq" data-to="${esc(s.id)}" type="button" title="Add a multiple-choice question">+ MCQ</button><button data-add="blanks" data-to="${esc(s.id)}" type="button">+ Blanks</button><button data-add="code" data-to="${esc(s.id)}" type="button">+ Code</button><button data-add="subjective" data-to="${esc(s.id)}" type="button">+ Written</button></div>`;
+          <div class="addrow">${menu(
+            `<button data-add="mcq" data-to="${esc(s.id)}" type="button" role="menuitem">Multiple choice</button>` +
+            `<button data-add="blanks" data-to="${esc(s.id)}" type="button" role="menuitem">Fill in the blanks</button>` +
+            `<button data-add="code" data-to="${esc(s.id)}" type="button" role="menuitem">Code</button>` +
+            `<button data-add="subjective" data-to="${esc(s.id)}" type="button" role="menuitem">Written answer</button>`,
+            `Add a question to part ${String.fromCharCode(65 + i)}`, "+ Add question", "btn ghost small")}</div>`;
       }).join("")}
       <button class="btn ghost small add-part" data-addsec type="button">+ Add a part</button>`;
     side.querySelectorAll("[data-k]").forEach(inp => inp.addEventListener("input", () => {

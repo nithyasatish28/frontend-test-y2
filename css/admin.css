@@ -197,8 +197,20 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 .qitem .typ { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; flex: none; }
 .qitem .warnmark { color: var(--bad); font-weight: 800; }
 .addrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 4px 8px; }
-.addrow button { font-size: .8rem; padding: 4px 9px; border-radius: 7px; border: 1.5px dashed var(--line); background: none; color: var(--muted); font-weight: 600; }
-.addrow button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ─────────── a menu of the things you do rarely ───────────
+   It opens below its button and hangs to the right, because both of the ones in this page sit
+   at the right-hand end of their row. */
+.menu { position: relative; display: inline-block; }
+.menu-pop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 186px;
+  display: grid; gap: 2px; padding: 5px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 11px; box-shadow: 0 10px 30px rgba(23,32,29,.14); }
+.menu-pop button { display: block; width: 100%; text-align: left; border: 0; background: none;
+  border-radius: 7px; padding: 7px 10px; font-size: .88rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.menu-pop button:hover { background: var(--paper); }
+.menu-pop button.danger { color: var(--bad); }
+/* A button that has asked to be pressed again. The menu stays open under it on purpose. */
+.menu-pop button.armed { background: var(--hint-soft); color: var(--hint-ink); }
 .form-grid { display: grid; gap: 0 14px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 760px) { .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; } .form-grid.cols-2 { grid-template-columns: 1fr 1fr; } }
 .opt-row { display: flex; gap: 8px; align-items: center; margin: 6px 0; }

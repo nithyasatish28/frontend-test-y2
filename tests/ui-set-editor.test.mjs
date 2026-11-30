@@ -82,3 +82,56 @@ is("its group is named for code", [...view.querySelectorAll(".fgroup > legend")]
 is("its label pill carries its kind", view.querySelector(".page-head .pill").className, "pill q-code");
 
 off();
+
+// ── the things you do rarely sit behind a ⋯ ──
+// Save is pressed every minute; Delete set is pressed twice in a whole set's life. A row that
+// gives them the same weight is a row you have to read every time.
+const { mountMenu } = await import("../js/ui/menu.js");
+mountMenu();
+
+const bar = view.querySelector(".savebar");
+is("Save is the only button left out in the open",
+  [...bar.querySelectorAll(":scope > .btn")].map(b => b.textContent.trim()), ["Save"]);
+const dot = bar.querySelector(".menu-dot"), pop = bar.querySelector(".menu-pop");
+is("the rest are behind one button",
+  [...pop.querySelectorAll("[role=menuitem]")].map(b => b.textContent.trim()),
+  ["Download as CSV", "Duplicate set", "Delete set"]);
+is("which starts shut", pop.hidden, true);
+dot.click();
+is("pressing it opens the menu", pop.hidden, false);
+is("and a screen reader is told", dot.getAttribute("aria-expanded"), "true");
+dot.click();
+is("pressing it again shuts it", pop.hidden, true);
+
+// One button per part instead of four, so a five-part set has five and not twenty.
+const addDots = [...view.querySelectorAll(".addrow .menu-dot")];
+is("each part has a single add button", addDots.length, view.querySelectorAll(".sec-row").length);
+is("...and all four kinds are behind it, under their full names",
+  [...view.querySelector(".addrow .menu-pop").querySelectorAll("[role=menuitem]")].map(b => b.textContent.trim()),
+  ["Multiple choice", "Fill in the blanks", "Code", "Written answer"]);
+
+const addPop = view.querySelector(".addrow .menu-pop");
+addDots[0].click();
+is("the add menu opens too", addPop.hidden, false);
+
+// A button that has asked to be pressed a second time keeps its menu open, or the press it just
+// asked for would have nowhere to land. Delete set is the one that does this.
+const waiting = document.createElement("button");
+waiting.setAttribute("role", "menuitem");
+waiting.className = "armed";
+addPop.append(waiting);
+waiting.click();
+await tick(20);
+is("a button waiting for a second press holds its menu open", addPop.hidden, false);
+
+const ordinary = document.createElement("button");
+ordinary.setAttribute("role", "menuitem");
+addPop.append(ordinary);
+ordinary.click();
+await tick(20);
+is("an ordinary one closes it behind itself", addPop.hidden, true);
+waiting.remove(); ordinary.remove();
+
+addDots[0].click();
+document.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape" }));
+is("Escape closes it", addPop.hidden, true);
