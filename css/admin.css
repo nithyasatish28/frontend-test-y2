@@ -203,6 +203,7 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
   [data-qside="mini"] .side-body .fgroup, [data-qside="mini"] .side-body h3,
   [data-qside="mini"] .side-body .sec-row, [data-qside="mini"] .side-body .addrow,
   [data-qside="mini"] .side-body .add-part { display: none; }
+  [data-qside="mini"] .qrow .menu { display: none; }
   [data-qside="mini"] .qitem { justify-content: center; padding: 6px 2px; }
   [data-qside="mini"] .qitem > span:last-child { display: none; }
   [data-qside="mini"] .qitem .lab { width: auto; }
@@ -221,6 +222,14 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 .icon-btn:hover:not(:disabled) { border-color: var(--muted); }
 .icon-btn:disabled { opacity: .35; cursor: default; }
 .qitems { display: grid; gap: 4px; grid-template-columns: minmax(0, 1fr); }
+/* A question, and the things you do to the question. The ⋯ is always there but keeps quiet
+   until the pointer is on the row — hiding it entirely would put it out of reach on a touch
+   screen, where there is no hover to bring it back. */
+.qrow { display: flex; align-items: center; gap: 2px; }
+.qrow > .qitem { flex: 1; min-width: 0; }
+.qrow .menu-dot { flex: none; color: var(--line); }
+.qrow:hover .menu-dot, .qrow .menu-dot[aria-expanded="true"] { color: var(--muted); }
+.menu-pop button:disabled { color: var(--muted); opacity: .5; cursor: not-allowed; }
 .qitem { min-width: 0; display: flex; gap: 8px; align-items: center; border: 1.5px solid transparent; border-radius: 10px; padding: 6px 8px; cursor: pointer; text-align: left; background: none; width: 100%; }
 .qitem:hover { background: var(--paper); }
 .qitem.on { border-color: var(--accent); background: var(--accent-soft); }

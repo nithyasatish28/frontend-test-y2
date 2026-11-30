@@ -160,3 +160,34 @@ foldBtn.click();
 is("the codes survive the fold",
   [...view.querySelectorAll(".qitem .lab")].map(l => l.textContent), ["A1", "A2", "A3"]);
 delete root.dataset.qside;
+
+// ── what you do TO a question lives beside the list of questions ──
+// The form is for writing one. Moving it, copying it and deleting it are things you do to an
+// item in a list, so they are on the item in the list.
+is("the form keeps only the button that is about writing",
+  [...view.querySelectorAll(".ph-actions button")].map(b => b.textContent.trim()), ["Preview as a student"]);
+is("every question carries its own ⋯", view.querySelectorAll(".qrow .menu-dot").length, 3);
+const rowMenu = view.querySelector(".qrow .menu-pop");
+is("...holding the four things that move or remove it",
+  [...rowMenu.querySelectorAll("[role=menuitem]")].map(b => b.textContent.trim()),
+  ["Move up", "Move down", "Duplicate", "Delete"]);
+is("the first question cannot move up", rowMenu.querySelector('[data-qact="up"]').disabled, true);
+is("...and the last cannot move down",
+  [...view.querySelectorAll('.qrow [data-qact="down"]')].at(-1).disabled, true);
+
+view.querySelector('.qrow [data-qact="dup"]').click();
+await tick(30);
+const titles = () => [...view.querySelectorAll(".qitem .ttl")].map(t => t.textContent);
+is("duplicating adds one", view.querySelectorAll(".qitem").length, 4);
+is("...directly after the one it copied", titles()[1], titles()[0]);
+is("...and opens the copy rather than the original", view.querySelector(".qitem.on").dataset.id === "q1", false);
+
+// Delete is the one thing on this screen you cannot undo, so it asks twice.
+let del = view.querySelector('.qrow [data-qact="del"]');
+del.click();
+await tick(10);
+is("deleting asks first", view.querySelectorAll(".qitem").length, 4);
+is("...and says so on the button itself", del.textContent, "Click again to delete");
+del.click();
+await tick(30);
+is("asked twice, it goes", view.querySelectorAll(".qitem").length, 3);

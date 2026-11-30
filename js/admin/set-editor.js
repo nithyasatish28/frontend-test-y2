@@ -186,12 +186,17 @@ export function mount(view, ctx, setId) {
         return `<div class="sec-row"><b>${String.fromCharCode(65 + i)}</b><input data-sec="${esc(s.id)}" value="${esc(s.title)}" aria-label="Part ${String.fromCharCode(65 + i)} name">
           <button class="icon-btn" data-secup="${i}" type="button" title="Move part up" ${i === 0 ? "disabled" : ""}>↑</button>
           <button class="icon-btn" data-secdel="${i}" type="button" title="${qs.length ? "Move or delete its questions first" : "Delete this part"}" ${qs.length || set.sections.length === 1 ? "disabled" : ""}>✕</button></div>
-          <div class="qitems">${qs.map(q => `<button class="qitem${q.id === sel ? " on" : ""}" data-id="${esc(q.id)}" type="button">
+          <div class="qitems">${qs.map(q => { const gi = set.questions.findIndex(x => x.id === q.id); return `<div class="qrow"><button class="qitem${q.id === sel ? " on" : ""}" data-id="${esc(q.id)}" type="button" title="${esc(promptLine(q.prompt, 120) || "Not written yet")}">
             <span class="lab">${q.label}</span>
             <span><span class="ttl">${esc(promptLine(q.prompt, 80) || "Not written yet")}</span>
               <span class="qmeta"><span class="typ qtint q-${esc(q.type || "")}">${esc(shortType(q))}</span>${
                 q.points ? `<span class="pts">${q.points} pt</span>` : ""}<span class="warnmark" title="Something is missing in this question"></span></span></span>
-          </button>`).join("")}</div>
+          </button>${menu(
+            `<button data-qact="up" data-qid="${esc(q.id)}" role="menuitem" type="button" ${gi === 0 ? "disabled" : ""}>Move up</button>` +
+            `<button data-qact="down" data-qid="${esc(q.id)}" role="menuitem" type="button" ${gi === set.questions.length - 1 ? "disabled" : ""}>Move down</button>` +
+            `<button data-qact="dup" data-qid="${esc(q.id)}" role="menuitem" type="button">Duplicate</button>` +
+            `<button data-qact="del" data-qid="${esc(q.id)}" role="menuitem" type="button" class="danger">Delete</button>`,
+            `More for question ${q.label}`)}</div>`; }).join("")}</div>
           <div class="addrow">${menu(
             `<button data-add="mcq" data-to="${esc(s.id)}" type="button" role="menuitem">Multiple choice</button>` +
             `<button data-add="blanks" data-to="${esc(s.id)}" type="button" role="menuitem">Fill in the blanks</button>` +
@@ -211,6 +216,21 @@ export function mount(view, ctx, setId) {
     side.querySelectorAll("[data-secdel]").forEach(b => b.addEventListener("click", () => { set.sections.splice(+b.dataset.secdel, 1); markDirty(); drawSide(); }));
     side.querySelector("[data-addsec]").addEventListener("click", () => { set.sections.push({ id: "s" + randomId(6), title: "New part" }); markDirty(); drawSide(); });
     side.querySelectorAll(".qitem").forEach(b => b.addEventListener("click", () => { sel = b.dataset.id; drawSide(); drawForm(); }));
+    side.querySelectorAll("[data-qact]").forEach(b => b.addEventListener("click", e => {
+      const id = b.dataset.qid, i = set.questions.findIndex(x => x.id === id);
+      if (b.dataset.qact === "up") return move(-1, id);
+      if (b.dataset.qact === "down") return move(1, id);
+      if (b.dataset.qact === "dup") {
+        const copy = { ...clone(set.questions[i]), id: "q" + randomId(8) };
+        set.questions.splice(i + 1, 0, copy); sel = copy.id; markDirty(); drawSide(); drawForm(); return;
+      }
+      // The one thing here you cannot undo, so it asks twice — and the menu stays open under it.
+      confirmClick(e.currentTarget, () => {
+        set.questions.splice(i, 1);
+        if (sel === id) sel = set.questions[Math.min(i, set.questions.length - 1)]?.id || null;
+        markDirty(); drawSide(); drawForm();
+      }, "Click again to delete");
+    }));
     side.querySelectorAll("[data-add]").forEach(b => b.addEventListener("click", () => {
       const q = newQuestion(b.dataset.add, b.dataset.to);
       // keep the part's questions together: insert after its last question
@@ -227,17 +247,13 @@ export function mount(view, ctx, setId) {
     editors.length = 0;
     const form = $("[data-form]"), q = qById(sel);
     if (!q) { form.innerHTML = `<div class="empty"><b>No question open</b><p class="note">Pick one from the list, or add a new one with the + buttons under a part.</p></div>`; return; }
-    const lab = labelled().find(x => x.id === q.id), idx = set.questions.indexOf(q);
+    const lab = labelled().find(x => x.id === q.id);
     form.innerHTML = `
       <div class="page-head">
         <span class="pill q-${esc(q.type || "")}">${lab.label}</span>
         <h2>${TYPES[q.type]}${q.type === "code" ? " · " + esc(LANGS[q.lang] || "") : ""}</h2>
         <div class="ph-actions">
-          <button class="icon-btn" data-up type="button" title="Move up" aria-label="Move up" ${idx === 0 ? "disabled" : ""}>↑</button>
-          <button class="icon-btn" data-down type="button" title="Move down" aria-label="Move down" ${idx === set.questions.length - 1 ? "disabled" : ""}>↓</button>
-          <button class="btn ghost small" data-preview type="button" title="See it as a student would">Preview</button>
-          <button class="btn ghost small" data-dupq type="button">Duplicate</button>
-          <button class="btn ghost small danger" data-delq type="button">Delete</button>
+          <button class="btn ghost small" data-preview type="button">Preview as a student</button>
         </div>
       </div>
       <fieldset class="fgroup">
@@ -278,15 +294,6 @@ export function mount(view, ctx, setId) {
       if (e.target.value === "" || !(v > 0)) delete q.points; else q.points = v;
       markDirty(); drawSide();
     });
-    form.querySelector("[data-up]").addEventListener("click", () => move(-1));
-    form.querySelector("[data-down]").addEventListener("click", () => move(1));
-    form.querySelector("[data-dupq]").addEventListener("click", () => {
-      const c = { ...clone(q), id: "q" + randomId(8) };
-      set.questions.splice(idx + 1, 0, c); sel = c.id; markDirty(); drawSide(); drawForm();
-    });
-    form.querySelector("[data-delq]").addEventListener("click", e => confirmClick(e.currentTarget, () => {
-      set.questions.splice(idx, 1); sel = set.questions[Math.min(idx, set.questions.length - 1)]?.id || null; markDirty(); drawSide(); drawForm();
-    }, "Click again to delete"));
     form.querySelector("[data-preview]").addEventListener("click", () => preview(q));
     const typed = form.querySelector("[data-typed]");
     if (q.type === "mcq") mcqForm(typed, q);
@@ -295,8 +302,8 @@ export function mount(view, ctx, setId) {
     else codeForm(typed, q);
   }
   // Move within the same part; at the edge, move into the next/previous part.
-  function move(dir) {
-    const q = qById(sel), i = set.questions.indexOf(q), j = i + dir;
+  function move(dir, id = sel) {
+    const q = qById(id), i = set.questions.indexOf(q), j = i + dir;
     if (j < 0 || j >= set.questions.length) return;
     const other = set.questions[j];
     if (other.section !== q.section) q.section = other.section;
