@@ -97,6 +97,11 @@ export function mount(view, ctx, setId) {
     // so it would be an alarming thing to find waiting the moment a set is opened. It goes in
     // with the next real edit, and until then the fold simply happens again on the next open.
     foldIntoPrompt(set.questions);
+    // Marks belong to a question, not to a set. A set that carried one number for all of them
+    // hands it to every question that has not got its own, so nothing anybody is marked out of
+    // changes on the way through.
+    for (const q of set.questions) if (!(Number(q.points) > 0)) q.points = Number(set.points) || 1;
+    delete set.points;
     sel = set.questions[0]?.id || null;
     layout();
   }).catch(e => { view.innerHTML = `<div class="card"><h2>Can’t open it</h2><p>${esc(e.message)}</p></div>`; });
@@ -151,7 +156,9 @@ export function mount(view, ctx, setId) {
     const s = $("[data-state]"); if (!s) return;
     s.className = "state" + (failed ? " bad-text" : "");
     s.title = failed ? "The last save didn’t go through. It will try again when you next change something." : "";
-    s.textContent = failed ? "Not saved" : (dirty || saving) ? "Saving…" : "Saved";
+    // Saving is the ordinary case and needs no running commentary. The line stays empty until
+    // something is actually in the air, and red if it did not land.
+    s.textContent = failed ? "Not saved" : (dirty || saving) ? "Saving…" : "";
   }
   function refreshIssues() {
     const box = $("[data-issues]"); if (!box) return;
@@ -202,13 +209,14 @@ export function mount(view, ctx, setId) {
         <legend>This set</legend>
         <label class="field"><span>Set title</span><input data-k="title" value="${esc(set.title)}"></label>
         <details class="more">
-          <summary>Timing and marks</summary>
+          <summary>Settings</summary>
           <label class="field"><span>Description <small>(only you see it)</small></span><input data-k="description" value="${esc(set.description || "")}"></label>
-          <div class="form-grid cols-3">
-            <label class="field"><span>Minutes</span><input data-k="minutes" type="number" min="1" max="300" value="${set.minutes ?? 45}"></label>
-            <label class="field"><span>Points each</span><input data-k="points" type="number" min="0.5" step="0.5" value="${set.points ?? 1}"></label>
-            <label class="field"><span>Hint cost</span><input data-k="hintPenalty" type="number" min="0" step="0.25" value="${set.hintPenalty ?? 0.5}"></label>
-          </div>
+          <label class="field"><span>Minutes <small>(for the whole test)</small></span><input data-k="minutes" type="number" min="1" max="300" value="${set.minutes ?? 45}"></label>
+          <!-- Each answer is the next one's question: there is no cost to set until hints are
+               allowed, and no number to set until they cost something. -->
+          <label class="switch"><input type="checkbox" data-hints ${set.hintsAllowed !== false ? "checked" : ""}> Questions can have hints</label>
+          <label class="switch" data-costrow ${set.hintsAllowed === false ? "hidden" : ""}><input type="checkbox" data-hintcost ${(set.hintPenalty ?? 0.5) > 0 ? "checked" : ""}> A hint costs marks</label>
+          <label class="field" data-costnum ${set.hintsAllowed === false || !((set.hintPenalty ?? 0.5) > 0) ? "hidden" : ""}><span>How many marks a hint costs</span><input data-k="hintPenalty" type="number" min="0.25" step="0.25" value="${(set.hintPenalty ?? 0.5) || 0.5}"></label>
           <label class="switch"><input type="checkbox" data-part ${set.partMarks !== false ? "checked" : ""}> Part marks ${info(
             "On by default: 3 of 4 blanks right is worth three quarters of the question, and so is 3 of 4 checks " +
             "passing on a code question. Turn it off and only a completely right answer scores. Either way nobody " +
@@ -247,6 +255,21 @@ export function mount(view, ctx, setId) {
       markDirty();
     }));
     side.querySelector("[data-part]")?.addEventListener("change", e => { set.partMarks = e.target.checked; markDirty(); });
+    // The two switches reveal what they make sense of, without redrawing the panel underneath
+    // the hand that is using it.
+    const hintsOn = side.querySelector("[data-hints]"), costOn = side.querySelector("[data-hintcost]");
+    const costRow = side.querySelector("[data-costrow]"), costNum = side.querySelector("[data-costnum]");
+    const syncHints = () => {
+      costRow.hidden = !hintsOn.checked;
+      costNum.hidden = !(hintsOn.checked && costOn.checked);
+    };
+    hintsOn.addEventListener("change", () => { set.hintsAllowed = hintsOn.checked; syncHints(); markDirty(); });
+    costOn.addEventListener("change", () => {
+      // Nothing is remembered about a cost that was switched off: it was either some marks or
+      // none, and "none" is a number the rest of the app already understands.
+      set.hintPenalty = costOn.checked ? (Number(costNum.querySelector("input").value) || 0.5) : 0;
+      syncHints(); markDirty();
+    });
     side.querySelectorAll("[data-sec]").forEach(inp => inp.addEventListener("input", () => { set.sections.find(s => s.id === inp.dataset.sec).title = inp.value; markDirty(); }));
     side.querySelectorAll("[data-secup]").forEach(b => b.addEventListener("click", () => { const i = +b.dataset.secup; [set.sections[i - 1], set.sections[i]] = [set.sections[i], set.sections[i - 1]]; markDirty(); drawSide(); drawForm(); }));
     side.querySelectorAll("[data-secdel]").forEach(b => b.addEventListener("click", () => { set.sections.splice(+b.dataset.secdel, 1); markDirty(); drawSide(); }));
@@ -284,23 +307,27 @@ export function mount(view, ctx, setId) {
     const form = $("[data-form]"), q = qById(sel);
     if (!q) { form.innerHTML = `<div class="empty"><b>No question open</b><p class="note">Pick one from the list, or add a new one with the + buttons under a part.</p></div>`; return; }
     const lab = labelled().find(x => x.id === q.id);
+    // The kind of question colours its own two panels, so the eye lands on what is being asked
+    // and how it is answered rather than on the settings around them.
+    form.className = `card q-${q.type || ""}`;
     form.innerHTML = `
       <div class="page-head">
         <span class="pill q-${esc(q.type || "")}">${lab.label}</span>
-        <select class="head-pick" data-type aria-label="Kind of question">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${k === q.type ? "selected" : ""}>${v}</option>`).join("")}</select>
-        <label class="head-field"><span>Points</span><input data-points type="number" min="0.5" step="0.5"
-          value="${q.points ?? ""}" placeholder="${set.points ?? 1}" title="Blank uses the set's own ${set.points ?? 1}"></label>
+        ${menu(Object.entries(TYPES).map(([k, v]) =>
+          `<button data-settype="${k}" role="menuitem" type="button"${k === q.type ? ` class="on"` : ""}>${v}</button>`).join(""),
+          "Change the kind of question", `${TYPES[q.type]} <i>▾</i>`, "head-pick")}
+        <label class="head-field"><span>Points</span><input data-points type="number" min="0.5" step="0.5" value="${q.points ?? 1}"></label>
         <div class="ph-actions">
           <button class="btn ghost small" data-preview type="button">Preview as a student</button>
         </div>
       </div>
-      <fieldset class="fgroup">
+      <fieldset class="fgroup focus">
         <legend>Question</legend>
         <div class="field"><textarea data-q="prompt" rows="5" aria-label="The question students read"
           placeholder="What students read. Its first line names it in the list. **bold**, \`code\`, - for a list, \`\`\` for a code block."
           >${esc(q.prompt)}</textarea></div>
       </fieldset>
-      <fieldset class="fgroup">
+      <fieldset class="fgroup focus">
         <legend>${esc(TYPED_LEGEND[q.type] || "")}</legend>
         <div data-typed></div>
       </fieldset>
@@ -314,16 +341,16 @@ export function mount(view, ctx, setId) {
       q[inp.dataset.q] = inp.value; markDirty();
       if (inp.dataset.q === "prompt") { const it = view.querySelector(`.qitem[data-id="${q.id}"] .ttl`); if (it) it.textContent = promptLine(inp.value, 80) || "Not written yet"; }
     }));
-    form.querySelector("[data-type]").addEventListener("change", e => {
-      if (hasMarking(q) && !confirm(`Changing this to ${TYPES[e.target.value]} clears the marking set up for it. Change it anyway?`)) {
-        e.target.value = q.type; return;
-      }
-      const fresh = newQuestion(e.target.value, q.section);
+    form.querySelectorAll("[data-settype]").forEach(b => b.addEventListener("click", () => {
+      const want = b.dataset.settype;
+      if (want === q.type) return;
+      if (hasMarking(q) && !confirm(`Changing this to ${TYPES[want]} clears the marking set up for it. Change it anyway?`)) return;
+      const fresh = newQuestion(want, q.section);
       const keep = { id: q.id, prompt: q.prompt, hint: q.hint, ...(q.points ? { points: q.points } : {}) };
       for (const k of Object.keys(q)) delete q[k];
       Object.assign(q, fresh, keep);
       markDirty(); drawSide(); drawForm();
-    });
+    }));
     form.querySelector("[data-points]").addEventListener("input", e => {
       const v = Number(e.target.value);
       if (e.target.value === "" || !(v > 0)) delete q.points; else q.points = v;
@@ -510,7 +537,8 @@ export function mount(view, ctx, setId) {
     const d = dialog(`<div class="dlg-body"><h2>Preview as a student</h2><p class="note">Try it: nothing here is saved.</p><div class="preview-frame"><article class="qcard" data-card></article></div></div><div class="dlg-foot"><button class="btn" data-close type="button">Close</button></div>`, { wide: true });
     const entry = { s: null, h: false };
     const draw = () => renderQuestion(d.el.querySelector("[data-card]"), {
-      q: pq, entry, session: { points: set.points ?? 1, hintPenalty: set.hintPenalty ?? 0.5, partMarks: set.partMarks !== false, salt: "preview" }, isLocked: () => false,
+      q: pq, entry, session: { hintPenalty: set.hintPenalty ?? 0.5, hintsAllowed: set.hintsAllowed !== false,
+        partMarks: set.partMarks !== false, salt: "preview" }, isLocked: () => false,
       meta: { sectionTitle: sec?.title }, onChange: () => {},
     });
     draw();

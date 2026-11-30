@@ -55,6 +55,17 @@ is("a hint is offered", !!hintBtn, true);
 hintBtn.click(); hintBtn.click();                       // armed, then confirmed
 is("hint taken", entry.h, true);
 is("hint costs half a point", entryPoints(entry, session, q), -0.5);
+is("...and the button said so", hintBtn.textContent.includes("0.5"), true);
+
+// A set can say its questions have no hints at all, whatever is written in them; and a hint
+// that costs nothing should not be offered with a price on it.
+renderQuestion(card, { q, entry: { s: null, h: false }, session: { ...session, hintsAllowed: false },
+  isLocked: () => false, meta: {}, onChange: () => {} });
+is("a set with hints switched off offers none", !!card.querySelector(".hintbtn"), false);
+renderQuestion(card, { q, entry: { s: null, h: false }, session: { ...session, hintPenalty: 0 },
+  isLocked: () => false, meta: {}, onChange: () => {} });
+is("a free hint is offered without a price", card.querySelector(".hintbtn").textContent, "Show the hint");
+renderQuestion(card, { q, entry, session, isLocked: () => false, meta: {}, onChange: () => {} });
 
 // ── time is up ──
 locked = true;

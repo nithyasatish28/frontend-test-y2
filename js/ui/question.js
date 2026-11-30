@@ -48,16 +48,20 @@ export function renderQuestion(card, opts) {
 }
 
 function hint(box, ctx, pen) {
+  // A set can say its questions have no hints at all, whatever is written in them.
+  if (ctx.session?.hintsAllowed === false) { box.innerHTML = ""; return; }
+  // ...and a hint that costs nothing should not be offered with a price on it.
+  const cost = pen > 0 ? ` (−${fmtPts(pen)})` : "";
   const { q, entry, isLocked, onChange } = ctx;
   if (!q.hint) { box.innerHTML = ""; return; }
-  if (entry.h) { box.innerHTML = `<div class="hinttext"><b>Hint (−${fmtPts(pen)}).</b> ${inline(q.hint)}</div>`; return; }
+  if (entry.h) { box.innerHTML = `<div class="hinttext"><b>Hint${cost}.</b> ${inline(q.hint)}</div>`; return; }
   if (isLocked() || entry.s === "c" || (q.type !== "code" && entry.s)) { box.innerHTML = ""; return; }
-  box.innerHTML = `<button class="hintbtn" type="button">Show the hint (−${fmtPts(pen)})</button>`;
+  box.innerHTML = `<button class="hintbtn" type="button">Show the hint${cost}</button>`;
   const b = box.querySelector("button"); let armed = false;
   b.addEventListener("click", () => {
     if (!armed) {
       armed = true; b.classList.add("armed"); b.textContent = `Sure? Click again: you lose ${fmtPts(pen)}`;
-      setTimeout(() => { if (armed && b.isConnected) { armed = false; b.classList.remove("armed"); b.textContent = `Show the hint (−${fmtPts(pen)})`; } }, 4000);
+      setTimeout(() => { if (armed && b.isConnected) { armed = false; b.classList.remove("armed"); b.textContent = `Show the hint${cost}`; } }, 4000);
       return;
     }
     if (isLocked()) return;

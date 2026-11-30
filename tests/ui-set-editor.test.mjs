@@ -42,7 +42,10 @@ is("one with nothing written says so", items[2].querySelector(".ttl").textConten
 is("each carries its kind", items.map(b => b.querySelector(".typ").textContent), ["MCQ", "Python", "Written"]);
 is("and its kind's colour", items.map(b => b.querySelector(".typ").className),
   ["typ qtint q-mcq", "typ qtint q-code", "typ qtint q-subjective"]);
-is("marks are shown only where they differ from the set's", items.map(b => !!b.querySelector(".pts")), [false, true, false]);
+// Marks belong to a question now rather than being a set-wide default that a few override, so
+// every question says what it is worth and the rail is where you compare them.
+is("every question says what it is worth",
+  items.map(b => b.querySelector(".pts")?.textContent), ["1 pt", "3 pt", "1 pt"]);
 is("the one with no question written is flagged", !!items[2].querySelector(".warnmark").textContent, true);
 is("...and the finished ones are not", items.slice(0, 2).map(b => b.querySelector(".warnmark").textContent), ["", ""]);
 is("the problem is also said in words", view.querySelector("[data-issues]").textContent.includes("nothing written"), true);
@@ -64,7 +67,14 @@ is("the question box says how to write in it", /bold/.test(view.querySelector('[
 // ── what a question is, and what it is worth, sit at the top of it ──
 // The picker says "Multiple choice" by itself, so it replaced the heading that said the same.
 const head = view.querySelector("[data-form] .page-head");
-is("the kind is picked at the top", !!head.querySelector("select[data-type]"), true);
+is("the kind is picked at the top", !!head.querySelector(".head-pick"), true);
+is("...from the app's own menu rather than the operating system's",
+  [...head.querySelectorAll("[data-settype]")].map(b => b.textContent.trim()),
+  ["Multiple choice", "Fill in the blanks", "Code", "Written answer"]);
+is("...with the one it already is ticked", head.querySelector("[data-settype].on").dataset.settype, "mcq");
+// The question and the answer to it are the two panels that carry the kind's colour.
+is("the question and its answer are picked out", view.querySelectorAll("[data-form] .fgroup.focus").length, 2);
+is("...in the colour of the kind of question", view.querySelector("[data-form]").className, "card q-mcq");
 is("...and nothing repeats it as a heading", !!head.querySelector("h2"), false);
 is("the marks are up there too", !!head.querySelector(".head-field input[data-points]"), true);
 is("the question itself is the first group", (view.querySelector("[data-form] .fgroup > legend").firstChild.textContent).trim(), "Question");
@@ -87,6 +97,24 @@ is("...and what names it in the list ignores the code", items[0].querySelector("
 // ── what the screen does not show you until you ask ──
 is("the set's own settings fold away", !!view.querySelector(".side .more > summary"), true);
 is("...and start folded, because you set them once", view.querySelector(".side .more").open, false);
+
+// ── the settings ask one thing at a time ──
+// There is no cost to set until hints are allowed, and no number to set until they cost
+// something, so each answer decides whether the next question is worth asking.
+const hints = view.querySelector("[data-hints]");
+const costSwitch = view.querySelector("[data-hintcost]");
+const costRow = view.querySelector("[data-costrow]"), costNum = view.querySelector("[data-costnum]");
+const change = el => el.dispatchEvent(new window.Event("change", { bubbles: true }));
+is("hints are allowed to begin with", hints.checked, true);
+is("...so whether they cost marks is asked", costRow.hidden, false);
+is("...and how many, because they do", costNum.hidden, false);
+costSwitch.checked = false; change(costSwitch);
+is("a hint that costs nothing has no number to set", costNum.hidden, true);
+hints.checked = false; change(hints);
+is("and with no hints at all, neither is asked", [costRow.hidden, costNum.hidden], [true, true]);
+hints.checked = true; change(hints);
+costSwitch.checked = true; change(costSwitch);
+is("turning them back on asks again", [costRow.hidden, costNum.hidden], [false, false]);
 
 
 // ── typing in the question box renames it in the list, with no save needed ──
@@ -117,14 +145,15 @@ const bar = view.querySelector(".editor-top");
 is("there is no Save button", !!view.querySelector("[data-save]"), false);
 const state = view.querySelector("[data-state]");
 await tick(1400);                                   // let anything typed earlier settle
-is("...and it says so when there is nothing to do", state.textContent, "Saved");
+// Saving is the ordinary case and says nothing. Only trouble gets words.
+is("...and says nothing at all when there is nothing to do", state.textContent, "");
 const openId = view.querySelector(".qitem.on").dataset.id;
 const typed = view.querySelector('[data-q="prompt"]');
 typed.value = "Changed, and never saved by hand";
 typed.dispatchEvent(new window.Event("input", { bubbles: true }));
 is("typing puts it to work", state.textContent, "Saving…");
 await tick(1400);
-is("...and it lands on its own", state.textContent, "Saved");
+is("...and goes quiet again once it lands", state.textContent, "");
 is("...in the store, not just on the page",
   (await store.getSet(setId)).questions.find(q => q.id === openId).prompt, "Changed, and never saved by hand");
 
@@ -251,7 +280,7 @@ release();
 await tick(1600);
 is("the edit made mid-save is the one that survives",
   (await store.getSet(setId)).questions.find(q => q.id === liveId).prompt, "second");
-is("...and it settles", stateNow(), "Saved");
+is("...and it settles", stateNow(), "");
 
 // Two. A save that does not land must not be reported as one that did, and must not turn a
 // broken connection into a loop that retries and toasts for as long as it lasts.
@@ -268,6 +297,6 @@ is("...and does not sit there retrying by itself", tries, 0);
 store.saveSet = realSave;
 type("written once it is back");
 await tick(1400);
-is("the next edit tries again", stateNow(), "Saved");
+is("the next edit tries again", stateNow(), "");
 is("...and carries what was lost with it",
   (await store.getSet(setId)).questions.find(q => q.id === liveId).prompt, "written once it is back");
