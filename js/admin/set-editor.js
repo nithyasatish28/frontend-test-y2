@@ -228,8 +228,10 @@ export function mount(view, ctx, setId) {
       ${set.sections.map((s, i) => {
         const qs = lab.filter(q => q.section === s.id);
         return `<div class="sec-row"><b>${String.fromCharCode(65 + i)}</b><input data-sec="${esc(s.id)}" value="${esc(s.title)}" aria-label="Part ${String.fromCharCode(65 + i)} name">
-          <button class="icon-btn" data-secup="${i}" type="button" title="Move part up" ${i === 0 ? "disabled" : ""}>↑</button>
-          <button class="icon-btn" data-secdel="${i}" type="button" title="${qs.length ? "Move or delete its questions first" : "Delete this part"}" ${qs.length || set.sections.length === 1 ? "disabled" : ""}>✕</button></div>
+          ${menu(
+            `<button data-secup="${i}" role="menuitem" type="button" ${i === 0 ? "disabled" : ""}>Move part up</button>` +
+            `<button data-secdel="${i}" role="menuitem" type="button" class="danger" title="${qs.length ? "Move or delete its questions first" : "Delete this part"}" ${qs.length || set.sections.length === 1 ? "disabled" : ""}>Delete part</button>`,
+            `More for part ${String.fromCharCode(65 + i)}`)}</div>
           <div class="qitems">${qs.map(q => { const gi = set.questions.findIndex(x => x.id === q.id); return `<div class="qrow"><button class="qitem${q.id === sel ? " on" : ""}" data-id="${esc(q.id)}" type="button" title="${esc(promptLine(q.prompt, 120) || "Not written yet")}">
             <span class="lab">${q.label}</span>
             <span><span class="ttl">${esc(promptLine(q.prompt, 80) || "Not written yet")}</span>
@@ -388,8 +390,8 @@ export function mount(view, ctx, setId) {
 
   function mcqForm(box, q) {
     box.innerHTML = `
-      <div class="field"><span>Options <small>(pick the correct one)</small></span><div data-opts></div>
-      <div><button class="btn ghost small" data-addopt type="button">+ Add an option</button></div></div>`;
+      <div data-opts></div>
+      <div class="actions"><button class="btn ghost small" data-addopt type="button">+ Add an option</button></div>`;
     const drawOpts = () => {
       const o = box.querySelector("[data-opts]");
       o.innerHTML = q.options.map((t, i) => `<div class="opt-row"><label title="Mark ${"ABCDEFGH"[i]} as the right answer"><input type="radio" name="right-${q.id}" value="${i}" ${q.answer === i ? "checked" : ""} aria-label="${"ABCDEFGH"[i]} is correct"> ${"ABCDEFGH"[i]}</label><input type="text" data-o="${i}" value="${esc(t)}" placeholder="Option ${"ABCDEFGH"[i]} (use \`backticks\` for code)"><button class="icon-btn" data-delopt="${i}" type="button" title="Remove" ${q.options.length <= 2 ? "disabled" : ""}>✕</button></div>`).join("");
