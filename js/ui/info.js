@@ -8,6 +8,7 @@
 // It is a button and a panel rather than a title="" attribute, because a tooltip cannot be
 // reached by keyboard, does not appear on a touch screen, and cannot be read aloud.
 import { esc } from "../lib/util.js";
+import { place, closeOnMove } from "./float.js";
 
 let seq = 0;
 
@@ -40,8 +41,9 @@ export function mountInfo() {
     const pop = dot.nextElementSibling;
     const opening = pop.hidden;
     shutAll(pop);
-    pop.hidden = !opening;
+    if (opening) place(pop, dot); else pop.hidden = true;
     dot.setAttribute("aria-expanded", String(opening));
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") shutAll(null); });
+  closeOnMove(shutAll);
 }

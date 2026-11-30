@@ -168,7 +168,9 @@ pre.blanks .num { font-size: 11px; color: #8aa59b; vertical-align: super; margin
 .info { position: relative; display: inline-block; vertical-align: 3px; }
 .info-dot { width: 21px; height: 21px; border-radius: 999px; border: 1.5px solid var(--line); background: none; color: var(--muted); font: 700 .74rem var(--f-body); line-height: 1; padding: 0; }
 .info-dot:hover, .info-dot[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
-.info-pop { position: absolute; top: 28px; left: 0; z-index: 30; width: max-content; max-width: min(80vw, 360px); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; color: var(--muted); font: 400 .88rem/1.5 var(--f-body); text-align: left; white-space: normal; box-shadow: 0 10px 30px rgba(0,0,0,.12); }
+/* Pinned to the viewport, not to the dot — js/ui/float.js says why, and puts it in the right
+   place. Everything here is the look; nothing here is the position. */
+.info-pop { position: fixed; z-index: 80; width: max-content; max-width: min(80vw, 340px); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; color: var(--muted); font: 400 .88rem/1.5 var(--f-body); text-align: left; white-space: normal; box-shadow: 0 12px 34px rgba(23,32,29,.16); }
 
 /* small helpers the screens ask for by name, rather than an inline style apiece */
 .skip { position: absolute; left: 16px; top: 8px; z-index: 60; transform: translateY(-250%); background: var(--accent); color: #fff; padding: 8px 16px; border-radius: 10px; font-weight: 600; text-decoration: none; }

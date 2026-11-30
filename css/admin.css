@@ -202,9 +202,9 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
    It opens below its button and hangs to the right, because both of the ones in this page sit
    at the right-hand end of their row. */
 .menu { position: relative; display: inline-block; }
-.menu-pop { position: absolute; top: calc(100% + 6px); right: 0; z-index: 30; min-width: 186px;
+.menu-pop { position: fixed; z-index: 80; min-width: 186px;
   display: grid; gap: 2px; padding: 5px; background: var(--card); border: 1px solid var(--line);
-  border-radius: 11px; box-shadow: 0 10px 30px rgba(23,32,29,.14); }
+  border-radius: 11px; box-shadow: 0 12px 34px rgba(23,32,29,.16); }
 .menu-pop button { display: block; width: 100%; text-align: left; border: 0; background: none;
   border-radius: 7px; padding: 7px 10px; font-size: .88rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
 .menu-pop button:hover { background: var(--paper); }

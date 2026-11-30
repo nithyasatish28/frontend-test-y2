@@ -6,6 +6,7 @@
 // not often". The same piece builds the add-a-question button under each part, where one
 // trigger replaces four buttons repeated down the whole rail.
 import { esc } from "../lib/util.js";
+import { place, closeOnMove } from "./float.js";
 
 let seq = 0;
 
@@ -34,7 +35,7 @@ export function mountMenu() {
       e.preventDefault();
       const pop = dot.nextElementSibling, opening = pop.hidden;
       shutAll(pop);
-      pop.hidden = !opening;
+      if (opening) place(pop, dot); else pop.hidden = true;
       dot.setAttribute("aria-expanded", String(opening));
       return;
     }
@@ -50,4 +51,5 @@ export function mountMenu() {
   // On the document rather than the window: keydown reaches it either way, and this is the one
   // of the two that every harness and every page definitely has.
   document.addEventListener("keydown", e => { if (e.key === "Escape") shutAll(null); });
+  closeOnMove(shutAll);
 }
