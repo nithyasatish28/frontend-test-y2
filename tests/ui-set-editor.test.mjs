@@ -75,18 +75,19 @@ is("...which a screen reader can still name",
   !!view.querySelector('[data-q="prompt"]').getAttribute("aria-label"), true);
 const last = [...view.querySelectorAll("[data-form] .fgroup > legend")].at(-1);
 is("and the hint is last", last.firstChild.textContent.trim(), "Hint");
-// The code block is still editable, but folded, and its summary says whether it holds anything.
-const folded = view.querySelector("[data-typed] details.more > summary");
-is("the code above the options is folded away", !!folded, true);
-is("...and says how much is in it", /line|none/.test(folded.textContent), true);
+// Code above the options is not a field any more. A question is Markdown and Markdown has
+// fenced blocks, and both rendered through the same path all along — so there is one box to
+// write a question in rather than two, and sets saved under the old shape fold in when opened.
+is("there is no second box for code", !!view.querySelector("[data-typed] [data-code]"), false);
+is("the code is in the question itself", view.querySelector('[data-q="prompt"]').value.includes("```js"), true);
+is("...with the code that was beside it", view.querySelector('[data-q="prompt"]').value.includes("const { price } = p;"), true);
+is("...and what names it in the list ignores the code", items[0].querySelector(".ttl").textContent, "What is price after this line?");
 
 
 // ── what the screen does not show you until you ask ──
 is("the set's own settings fold away", !!view.querySelector(".side .more > summary"), true);
 is("...and start folded, because you set them once", view.querySelector(".side .more").open, false);
-// A label naming a box that sat outside it read as a heading over empty space.
-is("the code box sits inside the label that names it",
-  !!view.querySelector("label.field > .field-head + textarea[data-code]"), true);
+
 
 // ── typing in the question box renames it in the list, with no save needed ──
 const box = view.querySelector('[data-q="prompt"]');

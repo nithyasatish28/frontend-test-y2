@@ -1,6 +1,6 @@
 // The question editor: set details, parts, and every question type
 // (multiple choice, fill in the blanks, and code in JavaScript, React, Python or terminal commands).
-import { esc, uid as randomId, toast, confirmClick, debounce, promptLine } from "../lib/util.js";
+import { esc, uid as randomId, toast, confirmClick, debounce, promptLine, foldCodeIntoPrompt } from "../lib/util.js";
 import { labelQuestions, publishQuestion, blankNumbers } from "../lib/grade.js";
 import { renderQuestion } from "../ui/question.js";
 import { info } from "../ui/info.js";
@@ -33,12 +33,6 @@ const hasMarking = q =>
   : String(q.expected || "").trim() !== "";
 const OPS = { equals: "is equal to", includes: "contains the text", matches: "matches the pattern", truthy: "is true", source: "Their code matches the pattern" };
 const clone = v => JSON.parse(JSON.stringify(v));
-// What a folded code box says about itself on its own summary line, so that folding it away is
-// never the same as hiding the fact that a question has code attached to it.
-const codeNote = code => {
-  const n = String(code || "").trim() ? String(code).split("\n").length : 0;
-  return `<small>${n ? `${n} line${n === 1 ? "" : "s"}` : "none"}</small>`;
-};
 const newQuestion = (type, section) => {
   const base = { id: "q" + randomId(8), section, type, prompt: "", hint: "" };
   if (type === "mcq") return { ...base, code: "", codeLang: "js", options: ["", "", "", ""], answer: 0 };
@@ -95,6 +89,11 @@ export function mount(view, ctx, setId) {
     set = rest;
     set.sections ||= []; set.questions ||= [];
     if (!set.sections.length) set.sections.push({ id: "s" + randomId(6), title: "Questions" });
+    // A set saved while code above a question was a field of its own folds that code into the
+    // question itself. It is not marked as a change: nothing a student sees differs either way,
+    // so it would be an alarming thing to find waiting the moment a set is opened. It goes in
+    // with the next real edit, and until then the fold simply happens again on the next open.
+    foldCodeIntoPrompt(set.questions);
     sel = set.questions[0]?.id || null;
     layout();
   }).catch(e => { view.innerHTML = `<div class="card"><h2>Can’t open it</h2><p>${esc(e.message)}</p></div>`; });
@@ -325,13 +324,6 @@ export function mount(view, ctx, setId) {
   // code block stays with you — students never receive the marking notes.
   function subjectiveForm(box, q) {
     box.innerHTML = `
-      <details class="more"><summary>Code above the box ${codeNote(q.code)}</summary>
-        <label class="field"><span class="field-head">How to colour it
-          <select data-lang aria-label="How to colour it"><option value="text">Plain text</option><option value="js">JavaScript / React</option>
-            <option value="python">Python</option><option value="shell">Terminal</option></select></span>
-          <textarea class="input mono" data-code rows="${Math.min(10, Math.max(2, (q.code || "").split("\n").length + 1))}"
-            placeholder="Paste anything they should read before answering.">${esc(q.code || "")}</textarea></label>
-      </details>
       <div class="form-grid cols-2">
         <label class="field"><span>A note under the question <small>(optional)</small></span>
           <input data-guidance value="${esc(q.guidance || "")}" placeholder="e.g. Three or four sentences is plenty."></label>
@@ -343,27 +335,16 @@ export function mount(view, ctx, setId) {
           placeholder="What a full-mark answer covers. Shown beside each student's answer while you mark.">${esc(q.expected || "")}</textarea></label>
       <p class="note">Written answers are never marked by the app. After the test, open the session and
         press <b>Mark written answers</b> to read them and give marks — part marks included.</p>`;
-    box.querySelector("[data-lang]").value = q.codeLang || "text";
     const bind = (sel, key, cast = v => v) => box.querySelector(sel).addEventListener("input", e => { q[key] = cast(e.target.value); markDirty(); });
-    bind("[data-code]", "code");
     bind("[data-guidance]", "guidance");
     bind("[data-expected]", "expected");
     bind("[data-rows]", "rows", v => Number(v) || 8);
-    box.querySelector("[data-lang]").addEventListener("change", e => { q.codeLang = e.target.value; markDirty(); });
   }
 
   function mcqForm(box, q) {
     box.innerHTML = `
-      <details class="more"><summary>Code above the options ${codeNote(q.code)}</summary>
-        <label class="field"><span class="field-head">Language
-          <select data-lang aria-label="Code language"><option value="js">JavaScript / React</option><option value="python">Python</option><option value="shell">Terminal</option><option value="text">Plain text</option></select></span>
-          <textarea class="input mono" data-code rows="${Math.min(10, Math.max(2, (q.code || "").split("\n").length + 1))}" placeholder="const { price } = dish;">${esc(q.code || "")}</textarea></label>
-      </details>
       <div class="field"><span>Options <small>(pick the correct one)</small></span><div data-opts></div>
       <div><button class="btn ghost small" data-addopt type="button">+ Add an option</button></div></div>`;
-    box.querySelector("[data-lang]").value = q.codeLang || "js";
-    box.querySelector("[data-lang]").addEventListener("change", e => { q.codeLang = e.target.value; markDirty(); });
-    box.querySelector("[data-code]").addEventListener("input", e => { q.code = e.target.value; markDirty(); });
     const drawOpts = () => {
       const o = box.querySelector("[data-opts]");
       o.innerHTML = q.options.map((t, i) => `<div class="opt-row"><label title="Mark ${"ABCDEFGH"[i]} as the right answer"><input type="radio" name="right-${q.id}" value="${i}" ${q.answer === i ? "checked" : ""} aria-label="${"ABCDEFGH"[i]} is correct"> ${"ABCDEFGH"[i]}</label><input type="text" data-o="${i}" value="${esc(t)}" placeholder="Option ${"ABCDEFGH"[i]} (use \`backticks\` for code)"><button class="icon-btn" data-delopt="${i}" type="button" title="Remove" ${q.options.length <= 2 ? "disabled" : ""}>✕</button></div>`).join("");

@@ -19,10 +19,14 @@ const w1 = back.questions.filter(q => q.type === "subjective");
 is("no import problems", back.problems, []);
 is("same number of questions", back.questions.length, set.questions.length);
 is("written answers survive the trip", w1.length, w0.length);
-is("prompt survives", w1[0].prompt, w0[0].prompt);
+// Code shown above a written answer is part of the question now rather than a field beside it,
+// so a round trip through a spreadsheet brings it back inside the prompt. A spreadsheet keeps
+// its code column — a grid cannot nest — and it is folded in on the way back.
+is("prompt survives", w1[0].prompt.startsWith(w0[0].prompt), true);
 is("marking notes survive", w1[0].expected, w0[0].expected);
 is("the note under the box survives", w1[0].guidance, w0[0].guidance);
-is("the code block survives", w1[0].code, w0[0].code);
+is("the code block survives, inside the question", w1[0].prompt.includes(w0[0].code), true);
+is("...and not as a second field beside it", w1[0].code, undefined);
 is("points survive", w1[0].points, w0[0].points);
 is("part name survives", back.sections.map(s => s.title).includes("Written answers"), true);
 

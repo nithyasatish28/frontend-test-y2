@@ -316,9 +316,6 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 .more { margin-top: 10px; }
 .more > summary { cursor: pointer; font-weight: 700; font-size: .85rem; color: var(--muted); padding: 2px 0; }
 .more > summary:hover { color: var(--ink); }
-/* A field whose label carries a small control of its own, so the control costs no extra row. */
-.field-head { display: flex; align-items: center; gap: 10px; }
-.field-head select { width: auto; margin-left: auto; font-weight: 400; font-size: .85rem; padding: 3px 8px; }
 .switch input { width: 20px; height: 20px; accent-color: var(--accent); }
 
 /* dialog */

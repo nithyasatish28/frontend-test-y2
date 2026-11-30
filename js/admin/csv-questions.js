@@ -25,7 +25,7 @@
 //   preview     react: the component shown in the preview (default App)
 //   input       python: sample input for input(), one line each
 //   hint        optional
-import { esc, uid as randomId, download, csvLine, toast } from "../lib/util.js";
+import { esc, uid as randomId, download, csvLine, toast, foldCodeIntoPrompt } from "../lib/util.js";
 import { blankNumbers } from "../lib/grade.js";
 import { DEFAULT_TERMINAL } from "../runner/terminal.js";
 import { parseCSV } from "./import-old.js";
@@ -147,6 +147,9 @@ export function rowsToSet(table) {
     }
     questions.push(q);
   });
+  // A spreadsheet still has a code column, because a spreadsheet is a grid and cannot nest. It
+  // becomes part of the question on the way in, the same as an older set does when it is opened.
+  foldCodeIntoPrompt(questions);
   if (!questions.length) throw new Error("No questions found. Fill in at least one row under the header.");
   return { sections, questions, problems };
 }

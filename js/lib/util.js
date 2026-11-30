@@ -19,6 +19,35 @@ export const uid = (n = 12) => {
 };
 
 // "Priya  Rao" → "priya-rao". Keeps letters from any script.
+// Code shown above a multiple-choice or written question used to be a field of its own, beside
+// the question rather than in it. It never needed to be: a question is Markdown, and Markdown
+// has fenced code blocks. Both render through exactly the same path — markdown() emits the same
+// <pre class="show"> through the same highlighter that the separate field did — so folding one
+// into the other changes nothing a student sees, and leaves one box to write a question in
+// instead of two.
+//
+// Blanks keep their own `code`: there it is not decoration but the thing being answered, with
+// the __1__ gaps in it. Code questions never used the field at all.
+//
+// Anything saved before the change is folded in when it is next opened, which is safe to repeat
+// — once folded there is no `code` left to fold.
+export function foldCodeIntoPrompt(questions) {
+  let moved = 0;
+  for (const q of questions || []) {
+    if (q.type !== "mcq" && q.type !== "subjective") continue;
+    const code = String(q.code || "").replace(/\s+$/, "");
+    if (code.trim()) {
+      const lang = q.codeLang || (q.type === "mcq" ? "js" : "text");
+      const fence = "```" + lang + "\n" + code + "\n```";
+      const said = String(q.prompt || "").trim();
+      q.prompt = said ? said + "\n\n" + fence : fence;
+      moved++;
+    }
+    delete q.code; delete q.codeLang;
+  }
+  return moved;
+}
+
 // What a question is called, now that questions have no titles of their own: the first line of
 // the question itself, with its Markdown taken off. Used in the editor's list, in marking, and in
 // the regrade export — so one question reads the same everywhere it is named.
