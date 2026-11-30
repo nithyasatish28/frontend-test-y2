@@ -20,7 +20,18 @@ let locked = false;
 renderQuestion(card, { q, entry, session, isLocked: () => locked, onChange: () => changes++ });
 
 is("the answer box is there", !!card.querySelector("textarea[data-answer]"), true);
-is("box is the size the question asked for", card.querySelector("textarea").getAttribute("rows"), "9");
+// How tall the box starts is no longer something a question decides. It starts at a readable
+// size and grows with what is written in it, which is what the setting was standing in for.
+const box = card.querySelector("textarea[data-answer]");
+is("the answer box starts at a readable size", box.getAttribute("rows"), "8");
+const was = box.value;
+Object.defineProperty(box, "scrollHeight", { value: 412, configurable: true });
+box.value = "a\n".repeat(40);
+box.dispatchEvent(new window.Event("input", { bubbles: true }));
+is("...and grows to fit what is written in it", box.style.height, "412px");
+box.value = was;
+box.dispatchEvent(new window.Event("input", { bubbles: true }));
+is("...and never shrinks back under what someone is reading", box.style.height, "412px");
 is("the code block is shown", card.querySelector("pre.show").textContent.includes("let n = 0;"), true);
 is("the guidance note is shown", card.textContent.includes("Four sentences."), true);
 is("marking notes are NOT on the page", card.innerHTML.includes("SECRET NOTES"), false);

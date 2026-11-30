@@ -146,7 +146,7 @@ function subjective(ctx) {
   body.innerHTML = `
     ${q.code ? `<pre class="show">${highlight(q.code, q.codeLang || "text")}</pre>` : ""}
     ${q.guidance ? `<p class="note">${inline(q.guidance)}</p>` : ""}
-    <textarea class="input written" data-answer rows="${Number(q.rows) || 8}" spellcheck="true"
+    <textarea class="input written" data-answer rows="8" spellcheck="true"
       placeholder="Write your answer here." ${locked ? "disabled" : ""}>${esc(entry.text)}</textarea>
     <div class="actions"><span class="note" data-count></span></div>
     ${marked
@@ -166,7 +166,11 @@ function subjective(ctx) {
     count.textContent = w ? `${w.split(/\s+/).length} words` : "Nothing written yet";
   };
   show();
-  ta.addEventListener("input", () => { entry.text = ta.value; show(); onChange("text"); });
+  // Grow to fit, never shrink: an answer box that got shorter as you deleted a word would be
+  // unusable, and one that reset itself would undo a reader who had dragged it taller.
+  const grow = () => { if (ta.scrollHeight > ta.clientHeight) ta.style.height = ta.scrollHeight + "px"; };
+  grow();
+  ta.addEventListener("input", () => { entry.text = ta.value; show(); grow(); onChange("text"); });
 
   // Two presses, like every other thing here you can't undo.
   const hand = body.querySelector("[data-hand]");

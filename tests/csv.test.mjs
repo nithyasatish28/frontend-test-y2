@@ -24,7 +24,7 @@ is("written answers survive the trip", w1.length, w0.length);
 // its code column — a grid cannot nest — and it is folded in on the way back.
 is("prompt survives", w1[0].prompt.startsWith(w0[0].prompt), true);
 is("marking notes survive", w1[0].expected, w0[0].expected);
-is("the note under the box survives", w1[0].guidance, w0[0].guidance);
+is("the note under the question comes back inside it", w1[0].prompt.includes(w0[0].guidance), true);
 is("the code block survives, inside the question", w1[0].prompt.includes(w0[0].code), true);
 is("...and not as a second field beside it", w1[0].code, undefined);
 is("points survive", w1[0].points, w0[0].points);
@@ -39,6 +39,6 @@ const rows = [COLUMNS, COLUMNS.map(c => row[c])];
 const typed = rowsToSet(rows);
 is('"written" imports as subjective', typed.questions[0].type, "subjective");
 is("...with the notes as marking notes", typed.questions[0].expected, "my notes");
-is("...and the guidance", typed.questions[0].guidance, "three sentences");
+is("...and the guidance, as part of the question", typed.questions[0].prompt.includes("three sentences"), true);
 is("...and its points", typed.questions[0].points, 4);
 

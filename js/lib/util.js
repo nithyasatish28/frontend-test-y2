@@ -19,8 +19,8 @@ export const uid = (n = 12) => {
 };
 
 // "Priya  Rao" → "priya-rao". Keeps letters from any script.
-// Code shown above a multiple-choice or written question used to be a field of its own, beside
-// the question rather than in it. It never needed to be: a question is Markdown, and Markdown
+// Things a student reads before answering used to be fields of their own, beside the question
+// rather than in it: the code above it, and the note under it. It never needed to be: a question is Markdown, and Markdown
 // has fenced code blocks. Both render through exactly the same path — markdown() emits the same
 // <pre class="show"> through the same highlighter that the separate field did — so folding one
 // into the other changes nothing a student sees, and leaves one box to write a question in
@@ -29,21 +29,27 @@ export const uid = (n = 12) => {
 // Blanks keep their own `code`: there it is not decoration but the thing being answered, with
 // the __1__ gaps in it. Code questions never used the field at all.
 //
+// `rows` goes the same way and is not folded anywhere, because it was never content: it set how
+// tall a student's answer box started, and the box grows with what is typed into it now.
+//
 // Anything saved before the change is folded in when it is next opened, which is safe to repeat
 // — once folded there is no `code` left to fold.
-export function foldCodeIntoPrompt(questions) {
+export function foldIntoPrompt(questions) {
   let moved = 0;
+  const add = (q, text) => {
+    const said = String(q.prompt || "").trim();
+    q.prompt = said ? said + "\n\n" + text : text;
+    moved++;
+  };
   for (const q of questions || []) {
     if (q.type !== "mcq" && q.type !== "subjective") continue;
     const code = String(q.code || "").replace(/\s+$/, "");
-    if (code.trim()) {
-      const lang = q.codeLang || (q.type === "mcq" ? "js" : "text");
-      const fence = "```" + lang + "\n" + code + "\n```";
-      const said = String(q.prompt || "").trim();
-      q.prompt = said ? said + "\n\n" + fence : fence;
-      moved++;
-    }
+    if (code.trim()) add(q, "```" + (q.codeLang || (q.type === "mcq" ? "js" : "text")) + "\n" + code + "\n```");
     delete q.code; delete q.codeLang;
+    if (q.type !== "subjective") continue;
+    const note = String(q.guidance || "").trim();
+    if (note) add(q, note);
+    delete q.guidance; delete q.rows;
   }
   return moved;
 }

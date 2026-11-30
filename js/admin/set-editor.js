@@ -1,6 +1,6 @@
 // The question editor: set details, parts, and every question type
 // (multiple choice, fill in the blanks, and code in JavaScript, React, Python or terminal commands).
-import { esc, uid as randomId, toast, confirmClick, debounce, promptLine, foldCodeIntoPrompt } from "../lib/util.js";
+import { esc, uid as randomId, toast, confirmClick, debounce, promptLine, foldIntoPrompt } from "../lib/util.js";
 import { labelQuestions, publishQuestion, blankNumbers } from "../lib/grade.js";
 import { renderQuestion } from "../ui/question.js";
 import { info } from "../ui/info.js";
@@ -93,7 +93,7 @@ export function mount(view, ctx, setId) {
     // question itself. It is not marked as a change: nothing a student sees differs either way,
     // so it would be an alarming thing to find waiting the moment a set is opened. It goes in
     // with the next real edit, and until then the fold simply happens again on the next open.
-    foldCodeIntoPrompt(set.questions);
+    foldIntoPrompt(set.questions);
     sel = set.questions[0]?.id || null;
     layout();
   }).catch(e => { view.innerHTML = `<div class="card"><h2>Can’t open it</h2><p>${esc(e.message)}</p></div>`; });
@@ -324,21 +324,13 @@ export function mount(view, ctx, setId) {
   // code block stays with you — students never receive the marking notes.
   function subjectiveForm(box, q) {
     box.innerHTML = `
-      <div class="form-grid cols-2">
-        <label class="field"><span>A note under the question <small>(optional)</small></span>
-          <input data-guidance value="${esc(q.guidance || "")}" placeholder="e.g. Three or four sentences is plenty."></label>
-        <label class="field"><span>Size of the answer box</span>
-          <input data-rows type="number" min="3" max="30" value="${Number(q.rows) || 8}"> <small>lines</small></label>
-      </div>
       <label class="field"><span>Marking notes <small>(only you ever see these)</small></span>
         <textarea class="input" data-expected rows="6"
           placeholder="What a full-mark answer covers. Shown beside each student's answer while you mark.">${esc(q.expected || "")}</textarea></label>
       <p class="note">Written answers are never marked by the app. After the test, open the session and
         press <b>Mark written answers</b> to read them and give marks — part marks included.</p>`;
     const bind = (sel, key, cast = v => v) => box.querySelector(sel).addEventListener("input", e => { q[key] = cast(e.target.value); markDirty(); });
-    bind("[data-guidance]", "guidance");
     bind("[data-expected]", "expected");
-    bind("[data-rows]", "rows", v => Number(v) || 8);
   }
 
   function mcqForm(box, q) {
