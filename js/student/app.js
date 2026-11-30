@@ -1,6 +1,6 @@
 // Student page. Every session has its own link: test.html?s=<session id>.
 // Open the link → type your name → waiting room → test. The link closes 10 minutes after the test ends.
-import { APP_TITLE } from "../config.js";
+import { APP_TITLE, presenting } from "../config.js";
 import { openStore } from "../store/index.js";
 import { el, esc } from "../lib/util.js";
 import { showGate, gateMessage } from "./gate.js";
@@ -17,7 +17,7 @@ async function boot() {
   if (!sid) { gateMessage(APP_TITLE, "Open the test link your instructor shared with you. Every test has its own link."); return; }
   try { store = await openStore("student"); }
   catch (e) { gateMessage("Can’t load the test", `Check the internet connection and refresh the page.<br><span class="note">${esc(e.message)}</span>`); return; }
-  el("demoBar").hidden = store.mode !== "demo";
+  el("demoBar").hidden = store.mode !== "demo" || presenting();
   if (!window.React || !window.Babel) { const b = el("banner"); b.hidden = false; b.textContent = "Some parts of the test didn’t load. Check your internet connection and refresh the page."; }
   showGate(`<h1>${esc(APP_TITLE)}</h1><p class="note">Opening the test…</p>`);
   store.onAuth(onAuth);

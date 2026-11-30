@@ -3,6 +3,8 @@
 // Logins are per tab, so you can be the instructor in one tab and a student in another.
 import { nameKey, uid as randomId } from "../lib/util.js";
 import { STARTER_SETS } from "../data/starter-sets.js";
+import { publishSet, sessionSecret } from "../lib/grade.js";
+import { askedForDemo } from "../config.js";
 
 const KEY = "class-test-demo-v1";
 const fail = msg => { const e = new Error(msg); e.friendly = true; return e; };
@@ -16,6 +18,77 @@ const stamp = v => {
 };
 const later = () => new Promise(r => setTimeout(r, 40 + Math.random() * 60));   // feel like a network
 
+// ─────────── a demo that looks like a class ───────────
+//
+// Demo mode is what anybody sees who has not signed up, so an empty Live page with "0 students
+// joined" is the first impression the app makes. These two sessions give it a class: one
+// running right now with people part-way through, and one from last week with its marks in and
+// three written answers still to read.
+//
+// It is all made from the starter sets through the real publishSet, so the questions a demo
+// student sees have had their answers stripped exactly as a real session's would.
+const CLASS = ["Aarav Menon", "Diya Nair", "Rohan Pillai", "Ananya Iyer", "Kabir Raghavan",
+  "Meera Krishnan", "Arjun Varma", "Sanya Bhat", "Vihaan Rao", "Isha Kurup", "Aditya Shenoy",
+  "Nithya Prasad", "Karthik Reddy", "Tara D’Souza", "Rishi Chandran", "Priya Balan",
+  "Neel Gopinath", "Anjali Menon", "Vikram Suri", "Lakshmi Warrier", "Zoya Hameed", "Dev Anand"];
+
+// A fixed pattern rather than random numbers: the same demo every time it is reset, so a
+// screenshot taken today matches the one taken tomorrow.
+const spread = i => [0.95, 0.5, 0.8, 1, 0.35, 0.7, 0.9, 0.6, 0.45, 1, 0.75, 0.85, 0.3, 0.65,
+  0.95, 0.55, 0.8, 0.4, 0.7, 1, 0.6, 0.9][i % 22];
+
+const WRITTEN = [
+  "The list only has five items, so marks[5] is past the end — positions start at 0, so the last one is marks[4].",
+  "It reads off the end of the list. I would check len(marks) first, or loop over the list instead of indexing it.",
+  "Index out of range because it asks for the sixth item of a five-item list.",
+];
+
+function demoAttempts(questions, howFar, scoreShare, startIndex) {
+  const q = {};
+  const take = Math.round(questions.length * howFar);
+  questions.slice(0, take).forEach((question, i) => {
+    const right = (i / Math.max(1, take)) < scoreShare;
+    if (question.type === "subjective") {
+      const text = WRITTEN[(startIndex + i) % WRITTEN.length];
+      // A few are already marked; the rest are what "3 to mark by hand" on the Live page means.
+      q[question.id] = (startIndex + i) % 4 !== 0
+        ? { text, awarded: right ? Number(question.points) || 1 : 1, note: right ? "Clear, and gives a fix." : "Right error, no reason given." }
+        : { text, handed: true };
+    } else if (question.type === "code") {
+      q[question.id] = right ? { s: "c", checks: "3/3" } : { s: "w", checks: "1/3" };
+    } else {
+      q[question.id] = right ? { s: "c" } : { s: "w" };
+    }
+    if ((startIndex + i) % 7 === 0) q[question.id].h = true;    // somebody took the hint
+  });
+  return q;
+}
+
+function demoSession(docs, { id, setKey, title, status, minutes, startedMinutesAgo, people, howFar }) {
+  const set = docs["questionSets/" + setKey];
+  const salt = "demo-" + id;
+  const pub = publishSet(set, salt);
+  const started = Date.now() - startedMinutesAgo * 60000;
+  docs["sessions/" + id] = {
+    title, setId: setKey, setTitle: set.title || "", minutes, status, salt,
+    hintPenalty: set.hintPenalty ?? 0.5, hintsAllowed: set.hintsAllowed !== false,
+    partMarks: set.partMarks !== false, ownerUid: "demo-owner", ownerName: "demo@example.com",
+    createdAt: started, startAt: started,
+    ...(status === "ended" ? { endAt: started + minutes * 60000, resultsReleased: true } : {}),
+    ...pub,
+  };
+  docs[`secrets/${id}`] = sessionSecret(set, salt);
+  CLASS.slice(0, people).forEach((name, i) => {
+    const far = status === "ended" ? 1 : howFar(i);
+    docs[`sessions/${id}/attempts/student-${id}-${i}`] = {
+      uid: `student-${id}-${i}`, name, status: status === "ended" || far >= 1 ? "submitted" : "running",
+      joinedAt: started + i * 1500, ...(status === "ended" ? { submittedAt: started + minutes * 60000 } : {}),
+      q: demoAttempts(pub.questions, far, spread(i), i),
+    };
+  });
+  return id;
+}
+
 function seed() {
   const owner = "demo-owner";
   const docs = {
@@ -25,6 +98,19 @@ function seed() {
     "settings/app": { activeSessionId: null },
   };
   STARTER_SETS.forEach((s, i) => { docs["questionSets/starter" + i] = { ...clone(s), createdAt: Date.now() - (i + 1) * 1000, updatedAt: Date.now() - (i + 1) * 1000 }; });
+
+  // ...and only for somebody who actually asked for the demo. A test building a store is not
+  // asking for a classroom full of invented students, and neither is an app whose Firebase
+  // settings merely have not been filled in yet.
+  if (!askedForDemo()) return { docs };
+
+  // Last week's, finished and marked; and today's, eight minutes in.
+  demoSession(docs, { id: "demo-week4", setKey: "starter1", title: "Week 4 · Python basics",
+    status: "ended", minutes: 30, startedMinutesAgo: 60 * 24 * 6, people: 19, howFar: () => 1 });
+  const live = demoSession(docs, { id: "demo-today", setKey: "starter0", title: "Today · JS + React",
+    status: "running", minutes: 45, startedMinutesAgo: 8, people: 22,
+    howFar: i => [0.55, 0.3, 0.75, 0.4, 0.6, 0.2, 0.85, 0.45, 0.35, 0.7][i % 10] });
+  docs["settings/app"].activeSessionId = live;
   return { docs };
 }
 

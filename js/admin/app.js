@@ -3,7 +3,7 @@
 //   #/sessions        every session, newest first   (#/session/<id> for one)
 //   #/questions       question sets                 (#/questions/<id> to edit one)
 //   #/instructors     who can get in, and who is waiting
-import { APP_TITLE } from "../config.js";
+import { APP_TITLE, presenting } from "../config.js";
 import { openStore } from "../store/index.js";
 import { el, esc } from "../lib/util.js";
 import { mountInfo } from "../ui/info.js";
@@ -59,7 +59,7 @@ async function boot() {
   try { ctx.store = await openStore("admin"); }
   catch (e) { el("gateSheet").innerHTML = `<h1>Can’t load</h1><p>Check the internet connection and refresh.</p><p class="note">${esc(e.message)}</p>`; return; }
   const store = ctx.store;
-  el("demoBar").hidden = store.mode !== "demo";
+  el("demoBar").hidden = store.mode !== "demo" || presenting();
   el("resetDemo").addEventListener("click", () => { if (confirm("Delete all demo data and start again?")) { store.resetDemo(); location.reload(); } });
   el("signOut").addEventListener("click", () => store.signOut());
   ctx.createOwner = (...a) => { creating = store.adminCreateOwner(...a); return creating.finally(() => { creating = null; }); };

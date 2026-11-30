@@ -35,9 +35,16 @@ export const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/";
 // The ?demo is accepted after the # as well — admin.html#/sessions?demo — because that is an
 // easy way to write it by hand, and silently talking to the real database instead would be
 // a nasty surprise.
-const askedForDemo = () => {
-  if (new URLSearchParams(location.search).has("demo")) return true;
+const asked = name => {
+  if (typeof location === "undefined") return false;      // a test, with no address bar at all
+  if (new URLSearchParams(location.search).has(name)) return true;
   const q = location.hash.indexOf("?");
-  return q !== -1 && new URLSearchParams(location.hash.slice(q)).has("demo");
+  return q !== -1 && new URLSearchParams(location.hash.slice(q)).has(name);
 };
+export const askedForDemo = () => asked("demo") || asked("present");
 export const isDemo = () => askedForDemo() || !firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith("PASTE");
+
+// ?present is the demo with its notice taken down, for recording or showing on a projector.
+// It changes nothing about where the data lives — it is still this browser and nowhere else —
+// only whether the page keeps saying so over the top of what is being shown.
+export const presenting = () => asked("present");
