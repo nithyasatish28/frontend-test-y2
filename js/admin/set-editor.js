@@ -261,9 +261,9 @@ export function mount(view, ctx, setId) {
             `More for part ${String.fromCharCode(65 + i)}`)}</div>
           <div class="qitems">${qs.map(q => { const gi = set.questions.findIndex(x => x.id === q.id); return `<div class="qrow"><button class="qitem${q.id === sel ? " on" : ""}" data-id="${esc(q.id)}" type="button" title="${esc(promptLine(q.prompt, 120) || "Not written yet")}">
             <span class="lab">${q.label}</span>
-            <span><span class="ttl">${esc(promptLine(q.prompt, 80) || "Not written yet")}</span>
-              <span class="qmeta"><span class="typ k-${esc(q.type || "")}">${esc(shortType(q))}</span>${
-                q.points ? `<span class="pts">${q.points} pt</span>` : ""}<span class="warnmark" title="Something is missing in this question"></span></span></span>
+            <span class="ttl">${esc(promptLine(q.prompt, 80) || "Not written yet")}</span>
+            <span class="qmeta"><span class="typ k-${esc(q.type || "")}">${esc(shortType(q))}</span>${
+              q.points ? `<span class="pts">${q.points} pt</span>` : ""}<span class="warnmark" title="Something is missing in this question"></span></span>
           </button>${menu(
             `<button data-qact="up" data-qid="${esc(q.id)}" role="menuitem" type="button" ${gi === 0 ? "disabled" : ""}>Move up</button>` +
             `<button data-qact="down" data-qid="${esc(q.id)}" role="menuitem" type="button" ${gi === set.questions.length - 1 ? "disabled" : ""}>Move down</button>` +
