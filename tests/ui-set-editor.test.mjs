@@ -33,8 +33,11 @@ const items = [...view.querySelectorAll(".qitem")];
 is("every question is in the list", items.length, 3);
 is("a question is named by its own first line",
   items[0].querySelector(".ttl").textContent, "What is price after this line?");
-is("a long question is cut rather than wrapped",
-  items[1].querySelector(".ttl").textContent, "Write a function that adds two numbers to…");
+// The pane is narrow, and one line cut off at its edge said less than two wrapped lines do.
+is("a question is named by its whole first line where that fits",
+  items[1].querySelector(".ttl").textContent, "Write a function that adds two numbers together, and returns the total.");
+is("...and no name in the list runs past 80 characters",
+  items.every(b => b.querySelector(".ttl").textContent.length <= 80), true);
 is("one with nothing written says so", items[2].querySelector(".ttl").textContent, "Not written yet");
 is("each carries its kind", items.map(b => b.querySelector(".typ").textContent), ["MCQ", "Python", "Written"]);
 is("and its kind's colour", items.map(b => b.querySelector(".typ").className),
@@ -47,11 +50,22 @@ is("the problem is also said in words", view.querySelector("[data-issues]").text
 // ── the form on the right ──
 is("no title box anywhere in it", !!view.querySelector('[data-q="title"]'), false);
 is("the question box is there", !!view.querySelector('[data-q="prompt"]'), true);
-const legends = [...view.querySelectorAll(".fgroup > legend")].map(l => l.textContent);
+// A legend is a name now, not a sentence — the sentence it used to be is behind the "i" beside
+// it, so the legend's own text is its first child rather than everything inside it.
+const legends = [...view.querySelectorAll(".fgroup > legend")].map(l => (l.firstChild?.textContent || "").trim());
 is("the set's own settings are grouped", legends.includes("This set"), true);
-is("so is what students read", legends.includes("What students read"), true);
-is("and the group for this kind is named for it", legends.includes("The options, and which one is right"), true);
-is("and the marks come last", legends.includes("Marks, and the hint"), true);
+is("so is the question itself", legends.includes("Question"), true);
+is("and the group for this kind is named for it", legends.includes("Options"), true);
+is("and the marks come last", legends.includes("Marks and hint"), true);
+is("the sentence that name used to be is behind an i",
+  !!view.querySelector(".fgroup > legend .info-dot"), true);
+
+// ── what the screen does not show you until you ask ──
+is("the set's own settings fold away", !!view.querySelector(".side .more > summary"), true);
+is("...and start folded, because you set them once", view.querySelector(".side .more").open, false);
+// A label naming a box that sat outside it read as a heading over empty space.
+is("the code box sits inside the label that names it",
+  !!view.querySelector("label.field > .field-head + textarea[data-code]"), true);
 
 // ── typing in the question box renames it in the list, with no save needed ──
 const box = view.querySelector('[data-q="prompt"]');
@@ -63,8 +77,8 @@ is("the list follows what you type", view.querySelector('.qitem[data-id="q1"] .t
 view.querySelector('.qitem[data-id="q2"]').click();
 await tick(20);
 is("the second question opens", view.querySelector(".qitem.on").dataset.id, "q2");
-is("its group is named for code", [...view.querySelectorAll(".fgroup > legend")].map(l => l.textContent)
-  .includes("The model answer, and the checks it has to pass"), true);
+is("its group is named for code", [...view.querySelectorAll(".fgroup > legend")]
+  .map(l => (l.firstChild?.textContent || "").trim()).includes("Answer and checks"), true);
 is("its label pill carries its kind", view.querySelector(".page-head .pill").className, "pill q-code");
 
 off();

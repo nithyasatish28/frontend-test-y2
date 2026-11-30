@@ -3,6 +3,7 @@
 import { esc, uid as randomId, toast, confirmClick, debounce, promptLine } from "../lib/util.js";
 import { labelQuestions, publishQuestion, blankNumbers } from "../lib/grade.js";
 import { renderQuestion } from "../ui/question.js";
+import { info } from "../ui/info.js";
 import { createEditor } from "../ui/editor.js";
 import { checkCode, LANGS } from "../runner/index.js";
 import { DEFAULT_TERMINAL } from "../runner/terminal.js";
@@ -15,9 +16,14 @@ const TYPES = { mcq: "Multiple choice", blanks: "Fill in the blanks", code: "Cod
 // The short name that fits on a chip in the question list.
 const shortType = q => q.type === "code" ? (q.lang === "react" ? "React" : q.lang === "python" ? "Python" : q.lang === "terminal" ? "Terminal" : "JS")
   : q.type === "mcq" ? "MCQ" : q.type === "subjective" ? "Written" : "Blanks";
-// What the type-specific half of the form is for, said in the words of that type.
-const TYPED_LEGEND = { mcq: "The options, and which one is right", blanks: "The code, and what goes in the blanks",
-  code: "The model answer, and the checks it has to pass", subjective: "How it is marked" };
+// What the type-specific half of the form is for: a name for the group, and the sentence that
+// used to be the name, which is now behind the "i" beside it.
+const TYPED_LEGEND = {
+  mcq: ["Options", "The options a student picks from, and which one of them is right."],
+  blanks: ["Blanks", "The code students see, and what has to go in each gap for the mark."],
+  code: ["Answer and checks", "The model answer, and the checks a student's code has to pass."],
+  subjective: ["Marking", "Nobody is marked by the app here — this is what you read while marking by hand."],
+};
 const OPS = { equals: "is equal to", includes: "contains the text", matches: "matches the pattern", truthy: "is true", source: "Their code matches the pattern" };
 const clone = v => JSON.parse(JSON.stringify(v));
 const newQuestion = (type, section) => {
@@ -148,16 +154,20 @@ export function mount(view, ctx, setId) {
       <fieldset class="fgroup">
         <legend>This set</legend>
         <label class="field"><span>Set title</span><input data-k="title" value="${esc(set.title)}"></label>
-        <label class="field"><span>Description <small>(only you see it)</small></span><input data-k="description" value="${esc(set.description || "")}"></label>
-        <div class="form-grid cols-3">
-          <label class="field"><span>Minutes</span><input data-k="minutes" type="number" min="1" max="300" value="${set.minutes ?? 45}"></label>
-          <label class="field"><span>Points each</span><input data-k="points" type="number" min="0.5" step="0.5" value="${set.points ?? 1}"></label>
-          <label class="field"><span>Hint cost</span><input data-k="hintPenalty" type="number" min="0" step="0.25" value="${set.hintPenalty ?? 0.5}"></label>
-        </div>
-        <label class="switch"><input type="checkbox" data-part ${set.partMarks !== false ? "checked" : ""}> Part marks for blanks and code</label>
-      <p class="note">On by default: 3 of 4 blanks right is worth three quarters of the question, and so is 3 of 4 checks passing
-        on a code question. Turn it off and only a completely right answer scores. Either way nobody loses a mark they already had —
-        a student who once passed every check keeps the whole mark.</p>
+        <details class="more">
+          <summary>Timing and marks</summary>
+          <label class="field"><span>Description <small>(only you see it)</small></span><input data-k="description" value="${esc(set.description || "")}"></label>
+          <div class="form-grid cols-3">
+            <label class="field"><span>Minutes</span><input data-k="minutes" type="number" min="1" max="300" value="${set.minutes ?? 45}"></label>
+            <label class="field"><span>Points each</span><input data-k="points" type="number" min="0.5" step="0.5" value="${set.points ?? 1}"></label>
+            <label class="field"><span>Hint cost</span><input data-k="hintPenalty" type="number" min="0" step="0.25" value="${set.hintPenalty ?? 0.5}"></label>
+          </div>
+          <label class="switch"><input type="checkbox" data-part ${set.partMarks !== false ? "checked" : ""}> Part marks ${info(
+            "On by default: 3 of 4 blanks right is worth three quarters of the question, and so is 3 of 4 checks " +
+            "passing on a code question. Turn it off and only a completely right answer scores. Either way nobody " +
+            "loses a mark they already had — a student who once passed every check keeps the whole mark.",
+            "What part marks do")}</label>
+        </details>
       </fieldset>
       <h3>Parts and questions</h3>
       ${set.sections.map((s, i) => {
@@ -167,11 +177,11 @@ export function mount(view, ctx, setId) {
           <button class="icon-btn" data-secdel="${i}" type="button" title="${qs.length ? "Move or delete its questions first" : "Delete this part"}" ${qs.length || set.sections.length === 1 ? "disabled" : ""}>✕</button></div>
           <div class="qitems">${qs.map(q => `<button class="qitem${q.id === sel ? " on" : ""}" data-id="${esc(q.id)}" type="button">
             <span class="lab">${q.label}</span>
-            <span><span class="ttl">${esc(promptLine(q.prompt, 42) || "Not written yet")}</span>
+            <span><span class="ttl">${esc(promptLine(q.prompt, 80) || "Not written yet")}</span>
               <span class="qmeta"><span class="typ qtint q-${esc(q.type || "")}">${esc(shortType(q))}</span>${
                 q.points ? `<span class="pts">${q.points} pt</span>` : ""}<span class="warnmark" title="Something is missing in this question"></span></span></span>
           </button>`).join("")}</div>
-          <div class="addrow"><button data-add="mcq" data-to="${esc(s.id)}" type="button">+ Multiple choice</button><button data-add="blanks" data-to="${esc(s.id)}" type="button">+ Blanks</button><button data-add="code" data-to="${esc(s.id)}" type="button">+ Code</button><button data-add="subjective" data-to="${esc(s.id)}" type="button">+ Written</button></div>`;
+          <div class="addrow"><button data-add="mcq" data-to="${esc(s.id)}" type="button" title="Add a multiple-choice question">+ MCQ</button><button data-add="blanks" data-to="${esc(s.id)}" type="button">+ Blanks</button><button data-add="code" data-to="${esc(s.id)}" type="button">+ Code</button><button data-add="subjective" data-to="${esc(s.id)}" type="button">+ Written</button></div>`;
       }).join("")}
       <button class="btn ghost small add-part" data-addsec type="button">+ Add a part</button>`;
     side.querySelectorAll("[data-k]").forEach(inp => inp.addEventListener("input", () => {
@@ -209,31 +219,36 @@ export function mount(view, ctx, setId) {
         <div class="ph-actions">
           <button class="icon-btn" data-up type="button" title="Move up" aria-label="Move up" ${idx === 0 ? "disabled" : ""}>↑</button>
           <button class="icon-btn" data-down type="button" title="Move down" aria-label="Move down" ${idx === set.questions.length - 1 ? "disabled" : ""}>↓</button>
-          <button class="btn ghost small" data-preview type="button">Preview as a student</button>
+          <button class="btn ghost small" data-preview type="button" title="See it as a student would">Preview</button>
           <button class="btn ghost small" data-dupq type="button">Duplicate</button>
           <button class="btn ghost small danger" data-delq type="button">Delete</button>
         </div>
       </div>
       <fieldset class="fgroup">
-        <legend>What students read</legend>
-        <label class="field"><span>The question <small>(its first line is what names it in the list)</small></span><textarea data-q="prompt" rows="4" placeholder="What students read. You can use **bold**, \`code\`, lists and code blocks.">${esc(q.prompt)}</textarea></label>
+        <legend>Question</legend>
+        <label class="field"><span>What students read ${info(
+          "The first line of this is what names the question in the list on the left, so make it the question itself " +
+          "rather than a heading.", "What students read")}</span><textarea data-q="prompt" rows="4" placeholder="What students read. You can use **bold**, \`code\`, lists and code blocks.">${esc(q.prompt)}</textarea></label>
         <details class="help"><summary>Formatting</summary><p><code>**bold**</code> · <code>\`code\`</code> · lines starting with <code>- </code> or <code>1. </code> make lists · <code>&gt; </code> makes a tip box · three backticks on their own lines make a code block (<code>\`\`\`python</code> for Python).</p></details>
       </fieldset>
       <fieldset class="fgroup">
-        <legend>${esc(TYPED_LEGEND[q.type] || "")}</legend>
+        <legend>${esc((TYPED_LEGEND[q.type] || [""])[0])} ${info((TYPED_LEGEND[q.type] || ["", ""])[1], "What this is for")}</legend>
         <div data-typed></div>
       </fieldset>
       <fieldset class="fgroup">
-        <legend>Marks, and the hint</legend>
+        <legend>Marks and hint</legend>
         <div class="form-grid cols-2">
-          <label class="field"><span>Kind of question <small>(changing it clears the marking below)</small></span><select data-type>${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${k === q.type ? "selected" : ""}>${v}</option>`).join("")}</select></label>
-          <label class="field"><span>Points <small>(empty = the set’s ${set.points ?? 1})</small></span><input data-points type="number" min="0.5" step="0.5" value="${q.points ?? ""}" placeholder="${set.points ?? 1}"></label>
+          <label class="field"><span>Kind ${info(
+            "Changing the kind of question clears whatever marking is set up for it above.", "Changing the kind")}</span><select data-type>${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${k === q.type ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+          <label class="field"><span>Points <small>(blank = ${set.points ?? 1})</small></span><input data-points type="number" min="0.5" step="0.5" value="${q.points ?? ""}" placeholder="${set.points ?? 1}"></label>
         </div>
-        <label class="field"><span>Hint <small>(students lose the hint cost when they open it; leave empty for no hint)</small></span><textarea data-q="hint" rows="2">${esc(q.hint || "")}</textarea></label>
+        <label class="field"><span>Hint ${info(
+          "A student who opens the hint loses the set's hint cost. Leave it empty and this question has no hint.",
+          "What a hint costs")}</span><textarea data-q="hint" rows="2">${esc(q.hint || "")}</textarea></label>
       </fieldset>`;
     form.querySelectorAll("[data-q]").forEach(inp => inp.addEventListener("input", () => {
       q[inp.dataset.q] = inp.value; markDirty();
-      if (inp.dataset.q === "prompt") { const it = view.querySelector(`.qitem[data-id="${q.id}"] .ttl`); if (it) it.textContent = promptLine(inp.value, 42) || "Not written yet"; }
+      if (inp.dataset.q === "prompt") { const it = view.querySelector(`.qitem[data-id="${q.id}"] .ttl`); if (it) it.textContent = promptLine(inp.value, 80) || "Not written yet"; }
     }));
     form.querySelector("[data-type]").addEventListener("change", e => {
       const fresh = newQuestion(e.target.value, q.section);
@@ -277,14 +292,11 @@ export function mount(view, ctx, setId) {
   // code block stays with you — students never receive the marking notes.
   function subjectiveForm(box, q) {
     box.innerHTML = `
-      <div class="form-grid cols-2">
-        <label class="field"><span>Code or text shown above the box <small>(optional)</small></span></label>
-        <label class="field"><span>How to colour it</span><select data-lang>
-          <option value="text">Plain text</option><option value="js">JavaScript / React</option>
-          <option value="python">Python</option><option value="shell">Terminal</option></select></label>
-      </div>
-      <textarea class="input mono" data-code rows="${Math.min(10, Math.max(2, (q.code || "").split("\n").length + 1))}"
-        placeholder="Paste anything they should read before answering.">${esc(q.code || "")}</textarea>
+      <label class="field"><span class="field-head">Shown above the box <small>(optional)</small>
+        <select data-lang aria-label="How to colour it"><option value="text">Plain text</option><option value="js">JavaScript / React</option>
+          <option value="python">Python</option><option value="shell">Terminal</option></select></span>
+        <textarea class="input mono" data-code rows="${Math.min(10, Math.max(2, (q.code || "").split("\n").length + 1))}"
+          placeholder="Paste anything they should read before answering.">${esc(q.code || "")}</textarea></label>
       <div class="form-grid cols-2">
         <label class="field"><span>A note under the question <small>(optional)</small></span>
           <input data-guidance value="${esc(q.guidance || "")}" placeholder="e.g. Three or four sentences is plenty."></label>
@@ -307,11 +319,9 @@ export function mount(view, ctx, setId) {
 
   function mcqForm(box, q) {
     box.innerHTML = `
-      <div class="form-grid cols-2">
-        <label class="field"><span>Code shown above the options <small>(optional)</small></span></label>
-        <label class="field"><span>Code language</span><select data-lang><option value="js">JavaScript / React</option><option value="python">Python</option><option value="shell">Terminal</option><option value="text">Plain text</option></select></label>
-      </div>
-      <textarea class="input mono" data-code rows="${Math.min(10, Math.max(2, (q.code || "").split("\n").length + 1))}" placeholder="const { price } = dish;">${esc(q.code || "")}</textarea>
+      <label class="field"><span class="field-head">Shown above the options <small>(optional)</small>
+        <select data-lang aria-label="Code language"><option value="js">JavaScript / React</option><option value="python">Python</option><option value="shell">Terminal</option><option value="text">Plain text</option></select></span>
+        <textarea class="input mono" data-code rows="${Math.min(10, Math.max(2, (q.code || "").split("\n").length + 1))}" placeholder="const { price } = dish;">${esc(q.code || "")}</textarea></label>
       <div class="field"><span>Options <small>(pick the correct one)</small></span><div data-opts></div>
       <div><button class="btn ghost small" data-addopt type="button">+ Add an option</button></div></div>`;
     box.querySelector("[data-lang]").value = q.codeLang || "js";
@@ -319,7 +329,7 @@ export function mount(view, ctx, setId) {
     box.querySelector("[data-code]").addEventListener("input", e => { q.code = e.target.value; markDirty(); });
     const drawOpts = () => {
       const o = box.querySelector("[data-opts]");
-      o.innerHTML = q.options.map((t, i) => `<div class="opt-row"><label><input type="radio" name="right-${q.id}" value="${i}" ${q.answer === i ? "checked" : ""}> ${"ABCDEFGH"[i]} correct</label><input type="text" data-o="${i}" value="${esc(t)}" placeholder="Option ${"ABCDEFGH"[i]} (use \`backticks\` for code)"><button class="icon-btn" data-delopt="${i}" type="button" title="Remove" ${q.options.length <= 2 ? "disabled" : ""}>✕</button></div>`).join("");
+      o.innerHTML = q.options.map((t, i) => `<div class="opt-row"><label title="Mark ${"ABCDEFGH"[i]} as the right answer"><input type="radio" name="right-${q.id}" value="${i}" ${q.answer === i ? "checked" : ""} aria-label="${"ABCDEFGH"[i]} is correct"> ${"ABCDEFGH"[i]}</label><input type="text" data-o="${i}" value="${esc(t)}" placeholder="Option ${"ABCDEFGH"[i]} (use \`backticks\` for code)"><button class="icon-btn" data-delopt="${i}" type="button" title="Remove" ${q.options.length <= 2 ? "disabled" : ""}>✕</button></div>`).join("");
       o.querySelectorAll("[data-o]").forEach(inp => inp.addEventListener("input", () => { q.options[+inp.dataset.o] = inp.value; markDirty(); }));
       o.querySelectorAll("input[type=radio]").forEach(r => r.addEventListener("change", () => { q.answer = +r.value; markDirty(); }));
       o.querySelectorAll("[data-delopt]").forEach(b => b.addEventListener("click", () => {

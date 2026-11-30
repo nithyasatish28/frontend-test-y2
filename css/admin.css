@@ -193,7 +193,7 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 .qmeta { display: flex; gap: 8px; align-items: center; margin-top: 2px; }
 .pts { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .qitem .lab { font: 700 .8rem var(--f-code); width: 2.6em; flex: none; }
-.qitem .ttl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qitem .ttl { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0; }
 .qitem .typ { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; flex: none; }
 .qitem .warnmark { color: var(--bad); font-weight: 800; }
 .addrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 4px 8px; }
@@ -233,7 +233,17 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 /* The count of people waiting to be let in, on the Instructors tab. */
 .tab .badge { display: inline-block; min-width: 18px; margin-left: 7px; padding: 1px 6px; border-radius: 999px; background: var(--hint); color: #fff; font-size: .72rem; font-weight: 700; line-height: 1.5; text-align: center; }
 
+/* A label's own click goes to its checkbox, but a button inside it is interactive content and
+   keeps its click, so the "i" beside the wording opens rather than toggling. */
 .switch { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+/* What a set is, folded away: you set it once when you make the set and then never again, so it
+   should not sit above the list of questions you came here to work on. */
+.more { margin-top: 10px; }
+.more > summary { cursor: pointer; font-weight: 700; font-size: .85rem; color: var(--muted); padding: 2px 0; }
+.more > summary:hover { color: var(--ink); }
+/* A field whose label carries a small control of its own, so the control costs no extra row. */
+.field-head { display: flex; align-items: center; gap: 10px; }
+.field-head select { width: auto; margin-left: auto; font-weight: 400; font-size: .85rem; padding: 3px 8px; }
 .switch input { width: 20px; height: 20px; accent-color: var(--accent); }
 
 /* dialog */
