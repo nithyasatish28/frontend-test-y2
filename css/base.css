@@ -42,11 +42,15 @@ h1, h2, h3 { font-family: var(--f-head); letter-spacing: -.02em; }
 .top-inner { max-width: 1440px; margin: 0 auto; padding: 10px max(18px, env(safe-area-inset-left)); display: flex; gap: 10px 18px; align-items: center; flex-wrap: wrap; }
 /* The mark goes on every lockup at once — the rail, the small-screen bar, the student page and
    the sign-in sheet all use .brand, and all of them have their words written by their own page.
-   Putting it in CSS means none of them has to remember to draw it. */
-.brand { font: 800 1.1rem var(--f-head); letter-spacing: -.02em; margin-right: auto;
-  display: inline-flex; align-items: center; gap: 10px; }
-.brand::before { content: ""; flex: none; width: 26px; height: 26px; border-radius: 7px;
-  background: url("../assets/logo.svg") center / contain no-repeat; }
+   Putting it in CSS means none of them has to remember to draw it.
+
+   It is a background rather than a flex child on purpose. As a flex child the words beside it
+   became a flex item, and a flex item will not shrink below its own content, so in the rail
+   they ran past the edge and were clipped — "Checkpoint · Instruct" — instead of wrapping.
+   Left-padding and a background image leave the text in ordinary flow, where it wraps, and the
+   second line hangs neatly beside the mark. */
+.brand { font: 800 1.1rem var(--f-head); letter-spacing: -.02em; margin-right: auto; min-width: 0;
+  padding-left: 36px; background: url("../assets/logo.svg") left center / 26px 26px no-repeat; }
 .brand span { color: var(--accent); }
 .who { color: var(--muted); font-size: .92rem; }
 .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-weight: 600; font-variant-numeric: tabular-nums; background: none; }

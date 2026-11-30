@@ -102,8 +102,7 @@
 [data-form] .fgroup > legend { margin-bottom: 8px; }
 .head-field { display: flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 700; color: var(--muted); }
 .head-field input { width: 66px; font-family: var(--f-code); }
-.gate-brand { margin-bottom: 20px; font: 800 1.25rem var(--f-head); }
-.gate-brand::before { width: 36px; height: 36px; border-radius: 9px; }
+.gate-brand { margin-bottom: 20px; font: 800 1.25rem var(--f-head); padding-left: 48px; background-size: 36px 36px; }
 .crumb { color: var(--muted); font-size: .9rem; text-decoration: none; }
 .crumb:hover { text-decoration: underline; }
 
@@ -256,7 +255,15 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 .sec-row { display: flex; gap: 6px; align-items: center; margin: 4px 0; position: sticky; top: 0; z-index: 2;
   background: var(--card); padding: 4px 0; }
 .sec-row b { font-family: var(--f-code); width: 1.4em; color: var(--muted); }
-.sec-row input { flex: 1; min-width: 0; padding: 6px 9px; border: 1.5px solid var(--line); border-radius: 8px; }
+/* A part's name is a heading that happens to be editable, so it reads as a heading until you
+   go near it. A bordered box competes with the questions under it, which are the point. */
+.sec-row input { flex: 1; min-width: 0; padding: 5px 8px; border: 1.5px solid transparent; border-radius: 8px;
+  background: transparent; font: 700 .92rem var(--f-head); letter-spacing: -.01em; color: var(--ink); }
+.sec-row input:hover { border-color: var(--line); background: #fff; }
+.sec-row input:focus { border-color: var(--accent); background: #fff; outline: none; }
+/* ...and its menu keeps as quiet as the ones on the questions. */
+.sec-row .menu-dot { color: var(--line); }
+.sec-row:hover .menu-dot, .sec-row .menu-dot[aria-expanded="true"] { color: var(--muted); }
 .icon-btn { border: 1.5px solid var(--line); background: #fff; border-radius: 8px; width: 30px; height: 30px; display: inline-grid; place-items: center; font-size: .9rem; padding: 0; flex: none; }
 .icon-btn:hover:not(:disabled) { border-color: var(--muted); }
 .icon-btn:disabled { opacity: .35; cursor: default; }
