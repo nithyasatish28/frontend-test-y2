@@ -24,7 +24,7 @@ function summarise(questions) {
   }
   return KINDS.filter(([k]) => kinds[k]).map(([k, label]) => {
     const detail = k === "code" ? Object.entries(langs).map(([l, c]) => `${c} ${l}`).join(" · ") : "";
-    return `<span${detail ? ` title="${esc(detail)}"` : ""}><b>${kinds[k]}</b>${label}</span>`;
+    return `<span class="k-${k}"${detail ? ` title="${esc(detail)}"` : ""}><b>${kinds[k]}</b>${label}</span>`;
   }).join("");
 }
 export const blankSet = () => ({
@@ -61,7 +61,6 @@ export function mount(view, ctx, owner) {
       const qs = s.questions || [];
       return `<a class="set-card" href="#/questions/${esc(s.id)}"><h3>${esc(s.title || "Untitled")}</h3>
         ${qs.length ? `<div class="set-sum">${summarise(qs)}</div>` : ""}
-        ${s.description ? `<p class="set-desc">${esc(s.description)}</p>` : ""}
         <div class="meta">${qs.length} question${qs.length === 1 ? "" : "s"} · ${s.minutes || 45} min${s.updatedAt ? " · edited " + day(s.updatedAt) : ""}${
           ctx.role === "super" && s.ownerUid && s.ownerUid !== ctx.user.uid ? ` · <b>${esc(s.ownerName || "another instructor")}</b>` : ""}</div></a>`;
     }).join("") : `<div class="card"><p style="margin:0">Setting up your question sets…</p></div>`;

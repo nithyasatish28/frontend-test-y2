@@ -83,18 +83,25 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 
 /* question sets */
 .set-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-.set-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; gap: 6px; text-decoration: none; color: inherit; }
-.set-card:hover { border-color: var(--accent); }
-.set-card h3 { margin: 0; font-size: 1.15rem; }
+.set-card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: grid; gap: 10px; text-decoration: none; color: inherit; transition: border-color .15s ease-out, box-shadow .15s ease-out, transform .15s ease-out; }
+/* It is a door, so it says so when the pointer is on it: a little off the page, and the arrow
+   moves towards where it is taking you. */
+.set-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(23,32,29,.09); }
+.set-card::after { content: "→"; position: absolute; top: 15px; right: 18px; color: var(--line); font-size: 1.05rem; transition: color .15s ease-out, transform .15s ease-out; }
+.set-card:hover::after { color: var(--accent); transform: translateX(3px); }
+.set-card h3 { margin: 0; font-size: 1.15rem; padding-right: 24px; }
 .set-card .meta { color: var(--muted); font-size: .85rem; }
 /* What is in this set, at a glance: one chip per kind of question, the count first because the
    count is what you are scanning for. It replaces a sentence that ran to three lines. */
-.set-sum { display: flex; flex-wrap: wrap; gap: 5px; margin: 2px 0; }
-.set-sum span { display: inline-flex; align-items: baseline; gap: 5px; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: .76rem; color: var(--muted); }
-.set-sum b { font: 700 .92rem var(--f-code); color: var(--ink); }
-/* The set's own note. Two lines is enough to tell two sets apart; past that it is just noise
-   on a card you are only trying to pick out of four. */
-.set-desc { margin: 0; color: var(--muted); font-size: .88rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Each kind of question takes a colour and keeps it, so the shape of a set is something you
+   see rather than something you read. The count leads, because the count is what you came for. */
+.set-sum { display: flex; flex-wrap: wrap; gap: 5px; }
+.set-sum span { display: inline-flex; align-items: baseline; gap: 5px; border-radius: 999px; padding: 4px 11px; font-size: .74rem; font-weight: 600; letter-spacing: .02em; }
+.set-sum b { font: 700 .95rem var(--f-code); }
+.set-sum .k-mcq { background: var(--wip); color: var(--wip-ink); }
+.set-sum .k-blanks { background: var(--hint-soft); color: var(--hint-ink); }
+.set-sum .k-code { background: var(--accent-soft); color: var(--accent); }
+.set-sum .k-subjective { background: var(--note-soft); color: var(--note); }
 
 /* editor */
 .editor-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }

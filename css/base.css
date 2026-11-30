@@ -4,6 +4,10 @@
   --accent: #0f7a5c; --accent-soft: #e3f3ec; --hint: #b86a00; --hint-soft: #fff3df;
   --good: #158a4a; --good-soft: #e3f6ea; --bad: #c2362f; --bad-soft: #fde8e6;
   --wip: #e9eef7; --wip-ink: #3d5a8a; --code-bg: #111816; --code-2: #18211e;
+  /* A darker amber for small text on --hint-soft (--hint itself only just clears AA there),
+     and a fourth soft family, because the four kinds of question need four and this palette
+     had three. Every pair below is at or above 4.5:1 — see tests/css-contrast. */
+  --hint-ink: #9a5800; --note: #63459c; --note-soft: #f0eafa;
   --f-head: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --f-body: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
   --f-code: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;

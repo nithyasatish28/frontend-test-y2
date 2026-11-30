@@ -67,8 +67,9 @@ const card = view.querySelector(".set-card");
 is("each kind of question is counted on the card",
   [...card.querySelectorAll(".set-sum span")].map(c => c.textContent), ["1Written"]);
 is("and a type nobody knows is left off, not printed", card.textContent.includes("undefined"), false);
-is("the set's own note is still there to tell two sets apart",
-  card.querySelector(".set-desc").textContent, "Week 3, the one about recursion");
+is("the set's own note is not repeated on the card", card.textContent.includes("recursion"), false);
+is("each chip is tagged with the kind it counts",
+  [...card.querySelectorAll(".set-sum span")].map(c => c.className), ["k-subjective"]);
 off();
 
 // ── the super admin can build a session from a colleague's set, but only on purpose ──
