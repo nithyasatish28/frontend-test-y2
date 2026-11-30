@@ -7,6 +7,7 @@ import { APP_TITLE } from "../config.js";
 import { openStore } from "../store/index.js";
 import { el, esc } from "../lib/util.js";
 import { mountInfo } from "../ui/info.js";
+import { mountNav } from "../ui/nav.js";
 import { showAdminLogin, showAccessGate } from "./login.js";
 import * as live from "./session-view.js";
 import * as sessions from "./sessions.js";
@@ -42,6 +43,7 @@ function bootFailed(e) {
 
 async function boot() {
   mountInfo();
+  mountNav();
   // The page routes on the hash, so the skip link moves the focus itself rather than
   // navigating to a route called "view".
   el("skipLink")?.addEventListener("click", e => {
@@ -51,7 +53,7 @@ async function boot() {
     v.focus();
   });
   document.title = `Instructor · ${APP_TITLE}`;
-  el("brand").innerHTML = `${esc(APP_TITLE)} <span>·</span> Instructor`;
+  document.querySelectorAll(".brand").forEach(b => { b.innerHTML = `${esc(APP_TITLE)} <span>·</span> Instructor`; });
   try { ctx.store = await openStore("admin"); }
   catch (e) { el("gateSheet").innerHTML = `<h1>Can’t load</h1><p>Check the internet connection and refresh.</p><p class="note">${esc(e.message)}</p>`; return; }
   const store = ctx.store;
