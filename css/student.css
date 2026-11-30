@@ -2,8 +2,11 @@
  *
  * Thirty people sit in front of this for forty-five minutes, so everything here is in service
  * of two things: knowing where you are, and being able to read. Same rules as the other sheets —
- * tokens only, one definition per selector, gaps on the --s-* scale, and depth that means
- * something: raised is a thing to press, sunken is a thing that holds a value.
+ * tokens only, one definition per selector, gaps on the --s-* scale, and the depth budget from
+ * base.css: raised is a thing to press, sunken is a thing that holds a value, and everything
+ * else is flat. On this page that comes to four things — the tray, the keys in it, the question
+ * itself and the clock — because a student reading for forty-five minutes needs the screen to
+ * hold still, not to be interesting.
  */
 
 /* ─────────── the test ─────────── */
@@ -12,7 +15,7 @@
 
 /* The navigator. It sticks, because "which question am I on" has to be answerable without
    scrolling back up, and because it is how you get to the one you skipped. */
-.qlist { background: var(--well); box-shadow: var(--press-1); border: 0; border-radius: var(--r-lg); padding: var(--s-4); }
+.qlist { background: var(--well); box-shadow: var(--press-1); border: 0; border-radius: var(--r-lg); padding: var(--s-3); }
 @media (min-width: 980px) {
   .qlist { position: sticky; top: calc(var(--head-h) + var(--s-2)); max-height: calc(100vh - var(--head-h) - var(--s-6)); overflow: auto; }
 }
@@ -24,7 +27,7 @@
 
 /* One question. Its colour is its state, and the state is also written in the title, because
    a mark is not something to convey in colour alone. */
-.qb { width: 44px; height: 40px; border-radius: var(--r-md); border: 0; box-shadow: var(--lift-1);
+.qb { width: 44px; height: 38px; border-radius: var(--r-base); border: 0; box-shadow: var(--lift-1);
   background-color: var(--card); background-image: var(--sheen);
   font: var(--t-mono-md); font-weight: 600; position: relative;
   transition: box-shadow var(--d-state-change) var(--e-state-change),
@@ -48,8 +51,8 @@
 .big { font: 700 clamp(3rem, 8vw, 4.4rem)/1 var(--f-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .big small { font-size: .38em; color: var(--muted); font-weight: 600; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-3); margin: var(--s-5) 0; }
-.stats div { background: var(--well); box-shadow: var(--press-1); border-radius: var(--r-md); padding: var(--s-4) var(--s-3);
-  text-align: center; }
+.stats div { background: var(--surface-container-low); border: 1px solid var(--hair); border-radius: var(--r-md);
+  padding: var(--s-3); text-align: center; }
 .stats b { display: block; font: var(--t-mono-md); font-size: 1.4rem; font-weight: 700; }
 .stats span { font: var(--t-body-sm); color: var(--muted); }
 
@@ -63,15 +66,16 @@
 .ring-label { font: 400 14px var(--f-body); fill: var(--muted); }
 .timer-card { text-align: center; }
 .facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-3); margin-top: var(--s-5); text-align: left; }
-.facts div { background: var(--well); box-shadow: var(--press-1); border-radius: var(--r-md); padding: var(--s-4) var(--s-3); }
+.facts div { background: var(--surface-container-low); border: 1px solid var(--hair); border-radius: var(--r-md);
+  padding: var(--s-3); }
 .facts b { display: block; font: var(--t-mono-md); font-size: 1.15rem; font-weight: 700; }
 .facts span { font: var(--t-body-sm); color: var(--muted); }
 
 /* Progress looks like progress: the bar fills with the brand colour. */
-.bar { height: 12px; border-radius: var(--r-full); background: var(--well); overflow: hidden;
+.bar { height: 10px; border-radius: var(--r-full); background: var(--well); overflow: hidden;
   box-shadow: var(--press-1); }
 .bar > * { display: block; height: 100%; border-radius: var(--r-full);
-  background: linear-gradient(90deg, var(--primary), var(--primary-container)); box-shadow: var(--lift-1); }
+  background: linear-gradient(90deg, var(--primary), var(--primary-container)); }
 
 /* The score, before anyone has marked it. */
 .not-yet { color: var(--muted); font: var(--t-body-lg); }
@@ -80,8 +84,8 @@
 
 /* ─────────── before and after the test ─────────── */
 .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-3); margin: var(--s-5) 0; }
-.rules div { background: var(--well); box-shadow: var(--press-1); border-radius: var(--r-md); padding: var(--s-4) var(--s-3);
-  text-align: center; }
+.rules div { background: var(--surface-container-low); border: 1px solid var(--hair); border-radius: var(--r-md);
+  padding: var(--s-3); text-align: center; }
 .rules b { display: block; font: var(--t-headline-md); }
 .rules b.pos { color: var(--good); } .rules b.neg { color: var(--hint); }
 .rules span { font: var(--t-body-sm); color: var(--muted); }
@@ -89,8 +93,7 @@
 .sheet li { margin: var(--s-1) 0; }
 .wait { text-align: center; padding: var(--s-2) 0 0; }
 .dots { display: flex; gap: var(--s-2); justify-content: center; margin-top: var(--s-4); }
-.dots i { width: 13px; height: 13px; border-radius: var(--r-full); background-color: var(--accent);
-  background-image: var(--sheen); box-shadow: var(--lift-1);
+.dots i { width: 12px; height: 12px; border-radius: var(--r-full); background-color: var(--accent);
   animation: bob 1.2s infinite ease-in-out; }
 .dots i:nth-child(2) { animation-delay: .15s; }
 .dots i:nth-child(3) { animation-delay: .3s; }
@@ -99,7 +102,7 @@
   justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; align-items: center; }
 
 /* ─────────── written answers ─────────── */
-textarea.written { font: inherit; line-height: 1.6; resize: vertical; min-height: 140px; }
+textarea.written { font: inherit; line-height: 1.6; resize: vertical; min-height: 120px; }
 /* Handed in, and now with a person rather than the marker: its own colour, not right and not wrong. */
 .result.wait { background: var(--wip); color: var(--wip-ink); }
 

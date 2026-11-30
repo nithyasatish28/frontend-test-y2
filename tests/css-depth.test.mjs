@@ -96,11 +96,43 @@ for (const [what, sel] of [
     new RegExp(sel + "\\s*\\{[^}]*var\\(--press-", "s").test(presses), true);
 }
 
+// ── depth is rationed ──
+// This is the rule the first attempt at this design did not have, and it is the one that
+// matters: give every button, field group, disclosure and status chip a shadow of its own and
+// the screen turns to gravel — not because any one of them is wrong, but because light only
+// tells you something when most things are not catching any. These are the controls that were
+// decided to be flat, and they have to stay flat.
+const resting = sel => {
+  const m = noComments(all).match(new RegExp("(^|\\n)" + sel + "\\s*\\{([^}]*)\\}", "s"));
+  return m ? m[2] : null;
+};
+for (const [what, sel] of [
+  ["a button that is not the main action", "\\.btn\\.ghost"],
+  ["an icon button", "\\.icon-btn"],
+  ["a status chip", "\\.chip"],
+  ["a line of help text", "\\.help"],
+  ["how hard a question turned out to be", "\\.dq"],
+  ["what one student typed", "\\.ans"],
+]) {
+  const body = resting(sel);
+  is(`${what} is flat`, body !== null && !/box-shadow\s*:\s*[^;]*var\(--(lift|press|bevel)/.test(body), true);
+}
+
+// And a budget, so the next thing that wants a shadow has to take it from something else.
+// If this fails, the question is not "raise the number" — it is which of these has stopped
+// being a panel, a field, the one button the screen wants pressed, or something that floats.
+const RAISED = 17;
+const lifted = [...noComments(all).matchAll(/([^{}]+)\{[^{}]*box-shadow\s*:\s*[^;}]*var\(--lift-/g)]
+  .map(m => m[1].trim().split(/\s+/).join(" "))
+  .filter(sel => !/:(hover|active|focus)/.test(sel));
+is(`at most ${RAISED} things stand off the page at rest`,
+  lifted.length <= RAISED || lifted, true);
+
 // ── and the heights stay apart ──
 const hero = [...noComments(all).matchAll(/([^{}]+)\{[^{}]*var\(--lift-3\)[^{}]*\}/g)]
   .map(m => m[1].trim().split(/\s+/).join(" ")).sort();
 is("only the thing you came to do, and the things that float over it, stand highest",
-  hero, [".qcard", ".qform", ".session", ".sheet", ".toast", "dialog.dlg"]);
+  hero, [".qcard", ".qform", ".session", ".sheet", ".skip", ".toast", "dialog.dlg"]);
 
 // ── one colour per kind of question, carried everywhere that question appears ──
 // The chip in the tray, the edge of its row and the band over the form all read one variable,

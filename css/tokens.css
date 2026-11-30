@@ -62,11 +62,11 @@
   --head-h: 102px;
 
   /* shape */
-  --r-sm: 6px;
-  --r-base: 9px;
-  --r-md: 12px;
-  --r-lg: 18px;
-  --r-xl: 26px;
+  --r-sm: 4px;
+  --r-base: 6px;
+  --r-md: 8px;
+  --r-lg: 14px;
+  --r-xl: 20px;
   --r-full: 9999px;
 
   /* motion */

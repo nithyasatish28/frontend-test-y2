@@ -18,7 +18,7 @@
 .page-head { display: flex; gap: var(--s-3) var(--s-4); align-items: center; justify-content: space-between;
   flex-wrap: wrap; margin-bottom: var(--s-2); }
 .page-head h1 { font: var(--t-page-title); letter-spacing: var(--ls-page-title); margin: 0; margin-right: auto; }
-.page-head h2 { margin: 0; margin-right: auto; }
+.admin .page-head h2 { margin: 0; margin-right: auto; }
 .page-head .btn, .page-head .icon-btn { align-self: center; }
 .ph-text { min-width: 0; flex: 1 1 300px; margin-right: auto; }
 .ph-text h1, .ph-text h2 { margin: 0 0 var(--s-1); }
@@ -51,7 +51,7 @@
    read the label under it. */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s-4); }
 .tile { position: relative; overflow: hidden; background-color: var(--card); background-image: var(--sheen); border: 0;
-  box-shadow: var(--lift-1); border-radius: var(--r-lg); padding: var(--s-5); }
+  box-shadow: var(--lift-1); border-radius: var(--r-md); padding: var(--s-4) var(--s-5); }
 .tile::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--tone, var(--outline)); }
 /* .tile span below sets `font:`, which is a shorthand and takes font-family down with it — so
    the icon has to be handed its font back here, or the ligature never forms and you read the
@@ -74,26 +74,26 @@
    off the page than anything around it, and the colour of its edge and of the light inside it
    says whether the test has started. */
 .session { box-shadow: var(--lift-3); border-top: 3px solid var(--accent); }
-.session.waiting { background-image: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 180px), var(--panel); }
+.session.waiting { background-image: linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 150px), var(--panel); }
 .session.running { border-top-color: var(--good);
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--good) 10%, transparent), transparent 180px), var(--panel); }
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--good) 9%, transparent), transparent 150px), var(--panel); }
 .sess-row { display: flex; gap: var(--s-4) var(--s-6); justify-content: space-between; align-items: center; flex-wrap: wrap; }
 .sess-label { font: var(--t-eyebrow); letter-spacing: var(--ls-eyebrow); text-transform: uppercase; color: var(--accent); }
 .sess-big { font: var(--t-page-title); letter-spacing: var(--ls-page-title); font-variant-numeric: tabular-nums; }
 .sess-actions { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; }
 .mins { display: flex; gap: var(--s-2); align-items: center; color: var(--muted); font-weight: 600; }
-.mins input { width: 86px; padding: var(--s-3); border: 0; border-radius: var(--r-md); box-shadow: var(--press-1);
+.mins input { width: 80px; padding: var(--s-2); border: 0; border-radius: var(--r-md); box-shadow: var(--press-1);
   font: 600 1rem var(--f-code); background: var(--well); color: var(--on-surface); text-align: center; }
-.big-btn { padding: var(--s-4) var(--s-7); font: var(--t-title-lg); box-shadow: var(--lift-2); }
+.big-btn { padding: var(--s-3) var(--s-6); font: var(--t-title-lg); box-shadow: var(--lift-2); }
 .linkbox { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; margin-top: var(--s-3);
   padding-top: var(--s-3); border-top: 1px solid var(--hair); }
-.linkbox input { flex: 1 1 280px; min-width: 0; padding: var(--s-3) var(--s-4); border: 0; box-shadow: var(--press-1);
+.linkbox input { flex: 1 1 280px; min-width: 0; padding: var(--s-2) var(--s-3); border: 0; box-shadow: var(--press-1);
   border-radius: var(--r-md); font: var(--t-mono-sm); background: var(--well); color: var(--on-surface); }
 
 /* How hard each question turned out to be, at a glance. */
 .diff { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: var(--s-3); }
-.dq { border-radius: var(--r-md); padding: var(--s-3) var(--s-1); text-align: center; border: 0;
-  background-color: var(--card); background-image: var(--sheen); box-shadow: var(--lift-1); }
+.dq { border-radius: var(--r-md); padding: var(--s-2) var(--s-1); text-align: center;
+  border: 1px solid var(--hair); background-color: var(--surface-container-low); }
 .dq b { display: block; font: var(--t-mono-sm); font-weight: 600; }
 .dq span { font: var(--t-mono-md); font-weight: 700; }
 .dq.lo { background-color: var(--bad-soft); color: var(--on-bad-soft); }
@@ -103,14 +103,14 @@
    never drift apart — and so no colour has to be written down twice. */
 .legend { display: flex; gap: var(--s-4); flex-wrap: wrap; color: var(--muted); font: var(--t-body-sm); margin-top: var(--s-3); }
 .legend.lead { margin: 0 0 var(--s-3); }
-.legend i { display: inline-block; width: 13px; height: 13px; border-radius: var(--r-sm); vertical-align: -2px;
-  margin-right: var(--s-1); padding: 0; flex: none; box-shadow: var(--bevel); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: var(--r-sm); vertical-align: -1px;
+  margin-right: var(--s-1); padding: 0; flex: none; }
 
 /* ─────────── the student grid ───────────
    One row per student, one cell per question. The header stays while the body scrolls, because
    a column of ticks says nothing without the question number above it. */
 .tools { display: flex; gap: var(--s-3); flex-wrap: wrap; align-items: center; margin-bottom: var(--s-3); }
-.tools input, .tools select { min-height: 40px; padding: var(--s-2) var(--s-4); border: 0; box-shadow: var(--press-1);
+.tools input, .tools select { min-height: 36px; padding: var(--s-2) var(--s-3); border: 0; box-shadow: var(--press-1);
   border-radius: var(--r-md); background: var(--well); color: var(--on-surface); }
 .tools input[type=search] { min-width: 220px; flex: 1 1 220px; max-width: 340px; }
 table.grid { border-collapse: collapse; width: 100%; font: var(--t-body-md); }
@@ -140,8 +140,8 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
 
 /* What one student actually typed, under their row. */
 .answers { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--s-3); }
-.ans { border: 0; border-radius: var(--r-md); padding: var(--s-3) var(--s-4);
-  background: var(--panel); box-shadow: var(--lift-1); min-width: 0; }
+.ans { border: 1px solid var(--hair); border-radius: var(--r-md); padding: var(--s-2) var(--s-3);
+  background: var(--surface-container-low); min-width: 0; }
 .ans b { font: var(--t-mono-sm); font-weight: 700; }
 .ans .r { font-weight: 700; margin-left: var(--s-2); font: var(--t-label-md); }
 .ans .r.ok { color: var(--good); } .ans .r.no { color: var(--bad); } .ans .r.h { color: var(--hint); } .ans .r.p { color: var(--wip-ink); }
@@ -157,8 +157,8 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
    A card per set, and the card says what is in it: how many questions, how long, and a chip per
    kind in that kind's colour. The arrow and the lift are the card telling you it is a door. */
 .set-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s-5); margin-top: var(--s-5); }
-.set-card { position: relative; background: var(--panel); border: 0; box-shadow: var(--lift-1); border-radius: var(--r-lg);
-  padding: var(--s-5) var(--s-6); display: flex; flex-direction: column; gap: var(--s-2); text-decoration: none; color: inherit;
+.set-card { position: relative; background: var(--panel); border: 0; box-shadow: var(--lift-1); border-radius: var(--r-md);
+  padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); text-decoration: none; color: inherit;
   transition: box-shadow 160ms var(--e-state-change), transform 160ms var(--e-state-change); }
 .set-card h3 { font: var(--t-title-lg); margin: 0; padding-right: var(--s-7); text-wrap: balance; }
 .set-card .meta { color: var(--muted); font: var(--t-body-sm); font-variant-numeric: tabular-nums; }
@@ -170,7 +170,7 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
 .set-card .meta:last-child { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: auto;
   padding-top: var(--s-4); border-top: 1px solid var(--hair); }
 .set-card .meta:last-child > span { background: var(--surface-container-low); color: var(--muted);
-  border-radius: var(--r-full); padding: 3px var(--s-3); font: var(--t-label-md); box-shadow: var(--bevel); }
+  border-radius: var(--r-full); padding: 2px var(--s-2); font: var(--t-label-md); }
 .set-card .meta:last-child > span.code { background: var(--secondary-container); color: var(--on-secondary-container); }
 .set-card .meta:last-child > span.written { background: var(--tertiary-container); color: var(--on-tertiary-container); }
 .set-card .meta:last-child > span.mcq { background: var(--info-container); color: var(--on-info-container); }
@@ -194,14 +194,14 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
 @media (min-width: 1100px) { .editor-grid { grid-template-columns: 360px minmax(0, 1fr); } }
 .side { position: sticky; top: calc(var(--head-h) + var(--s-2)); max-height: calc(100vh - var(--head-h) - var(--s-5));
   overflow-y: auto; overflow-x: hidden; background: var(--well); box-shadow: var(--press-1);
-  border-radius: var(--r-lg); padding: var(--s-4) var(--s-5) var(--s-5); min-width: 0; }
+  border-radius: var(--r-lg); padding: var(--s-3) var(--s-4) var(--s-4); min-width: 0; }
 @media (max-width: 1099px) { .side { position: static; max-height: none; } }
 .side h3 { font: var(--t-eyebrow); letter-spacing: var(--ls-eyebrow); text-transform: uppercase; color: var(--accent);
   margin: var(--s-6) 0 var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--hair); font-weight: 700; }
 
 /* The form is the hero of this screen, and the only one on it. */
 .qform { --qtone: var(--outline); box-shadow: var(--lift-3); border-top: 3px solid var(--qtone);
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--qtone) 9%, transparent), transparent 280px), var(--panel); }
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--qtone) 5%, transparent), transparent 180px), var(--panel); }
 .qform:has(.q-mcq)        { --qtone: var(--info); }
 .qform:has(.q-blanks)     { --qtone: var(--warning); }
 .qform:has(.q-code)       { --qtone: var(--primary); }
@@ -220,8 +220,8 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
    rest, lifting towards the pointer, and pressed flat into the tray while it is the one open. */
 .qitems { display: grid; gap: var(--s-2); grid-template-columns: minmax(0, 1fr); }
 .qitem { --qtone: var(--outline); display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: var(--s-2);
-  align-items: start; border: 0; border-left: 3px solid var(--qtone); border-radius: var(--r-md);
-  padding: var(--s-3); cursor: pointer; text-align: left; width: 100%;
+  align-items: start; border: 0; border-left: 3px solid var(--qtone); border-radius: var(--r-base);
+  padding: var(--s-2) var(--s-3); cursor: pointer; text-align: left; width: 100%;
   background-color: var(--card); background-image: var(--panel); box-shadow: var(--lift-1);
   transition: box-shadow var(--d-state-change) var(--e-state-change),
               transform var(--d-state-change) var(--e-state-change); }
@@ -239,30 +239,26 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
   font: var(--t-body-md); }
 .qitem .qmeta { display: flex; gap: var(--s-2); align-items: center; margin-top: var(--s-1); }
 .qitem .typ { font: var(--t-label-sm); letter-spacing: var(--ls-label-sm); text-transform: uppercase;
-  border-radius: var(--r-full); padding: 2px var(--s-2); background: var(--surface-container); color: var(--muted);
-  box-shadow: var(--bevel); }
+  border-radius: var(--r-full); padding: 1px var(--s-2); background: var(--surface-container); color: var(--muted); }
 .qitem .pts { font: var(--t-label-md); color: var(--muted); font-variant-numeric: tabular-nums; }
 /* A question with something missing in it carries a red badge here, and the same problem is
    spelled out in words above the editor. The badge is never the only place it is said. */
 .qitem .warnmark { margin-left: auto; flex: none; }
-.qitem .warnmark:not(:empty) { width: 17px; height: 17px; border-radius: var(--r-full); background-color: var(--bad);
-  background-image: var(--sheen);
-  color: var(--on-bad); display: inline-grid; place-items: center; font: 700 11px/1 var(--f-body);
-  box-shadow: var(--lift-1); }
+.qitem .warnmark:not(:empty) { width: 16px; height: 16px; border-radius: var(--r-full); background-color: var(--bad);
+  color: var(--on-bad); display: inline-grid; place-items: center; font: 700 11px/1 var(--f-body); }
 
 /* Adding a question: four buttons, one per kind, each already wearing the colour that kind will
    have everywhere else. You learn the code by using it rather than by reading a key. */
 .addrow { display: flex; gap: var(--s-2); flex-wrap: wrap; margin: var(--s-3) 0 var(--s-1); }
 .addrow button { font: var(--t-label-md); padding: var(--s-2) var(--s-3); border-radius: var(--r-full);
-  border: 0; box-shadow: var(--lift-1); background-color: var(--surface-container); background-image: var(--sheen);
-  color: var(--muted); font-weight: 600;
+  border: 0; background-color: var(--surface-container); color: var(--muted); font-weight: 600;
   transition: box-shadow var(--d-state-change) var(--e-state-change),
               transform var(--d-state-change) var(--e-state-change); }
 .addrow button[data-add="mcq"]        { background-color: color-mix(in srgb, var(--info-container) 65%, var(--card));      color: var(--on-info-container); }
 .addrow button[data-add="blanks"]     { background-color: color-mix(in srgb, var(--warning-container) 65%, var(--card));   color: var(--on-warning-container); }
 .addrow button[data-add="code"]       { background-color: color-mix(in srgb, var(--secondary-container) 65%, var(--card)); color: var(--on-secondary-container); }
 .addrow button[data-add="subjective"] { background-color: color-mix(in srgb, var(--tertiary-container) 40%, var(--card));  color: var(--on-tertiary-container); }
-.addrow button:hover { box-shadow: var(--lift-2); transform: translateY(-1px); }
+.addrow button:hover { box-shadow: var(--lift-1); transform: translateY(-1px); }
 .addrow button:active { box-shadow: var(--press-1); transform: none; }
 
 .add-part { margin-top: var(--s-3); }
@@ -276,8 +272,8 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
    pinned to the top edge while everything under it moves down. A left edge has no such argument
    with the browser, and the legend lines up with the fields either way. */
 .fgroup { border: 0; border-left: 3px solid color-mix(in srgb, var(--qtone, var(--accent)) 45%, transparent);
-  margin: 0 0 var(--s-6); padding: 0 0 0 var(--s-5); min-width: 0; border-radius: var(--r-sm);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--qtone, var(--accent)) 8%, transparent), transparent 220px); }
+  margin: 0 0 var(--s-6); padding: 0 0 0 var(--s-4); min-width: 0; border-radius: var(--r-sm);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--qtone, var(--accent)) 6%, transparent), transparent 150px); }
 .fgroup > legend { font: var(--t-eyebrow); letter-spacing: var(--ls-eyebrow); text-transform: uppercase;
   color: var(--qtone, var(--accent)); padding: 0; margin-bottom: var(--s-2); font-weight: 700; }
 .fgroup > legend::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: var(--r-full);
@@ -287,7 +283,7 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
 @media (min-width: 760px) { .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; } .form-grid.cols-2 { grid-template-columns: 1fr 1fr; } }
 
 .opt-row { display: flex; gap: var(--s-2); align-items: center; margin: var(--s-2) 0; }
-.opt-row input[type=text] { flex: 1; min-width: 0; min-height: 40px; padding: var(--s-2) var(--s-4);
+.opt-row input[type=text] { flex: 1; min-width: 0; min-height: 36px; padding: var(--s-2) var(--s-3);
   border-radius: var(--r-md); border: 0; box-shadow: var(--press-1); background: var(--well); color: var(--on-surface); }
 .opt-row label { display: flex; align-items: center; gap: var(--s-1); font: var(--t-label-md); color: var(--muted); white-space: nowrap; }
 .blank-row { display: grid; grid-template-columns: 3.2em 1fr; gap: var(--s-2); align-items: start; margin: var(--s-2) 0; }
@@ -297,22 +293,21 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
 
 /* One check on a code question. It turns green or red once you have run the model answer. */
 .test-card { border: 0; border-left: 4px solid var(--outline-variant); border-radius: var(--r-md);
-  padding: var(--s-4); margin: var(--s-3) 0; background-color: var(--card); background-image: var(--sheen);
-  box-shadow: var(--lift-1); }
+  padding: var(--s-3); margin: var(--s-2) 0; background-color: var(--surface-container-low); }
 .test-card.pass { border-left-color: var(--success); background-color: var(--good-soft); }
 .test-card.fail { border-left-color: var(--error); background-color: var(--bad-soft); }
 .test-top { display: flex; gap: var(--s-2); align-items: center; }
-.test-top input { flex: 1; min-width: 0; min-height: 40px; padding: var(--s-2) var(--s-4);
+.test-top input { flex: 1; min-width: 0; min-height: 36px; padding: var(--s-2) var(--s-3);
   border-radius: var(--r-md); font-weight: 600; border: 0; box-shadow: var(--press-1); background: var(--well); color: var(--on-surface); }
 .test-body { display: grid; gap: var(--s-2); margin-top: var(--s-2); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .test-body { grid-template-columns: minmax(0, 3fr) 150px minmax(0, 2fr); } }
-.test-body input, .test-body select, .test-msg input { width: 100%; min-height: 40px; padding: var(--s-2) var(--s-4);
+.test-body input, .test-body select, .test-msg input { width: 100%; min-height: 36px; padding: var(--s-2) var(--s-3);
   border-radius: var(--r-md); border: 0; box-shadow: var(--press-1); background: var(--well); color: var(--on-surface); }
 .test-msg { margin-top: var(--s-2); }
 .test-res { margin-top: var(--s-2); font: var(--t-mono-sm); white-space: pre-wrap; }
 .test-res.ok { color: var(--good); } .test-res.no { color: var(--bad); }
 
-.help { background: var(--well); box-shadow: var(--press-1); border-radius: var(--r-md); padding: var(--s-3) var(--s-4);
+.help { background: var(--surface-container-low); border-radius: var(--r-md); padding: var(--s-3) var(--s-4);
   font: var(--t-body-md); color: var(--muted); }
 .help code { background: var(--surface-container); }
 .help summary { cursor: pointer; font-weight: 600; color: var(--ink); }
@@ -321,8 +316,8 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
    rides above the page as you scroll, so it gets a real lift — and it goes amber the moment
    there is something unsaved in it, which is the one thing you can lose on this screen. */
 .savebar { position: sticky; top: calc(var(--head-h) - var(--s-1)); z-index: 5; display: flex; gap: var(--s-3);
-  align-items: center; flex-wrap: wrap; background-image: var(--panel); border: 0; border-left: 4px solid var(--good);
-  border-radius: var(--r-lg); padding: var(--s-3) var(--s-5); box-shadow: var(--lift-2); }
+  align-items: center; flex-wrap: wrap; background-image: var(--panel); border: 0; border-left: 3px solid var(--good);
+  border-radius: var(--r-md); padding: var(--s-3) var(--s-4); box-shadow: var(--lift-2); }
 .savebar:has(.state.dirty) { border-left-color: var(--hint);
   background-image: linear-gradient(90deg, color-mix(in srgb, var(--hint) 12%, transparent), transparent 320px), var(--panel); }
 .savebar .state { color: var(--muted); font: var(--t-body-md); margin-right: auto; display: inline-flex;
@@ -332,14 +327,14 @@ tr.detail td { background: var(--surface-container-low); white-space: normal; pa
 .savebar .state.dirty { color: var(--on-hint-soft); font-weight: 700; }
 .savebar .state.dirty::before { background: var(--hint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hint) 30%, transparent); }
 .issues { background: var(--bad-soft); color: var(--on-bad-soft); border-radius: var(--r-md); padding: var(--s-4) var(--s-5);
-  font: var(--t-body-md); border-left: 4px solid var(--bad); box-shadow: var(--lift-1); }
+  font: var(--t-body-md); border-left: 3px solid var(--bad); }
 .issues ul { margin: var(--s-1) 0; padding-left: var(--s-5); }
 
 /* The count of people waiting to be let in, on the Instructors tab. */
 .tab .badge { display: inline-block; min-width: 19px; margin-left: var(--s-2); padding: 2px 6px;
-  border-radius: var(--r-full); background-color: var(--hint); background-image: var(--sheen);
+  border-radius: var(--r-full); background-color: var(--hint);
   color: var(--on-warning); font: var(--t-label-sm);
-  line-height: 1.5; text-align: center; box-shadow: var(--lift-1); }
+  line-height: 1.5; text-align: center; }
 
 /* ─────────── dialogs ─────────── */
 dialog.dlg { border: 0; border-radius: var(--r-xl); padding: 0; width: min(92vw, 560px); box-shadow: var(--lift-3);
@@ -363,7 +358,7 @@ dialog.dlg::backdrop { background: color-mix(in srgb, var(--scrim) 55%, transpar
 .markq .notes div { margin-top: var(--s-2); white-space: pre-wrap; font: var(--t-body-md); color: var(--ink); }
 .marklist { display: flex; flex-direction: column; gap: var(--s-4); max-height: 60vh; overflow-y: auto; padding: var(--s-1); }
 .markrow { border: 0; border-left: 4px solid var(--hint); border-radius: var(--r-md);
-  padding: var(--s-4) var(--s-5); background-image: var(--panel); box-shadow: var(--lift-1); }
+  padding: var(--s-3) var(--s-4); background-color: var(--card); }
 .markrow.done { border-left-color: var(--good); }
 .markrow .who { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-2); }
 .markrow .state { margin-left: auto; font: var(--t-label-md); color: var(--muted); font-weight: 600; }
@@ -381,8 +376,7 @@ dialog.dlg::backdrop { background: color-mix(in srgb, var(--scrim) 55%, transpar
 .person { display: inline-flex; align-items: center; gap: var(--s-3); text-decoration: none; color: inherit; }
 .person:hover b { text-decoration: underline; }
 .avatar { flex: none; width: 32px; height: 32px; border-radius: var(--r-full); display: inline-grid; place-items: center;
-  font: var(--t-label-md); font-weight: 600; letter-spacing: .02em; box-shadow: var(--lift-1);
-  background-image: var(--sheen); }
+  font: var(--t-label-md); font-weight: 600; letter-spacing: .02em; }
 .avatar.tone-0 { background-color: var(--secondary-container); color: var(--on-secondary-container); }
 .avatar.tone-1 { background-color: var(--info-container);      color: var(--on-info-container); }
 .avatar.tone-2 { background-color: var(--tertiary-container);  color: var(--on-tertiary-container); }
@@ -394,8 +388,8 @@ dialog.dlg::backdrop { background: color-mix(in srgb, var(--scrim) 55%, transpar
 /* The mark, on a screen where the header is hidden behind the sheet. */
 .gate-brand { margin-bottom: var(--s-6); font: var(--t-title-lg); }
 .btn.google { display: flex; align-items: center; justify-content: center; gap: var(--s-3); width: 100%;
-  background-color: var(--card); background-image: var(--panel); color: var(--ink); border: 0; font-weight: 600; }
-.btn.google:hover { box-shadow: var(--lift-2); }
+  background-color: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
+.btn.google:hover { background-color: var(--surface-container); }
 .or { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-5) 0 2px; color: var(--muted); font: var(--t-body-sm); }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
 
