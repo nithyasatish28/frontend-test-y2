@@ -18,14 +18,19 @@ const TYPES = { mcq: "Multiple choice", blanks: "Fill in the blanks", code: "Cod
 // The short name that fits on a chip in the question list.
 const shortType = q => q.type === "code" ? (q.lang === "react" ? "React" : q.lang === "python" ? "Python" : q.lang === "terminal" ? "Terminal" : "JS")
   : q.type === "mcq" ? "MCQ" : q.type === "subjective" ? "Written" : "Blanks";
-// What the type-specific half of the form is for: a name for the group, and the sentence that
-// used to be the name, which is now behind the "i" beside it.
-const TYPED_LEGEND = {
-  mcq: ["Options", "The options a student picks from, and which one of them is right."],
-  blanks: ["Blanks", "The code students see, and what has to go in each gap for the mark."],
-  code: ["Answer and checks", "The model answer, and the checks a student's code has to pass."],
-  subjective: ["Marking", "Nobody is marked by the app here — this is what you read while marking by hand."],
-};
+// What the type-specific half of the form is called.
+const TYPED_LEGEND = { mcq: "Options", blanks: "Blanks", code: "Answer and checks", subjective: "Marking" };
+
+// Whether this question has anything set up that changing its kind would throw away. A warning
+// that sits on the screen for ever is a poor way to protect something; asking at the moment it
+// would be lost is a better one, and it costs nothing when there is nothing to lose.
+const hasMarking = q =>
+  q.type === "mcq" ? (q.options || []).some(o => String(o).trim())
+  : q.type === "blanks" ? String(q.code || "").trim() !== "" ||
+      (q.blanks || []).some(b => (b.accept || []).some(a => String(a).trim()))
+  : q.type === "code" ? (q.tests || []).length > 0 ||
+      [q.starter, q.solution, q.setup].some(v => String(v || "").trim())
+  : String(q.expected || "").trim() !== "";
 const OPS = { equals: "is equal to", includes: "contains the text", matches: "matches the pattern", truthy: "is true", source: "Their code matches the pattern" };
 const clone = v => JSON.parse(JSON.stringify(v));
 // What a folded code box says about itself on its own summary line, so that folding it away is
@@ -258,7 +263,6 @@ export function mount(view, ctx, setId) {
       <div class="page-head">
         <span class="pill q-${esc(q.type || "")}">${lab.label}</span>
         <select class="head-pick" data-type aria-label="Kind of question">${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${k === q.type ? "selected" : ""}>${v}</option>`).join("")}</select>
-        ${info("Changing the kind of question clears whatever marking is set up for it below.", "Changing the kind")}
         <label class="head-field"><span>Points</span><input data-points type="number" min="0.5" step="0.5"
           value="${q.points ?? ""}" placeholder="${set.points ?? 1}" title="Blank uses the set's own ${set.points ?? 1}"></label>
         <div class="ph-actions">
@@ -266,22 +270,17 @@ export function mount(view, ctx, setId) {
         </div>
       </div>
       <fieldset class="fgroup">
-        <legend>Question ${info(
-          "The first line is what names this question in the list, so make it the question itself rather than a heading. " +
-          "You can use **bold**, \`code\`, lists (lines starting with - or 1.), > for a tip box, and three backticks on " +
-          "their own lines for a code block — \`\`\`python to colour it as Python.",
-          "Writing the question")}</legend>
+        <legend>Question</legend>
         <div class="field"><textarea data-q="prompt" rows="5" aria-label="The question students read"
-          placeholder="What students read.">${esc(q.prompt)}</textarea></div>
+          placeholder="What students read. Its first line names it in the list. **bold**, \`code\`, - for a list, \`\`\` for a code block."
+          >${esc(q.prompt)}</textarea></div>
       </fieldset>
       <fieldset class="fgroup">
-        <legend>${esc((TYPED_LEGEND[q.type] || [""])[0])} ${info((TYPED_LEGEND[q.type] || ["", ""])[1], "What this is for")}</legend>
+        <legend>${esc(TYPED_LEGEND[q.type] || "")}</legend>
         <div data-typed></div>
       </fieldset>
       <fieldset class="fgroup">
-        <legend>Hint ${info(
-          "A student who opens the hint loses the set's hint cost. Leave it empty and this question has no hint.",
-          "What a hint costs")}</legend>
+        <legend>Hint</legend>
         <div class="field"><textarea data-q="hint" rows="2" aria-label="The hint"
           placeholder="Shown only if a student asks for it, and it costs them.">${esc(q.hint || "")}</textarea></div>
 
@@ -291,6 +290,9 @@ export function mount(view, ctx, setId) {
       if (inp.dataset.q === "prompt") { const it = view.querySelector(`.qitem[data-id="${q.id}"] .ttl`); if (it) it.textContent = promptLine(inp.value, 80) || "Not written yet"; }
     }));
     form.querySelector("[data-type]").addEventListener("change", e => {
+      if (hasMarking(q) && !confirm(`Changing this to ${TYPES[e.target.value]} clears the marking set up for it. Change it anyway?`)) {
+        e.target.value = q.type; return;
+      }
       const fresh = newQuestion(e.target.value, q.section);
       const keep = { id: q.id, prompt: q.prompt, hint: q.hint, ...(q.points ? { points: q.points } : {}) };
       for (const k of Object.keys(q)) delete q[k];

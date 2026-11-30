@@ -197,6 +197,12 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 .editor-main { min-width: 0; display: grid; gap: 13px; align-content: start; padding: 14px 16px 36px; }
 .side { background: var(--card); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; }
 .side-head { display: flex; justify-content: flex-end; padding: 8px 8px 2px; }
+/* The fold arrow is chrome, and chrome should not compete with the questions beside it. It is
+   barely there until the pointer is in the rail — and always there to a keyboard, which has no
+   pointer to bring it back with. */
+.side-head .nav-toggle { border-color: transparent; color: var(--line); }
+.side:hover .nav-toggle { color: var(--muted); }
+.side .nav-toggle:hover, .side .nav-toggle:focus-visible { border-color: var(--line); color: var(--accent); }
 .side-body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 12px 16px; }
 
 @media (min-width: 1100px) {
@@ -219,6 +225,8 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
   /* A question with something missing still says so when there is no room for the words. */
   [data-qside="mini"] .qitem:has(.warnmark:not(:empty)) { box-shadow: inset 2px 0 0 var(--bad); }
   [data-qside="mini"] .nav-toggle svg { transform: rotate(180deg); }
+  /* Folded, it is the only way back, so it stops being shy. */
+  [data-qside="mini"] .side-head .nav-toggle { color: var(--muted); }
 }
 /* Below that the rail is simply the top of the page, and there is nothing to fold it into. */
 @media (max-width: 1099px) { .side-head { display: none; } }

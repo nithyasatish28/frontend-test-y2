@@ -57,8 +57,10 @@ is("the set's own settings are grouped", legends.includes("This set"), true);
 is("so is the question itself", legends.includes("Question"), true);
 is("and the group for this kind is named for it", legends.includes("Options"), true);
 is("and the hint comes last", legends.includes("Hint"), true);
-is("the sentence that name used to be is behind an i",
-  !!view.querySelector(".fgroup > legend .info-dot"), true);
+// Nothing in this form is explained by a dot any more. What each box is for is on the box, in
+// its placeholder, and the one thing that could cost you something asks you at the time.
+is("no legend carries an i", view.querySelectorAll("[data-form] .fgroup > legend .info-dot").length, 0);
+is("the question box says how to write in it", /bold/.test(view.querySelector('[data-q="prompt"]').placeholder), true);
 // ── what a question is, and what it is worth, sit at the top of it ──
 // The picker says "Multiple choice" by itself, so it replaced the heading that said the same.
 const head = view.querySelector("[data-form] .page-head");
