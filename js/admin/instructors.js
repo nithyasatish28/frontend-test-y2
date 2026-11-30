@@ -5,6 +5,7 @@
 // An ordinary instructor sees the list and nothing else; the rules enforce that, not this file.
 import { esc, day, dateTime, fmtPts, confirmClick, toast } from "../lib/util.js";
 import { INSTRUCTOR_EMAIL_DOMAIN } from "../config.js";
+import { info } from "../ui/info.js";
 
 export function mount(view, ctx, uid) {
   const { store } = ctx;
@@ -16,20 +17,19 @@ export function mount(view, ctx, uid) {
 
   view.innerHTML = `
     <section class="card">
-      <div class="page-head"><h1>Instructors</h1>
+      <div class="page-head"><h1>Instructors ${info(
+        `Anyone with a ${INSTRUCTOR_EMAIL_DOMAIN} email can ask to be let in. They confirm their email first, then ` +
+        "you approve them here, and until that happens they cannot see a single question, answer or score. Nobody " +
+        "else sees this page: an instructor you let in gets Live, Sessions and Questions, and never the list of who " +
+        "else is here.", "Who can get in, and what they see")}</h1>
         <span class="spill done">You’re the super admin</span></div>
-      <p class="sub">Anyone with a <b>${esc(INSTRUCTOR_EMAIL_DOMAIN)}</b> email can ask to be let in. They confirm their
-        email first, then you approve them here. Until that happens they can’t see a single question, answer or score.</p>
-      <p class="note">Nobody else sees this page: an instructor you let in gets Live, Sessions and Questions, and
-        never the list of who else is here.</p>
     </section>
     <section class="card" data-orphans hidden></section>
     <section class="card" data-reqs hidden></section>
     <section class="card">
-      <h2>Instructors</h2>
+      <h2>Instructors ${info("A second super admin is worth having: if you lose your account, nobody can approve " +
+        "anyone again. Pass the role to someone you trust with the whole app.", "Why a second super admin")}</h2>
       <div class="tablewrap"><table class="sc" data-admins></table></div>
-      <p class="note">A second super admin is worth having: if you lose your account, nobody can approve
-        anyone again. Pass the role to someone you trust with the whole app.</p>
     </section>`;
 
   const drawRequests = () => {

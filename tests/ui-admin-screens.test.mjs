@@ -26,7 +26,9 @@ const ctx = { store, user: { uid, email: "demo@example.com" }, role: "super", ow
 // ── Sessions, with nothing in it yet ──
 let off = sessions.mount(view, ctx);
 await tick(120);
-is("the page says what a session is", view.querySelector(".ph-text .sub").textContent.includes("one sitting of a test"), true);
+// The sentence is on the heading's "i" now rather than printed under it every time.
+is("the page can still say what a session is",
+  view.querySelector("h1 .info-pop").textContent.includes("one sitting of a test"), true);
 is("its two actions are to the right", [...view.querySelectorAll(".ph-actions .btn")].length, 2);
 is("an empty list explains itself rather than showing nothing",
   !!view.querySelector("td.empty, .empty"), true);

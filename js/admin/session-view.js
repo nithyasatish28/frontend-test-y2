@@ -3,6 +3,8 @@ import { esc, fmtPts, mmss, clock, dateTime, confirmClick, download, csvLine, co
 import { stats, cellCode, answerText, qPoints } from "../lib/grade.js";
 import { phaseOf, phasePill, newSession } from "./sessions.js";
 import { regradeDialog } from "./regrade.js";
+import { menu } from "../ui/menu.js";
+import { info } from "../ui/info.js";
 import { markingDialog, unmarkedCount, subjectiveQuestions } from "./marking.js";
 import { answerKeyFor } from "../lib/grade.js";
 
@@ -46,7 +48,7 @@ export function mount(view, ctx, sid, isLiveTab = false) {
         <div class="sess-actions" data-actions></div>
       </div>
       <p class="note holds-a-line" data-note></p>
-      <div class="linkbox"><b>Student link</b><input readonly data-link aria-label="Student link"><button class="btn ghost small" data-copy type="button">Copy</button><a class="btn ghost small" data-open target="_blank" rel="noopener">Open</a></div>
+      <div class="linkbox"><b>Student link ${info("Students open this link and type their name. It is the only thing they need — there is no account to make.", "The student link")}</b><input readonly data-link aria-label="Student link"><button class="btn ghost small" data-copy type="button">Copy</button><a class="btn ghost small" data-open target="_blank" rel="noopener">Open</a></div>
       <p class="note tight" data-linknote></p>
     </section>
     <section class="tiles" data-tiles></section>
@@ -55,7 +57,11 @@ export function mount(view, ctx, sid, isLiveTab = false) {
     <section class="card">
       <div class="page-head">
         <div class="ph-text"><h2>Students</h2><p class="sub">Click a student to see exactly what they answered.</p></div>
-        <div class="ph-actions"><button class="btn small" data-release type="button" hidden></button><button class="btn small" data-mark type="button" hidden>Mark written answers</button><button class="btn ghost small" data-regrade type="button">Re-grade &amp; verify</button><button class="btn ghost small" data-csv type="button">Download scores (CSV)</button><button class="btn ghost small" data-csv2 type="button">Download all answers (CSV)</button></div>
+        <div class="ph-actions"><button class="btn small" data-release type="button" hidden></button><button class="btn small" data-mark type="button" hidden>Mark written answers</button>${menu(
+          `<button data-csv type="button" role="menuitem">Download scores (CSV)</button>` +
+          `<button data-csv2 type="button" role="menuitem">Download all answers (CSV)</button>` +
+          `<button data-regrade type="button" role="menuitem">Re-grade &amp; verify</button>`,
+          "More for this session")}</div>
       </div>
       <div class="tools">
         <input type="search" data-search placeholder="Search by name" aria-label="Search students">
@@ -133,7 +139,11 @@ export function mount(view, ctx, sid, isLiveTab = false) {
     $("[data-label]").innerHTML = `${esc(session.title || "Session")} · ${phasePill(session)}`;
     if (ph === "waiting") {
       $("[data-big]").textContent = `${n} student${n === 1 ? "" : "s"} joined`;
-      $("[data-subline]").textContent = `${session.questions.length} questions from “${session.setTitle}”. Students open the link, log in and wait. Press Start when everyone is in.`;
+      // What this session is, at a glance. How a waiting room works is on the "i" beside the
+      // heading — it is the same every time and reading it twice teaches you nothing.
+      $("[data-subline]").innerHTML = `${session.questions.length} questions from “${esc(session.setTitle)}” ${info(
+        "Students open the link, log in, and wait. Press Start when everyone is in, and every waiting student's " +
+        "test opens by itself.", "How the waiting room works")}`;
     } else if (ph === "running") {
       const waiting = rows.filter(r => r.status === "waiting").length;
       $("[data-big]").textContent = `${mmss(end - now())} left`;
@@ -149,7 +159,7 @@ export function mount(view, ctx, sid, isLiveTab = false) {
     view.querySelector(".linkbox").hidden = $("[data-linknote]").hidden = !!session.imported;
     $("[data-linknote]").textContent = ph === "ended"
       ? (now() < (session.endAt || end) + 10 * 60000 ? "The test has ended. This link closes 10 minutes after the end, so students can still see their score until then." : "This link is closed: the test has ended.")
-      : "Students open this link and type their name. It closes 10 minutes after the test ends.";
+      : "It closes 10 minutes after the test ends.";
     // The timer ran out: mark it ended so late saves are refused after the grace period.
     if (ph === "ended" && session.status === "running" && !endingNow) {
       endingNow = true;

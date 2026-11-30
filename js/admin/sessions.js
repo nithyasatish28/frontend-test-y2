@@ -2,6 +2,7 @@
 import { esc, fmtPts, dateTime, uid as randomId, confirmClick, toast } from "../lib/util.js";
 import { publishSet, sessionSecret } from "../lib/grade.js";
 import { dialog } from "./dialog.js";
+import { info } from "../ui/info.js";
 import { importOld } from "./import-old.js";
 
 export const phaseOf = (s, now = Date.now()) =>
@@ -18,8 +19,8 @@ export function mount(view, ctx, owner) {
   const { store } = ctx;
   view.innerHTML = `
     <div class="page-head">
-      <div class="ph-text"><h1>Sessions</h1>
-        <p class="sub">A session is one sitting of a test. Each one keeps its own results, so you can come back to old ones any time.</p></div>
+      <div class="ph-text"><h1>Sessions ${info("A session is one sitting of a test. Each one keeps its own results, so you can come back to an old one at any time.", "What a session is")}</h1>
+</div>
       <div class="ph-actions">
         <button class="btn ghost" data-import type="button">Import old results</button>
         <button class="btn" data-new type="button">New session</button></div>
