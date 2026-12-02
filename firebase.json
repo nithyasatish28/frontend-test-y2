@@ -13,7 +13,10 @@
       "tests/**",
       "package.json",
       "package-lock.json",
-      "node_modules/**"
+      "node_modules/**",
+      "index*.html",
+      "cards.html",
+      "overlay.html"
     ],
     "headers": [
       {
