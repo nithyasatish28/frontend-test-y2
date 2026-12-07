@@ -1,7 +1,7 @@
 // Demo backend: same functions as firebase.js, but everything lives in this browser's localStorage.
 // Open the student page and the admin page in two tabs and they talk to each other.
 // Logins are per tab, so you can be the instructor in one tab and a student in another.
-import { nameKey, uid as randomId } from "../lib/util.js";
+import { nameKey, uid as randomId, clone } from "../lib/util.js";
 import { STARTER_SETS } from "../data/starter-sets.js";
 import { publishSet, sessionSecret } from "../lib/grade.js";
 import { presenting } from "../config.js";
@@ -9,7 +9,6 @@ import { presenting } from "../config.js";
 const KEY = "class-test-demo-v1";
 const fail = msg => { const e = new Error(msg); e.friendly = true; return e; };
 const NOW = { __now: true };
-const clone = v => JSON.parse(JSON.stringify(v));
 const stamp = v => {
   if (v && v.__now) return Date.now();
   if (Array.isArray(v)) return v.map(stamp);
@@ -71,7 +70,7 @@ function demoSession(docs, { id, setKey, title, status, minutes, startedMinutesA
   const started = Date.now() - startedMinutesAgo * 60000;
   docs["sessions/" + id] = {
     title, setId: setKey, setTitle: set.title || "", minutes, status, salt,
-    hintPenalty: set.hintPenalty ?? 0.5, hintsAllowed: set.hintsAllowed !== false,
+    hintPenalty: set.hintPenalty ?? 0, hintsAllowed: set.hintsAllowed !== false,
     partMarks: set.partMarks !== false, ownerUid: "demo-owner", ownerName: "demo@example.com",
     createdAt: started, startAt: started,
     ...(status === "ended" ? { endAt: started + minutes * 60000, resultsReleased: true } : {}),

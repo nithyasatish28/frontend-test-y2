@@ -328,18 +328,23 @@ tr.detail td { background: #fbfcfb; white-space: normal; padding: 12px 14px 18px
 .opt-row.right label { color: var(--good); font-weight: 700; }
 .opt-row input[type=text] { flex: 1; min-width: 0; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; }
 .opt-row label { display: flex; align-items: center; gap: 4px; font-size: .85rem; color: var(--muted); white-space: nowrap; }
-.blank-row { display: grid; grid-template-columns: 3.2em 1fr; gap: 8px; align-items: start; margin: 6px 0; }
+.blank-row { display: grid; grid-template-columns: 7.4em 1fr; gap: 8px; align-items: start; margin: 6px 0; }
 .blank-row b { font-family: var(--f-code); padding-top: 8px; }
+/* Where that blank was written, under its number: twelve rows of __n__ otherwise say nothing. */
+.blank-row b small { display: block; font: 400 .72rem var(--f-body); color: var(--muted); padding-top: 2px; }
 .blank-row textarea { width: 100%; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 9px; font: .9rem var(--f-code); resize: vertical; }
 .test-card { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; background: #fcfdfc; }
 .test-card.pass { border-color: #9fd8b5; background: #f4fbf6; }
 .test-card.fail { border-color: #f3c3bd; background: #fff8f7; }
 .test-top { display: flex; gap: 8px; align-items: center; }
-.test-top input { flex: 1; min-width: 0; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 9px; font-weight: 600; }
-.test-body { display: grid; gap: 6px; margin-top: 8px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 900px) { .test-body { grid-template-columns: minmax(0, 3fr) 150px minmax(0, 2fr); } }
-.test-body input, .test-body select, .test-msg input { width: 100%; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; }
-.test-msg { margin-top: 6px; }
+.test-top input { flex: 1; min-width: 0; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 9px; }
+/* Everything a check does not usually need: the comparison, a name of its own, a message. */
+.test-more { margin-top: 6px; font-size: .86rem; }
+.test-more summary { cursor: pointer; color: var(--muted); width: fit-content; }
+.test-more[open] summary { margin-bottom: 6px; }
+.test-body { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .test-body { grid-template-columns: 170px minmax(0, 1fr); } }
+.test-body input, .test-body select, .test-more input { width: 100%; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 9px; background: #fff; }
 .test-res { margin-top: 6px; font: .82rem var(--f-code); white-space: pre-wrap; }
 .test-res.ok { color: var(--good); } .test-res.no { color: var(--bad); }
 /* Fields that belong together, under the name of what they are for. */
@@ -407,3 +412,17 @@ dialog.dlg::backdrop { background: rgba(23,32,29,.55); }
 .btn.google:hover { border-color: var(--muted); }
 .or { display: flex; align-items: center; gap: 10px; margin: 18px 0 2px; color: var(--muted); font-size: .82rem; }
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* The question box for fill in the blanks: a plain writing surface with one piece of
+   formatting on it — a code face, turned on and off like a font. */
+.richwrap { border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; }
+.richwrap:focus-within { border-color: var(--accent); }
+.rich-tools { display: flex; gap: 6px; padding: 7px 8px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.rich-tools .rt { border: 1.5px solid var(--line); background: var(--card); color: var(--ink);
+  border-radius: 8px; padding: 5px 11px; font: 600 .82rem var(--f-body); cursor: pointer; }
+.rich-tools .rt:hover { border-color: var(--accent); color: var(--accent); }
+.rich-tools .rt[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.richbox { min-height: 110px; border: 0; border-radius: 0; background: var(--card);
+  padding: 10px 14px; font: inherit; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; }
+.richbox:empty::before { content: attr(data-placeholder); color: var(--muted); }
+.richbox code { font-family: var(--f-code); font-size: .9em; background: #eef2f0; border-radius: 4px; padding: 1px 5px; }

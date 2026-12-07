@@ -12,6 +12,7 @@ export const clock = t => new Date(t).toLocaleTimeString([], { hour: "2-digit", 
 export const dateTime = t => new Date(t).toLocaleString([], { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 export const day = t => new Date(t).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" });
 
+export const clone = v => JSON.parse(JSON.stringify(v));
 export const uid = (n = 12) => {
   const a = "abcdefghijkmnpqrstuvwxyz23456789";
   const bytes = crypto.getRandomValues(new Uint8Array(n));
@@ -26,8 +27,11 @@ export const uid = (n = 12) => {
 // into the other changes nothing a student sees, and leaves one box to write a question in
 // instead of two.
 //
-// Blanks keep their own `code`: there it is not decoration but the thing being answered, with
-// the __1__ gaps in it. Code questions never used the field at all.
+// Blanks used to be the exception, and kept their own `code`: there it was not decoration but
+// the thing being answered, with the __1__ gaps in it. That stopped being a reason once a gap
+// could be written into the question itself — a __1__ inside a fenced block is the same blank,
+// marked the same way — so blanks fold in too and nothing is left with two boxes. Code questions
+// never used the field at all.
 //
 // `rows` goes the same way and is not folded anywhere, because it was never content: it set how
 // tall a student's answer box started, and the box grows with what is typed into it now.
@@ -42,6 +46,16 @@ export function foldIntoPrompt(questions) {
     moved++;
   };
   for (const q of questions || []) {
+    if (q.type === "blanks") {
+      // `lang` only ever chose the colouring, so it becomes the fence's own tag. Nothing here is
+      // run: a blank is checked against the words you accept, whether it sits in a sentence or
+      // in a line of Python.
+      const code = String(q.code || "").replace(/\s+$/, "");
+      const fence = q.lang === "python" ? "python" : q.lang === "shell" || q.lang === "terminal" ? "shell" : q.lang === "text" ? "" : "js";
+      if (code.trim()) add(q, "```" + fence + "\n" + code + "\n```");
+      delete q.code; delete q.lang;
+      continue;
+    }
     if (q.type !== "mcq" && q.type !== "subjective") continue;
     const code = String(q.code || "").replace(/\s+$/, "");
     if (code.trim()) add(q, "```" + (q.codeLang || (q.type === "mcq" ? "js" : "text")) + "\n" + code + "\n```");
@@ -62,7 +76,11 @@ export const promptLine = (text, max = 64) => {
   const first = body.split("\n").map(l => l.trim()).find(Boolean) || "";
   const flat = first
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    // A blank is held aside while the Markdown marks come off, or stripping the underscores
+    // would leave a bare number: "The capital of France is 1," reads as an answer, not a gap.
+    .replace(/__\d+__/g, "\u0000")
     .replace(/[*_`>#]/g, "")
+    .replace(/\u0000/g, "___")
     .replace(/^\s*[-+]\s+|^\s*\d+\.\s+/, "")
     .replace(/\s+/g, " ")
     .trim();

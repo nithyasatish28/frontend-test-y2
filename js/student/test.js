@@ -199,12 +199,13 @@ export class Test {
   /* ─────────── Screens ─────────── */
   rulesHtml() {
     const s = this.session, n = s.questions.length, secs = s.sections.map(x => x.title.toLowerCase()).filter(Boolean);
-    const pen = s.hintPenalty ?? 0.5, all = s.questions.map(q => qPoints(q, s)), lo = Math.min(...all), hi = Math.max(...all);
+    const pen = s.hintPenalty ?? 0, all = s.questions.map(q => qPoints(q, s)), lo = Math.min(...all), hi = Math.max(...all);
+    const charged = pen > 0 && s.hintsAllowed !== false;
     const ptsText = lo === hi ? `+${fmtPts(lo)}` : `+${fmtPts(lo)}–${fmtPts(hi)}`, ptsLabel = lo === hi ? "for each correct answer" : "per correct answer (shown on each question)";
     return `<p>${n} question${n === 1 ? "" : "s"}${secs.length ? ` in ${secs.length} part${secs.length === 1 ? "" : "s"}: ${esc(secs.join(", "))}` : ""}.</p>
       <div class="rules">
         <div><b class="pos">${ptsText}</b><span>${ptsLabel}</span></div>
-        <div><b class="neg">−${fmtPts(pen)}</b><span>for each hint you open</span></div>
+        ${charged ? `<div><b class="neg">−${fmtPts(pen)}</b><span>for each hint you open</span></div>` : ""}
         <div><b>${s.minutes}</b><span>minutes</span></div>
       </div>
       <ul>
@@ -320,13 +321,13 @@ export class Test {
   }
 
   renderScores() {
-    const s = this.session, st = stats(s, this.A.q), pen = s.hintPenalty ?? 0.5;
+    const s = this.session, st = stats(s, this.A.q), pen = s.hintPenalty ?? 0;
     // An exam shows nothing until the instructor has marked it and released the results.
     const hidden = s.examMode && !s.resultsReleased;
     el("bigScore").innerHTML = hidden ? `<span class="not-yet">Not marked yet</span>` : `${fmtPts(st.score)}<small> / ${fmtPts(st.max)}</small>`;
     el("stCorrect").textContent = hidden ? st.done : st.correct;
     el("stCorrectLabel").textContent = hidden ? "answered" : "correct";
-    el("stHints").textContent = st.hints; el("stHintsLabel").textContent = `hints (−${fmtPts(pen)} each)`;
+    el("stHints").textContent = st.hints; el("stHintsLabel").textContent = pen > 0 ? `hints (−${fmtPts(pen)} each)` : "hints";
     el("stLeft").textContent = st.total - st.done;
     const note = el("finishNote");
     if (hidden && note) note.textContent = "Your instructor marks this test afterwards. Come back to this link to see how you did — it stays open for 6 hours after the test ends.";

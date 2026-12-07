@@ -1,6 +1,8 @@
 // Answer keys, scoring and turning an editable question set into what students receive.
 // Students get hashed answers (salted per session) for multiple choice and blanks, never the plain text.
 
+import { checkName } from "./checks.js";
+
 export function cyrb53(str, seed = 0) {
   let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
   for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
@@ -24,6 +26,11 @@ export function labelQuestions(set) {
   });
 }
 export const blankNumbers = code => [...String(code || "").matchAll(/__(\d+)__/g)].map(m => Number(m[1]));
+// A blank can be written straight into the question — "The capital of France is __1__." — as well
+// as into the code block, and a question may use both. These are its blanks in the order a
+// student meets them: the question first, then the code. Everything that counts blanks goes
+// through here, so the nth accepted answer always belongs to the nth box on the page.
+export const blanksOf = q => blankNumbers(`${q?.prompt || ""}\n${q?.code || ""}`);
 
 /* ─────────── Question set → session copy ─────────── */
 export function publishQuestion(q, salt) {
@@ -33,7 +40,7 @@ export function publishQuestion(q, salt) {
     return { ...base, code: q.code || "", codeLang: q.codeLang || "js", options: q.options || [], key: hashOf(salt, q.id, String(q.answer)) };
   }
   if (q.type === "blanks") {
-    const nums = blankNumbers(q.code);
+    const nums = blanksOf(q);
     const keys = nums.map(n => {
       const b = (q.blanks || []).find(x => Number(x.n) === n) || { accept: [] };
       // joined with "|" because Firestore can't store an array inside an array
@@ -62,7 +69,7 @@ export function examQuestion(q) {
   const out = { ...q };
   delete out.key;
   delete out.keys;
-  if (out.tests) out.tests = out.tests.map(t => ({ name: t.name || t.expr || "Check" }));
+  if (out.tests) out.tests = out.tests.map(t => ({ name: checkName(t) }));
   return out;
 }
 
@@ -88,7 +95,7 @@ export function sessionSecret(set, salt) {
   for (const q of labelled) {
     if (q.type === "mcq" && q.answer != null) plain[q.id] = { pick: Number(q.answer) };
     else if (q.type === "blanks") {
-      plain[q.id] = { accept: blankNumbers(q.code).map(n =>
+      plain[q.id] = { accept: blanksOf(q).map(n =>
         (((q.blanks || []).find(b => Number(b.n) === n) || {}).accept || []).filter(a => String(a).trim())) };
     }
   }
@@ -145,7 +152,7 @@ export function partPoints(entry, session, q, full = qPoints(q, session)) {
 
 export function entryPoints(entry, session, q) {
   if (!entry) return 0;
-  const hint = entry.h ? (session.hintPenalty ?? 0.5) : 0;
+  const hint = entry.h ? (session.hintPenalty ?? 0) : 0;
   // A hand-marked answer carries whatever the instructor gave it, part marks included.
   if (typeof entry.awarded === "number") return entry.awarded - hint;
   const full = qPoints(q, session);

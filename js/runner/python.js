@@ -6,6 +6,7 @@
 //     OUTPUT   everything the program printed (run with the question's sample input)
 //     run("3\n4")   run the whole program again with this input, and get what it printed
 //     SOURCE   the student's code
+import { checkName } from "../lib/checks.js";
 const TIMEOUT = 8000;
 const DOWNLOAD_TIMEOUT = 180000;   // fetching pandas on college wifi is not a runaway loop
 let worker = null, ready = null, seq = 0;
@@ -75,8 +76,10 @@ export async function runPython(q, code, { log, stdin, onLoading }) {
 export async function checkPython(q, code, tests = q.tests || [], onLoading, reveal = false, onNote) {
   try {
     const r = await call({ kind: "check", code, stdin: q.stdin || "", setup: q.setup || "", tests, reveal }, onLoading, onNote);
-    return r.results;
+    // The worker names its own results, in Python. One place decides what a check is called, so
+    // the name it comes back with is replaced by the one every other runner would have given.
+    return r.results.map((x, i) => ({ ...x, name: checkName(tests[i]) }));
   } catch (e) {
-    return tests.map(t => ({ name: t.name || t.expr, pass: false, why: e.message }));
+    return tests.map(t => ({ name: checkName(t), pass: false, why: e.message }));
   }
 }

@@ -11,8 +11,16 @@
 //   onChange   (kind, detail) after anything changes: "pick", "answer", "hint", "code", "check"
 import { esc, fmtPts } from "../lib/util.js";
 import { markdown, inline } from "../lib/markdown.js";
+
+// Code an older question kept in a box beside its text, from before a question became one piece
+// of Markdown. Opening a set folds it into the question; a session published before that still
+// arrives with it here, so this is what draws it — the same box in all three places it can be.
+// Nothing drawn when there is nothing in it: an empty black panel under a sentence looks like
+// something failed to load, and whitespace is nothing.
+const oldCode = (q, lang, cls = "") =>
+  (String(q.code || "").trim() ? `<pre class="show${cls ? " " + cls : ""}">${highlight(q.code, lang)}</pre>` : "");
 import { highlight } from "../lib/highlight.js";
-import { mcqRight, blanksMarks, qPoints, written, partPoints } from "../lib/grade.js";
+import { mcqRight, blanksMarks, qPoints, written, partPoints, blanksOf } from "../lib/grade.js";
 import { createEditor } from "./editor.js";
 import { runCode, checkCode, checkNames } from "../runner/index.js";
 
@@ -20,7 +28,7 @@ const LETTERS = "ABCDEFGH";
 
 export function renderQuestion(card, opts) {
   const { q, entry, session, isLocked, meta = {}, nav = {}, onChange = () => {} } = opts;
-  const pts = qPoints(q, session), pen = session.hintPenalty ?? 0.5;
+  const pts = qPoints(q, session), pen = session.hintPenalty ?? 0;
   const status = typeof entry.awarded === "number"
     ? `<span class="pill ${entry.awarded > 0 ? "status-correct" : "status-wrong"}">Marked · ${fmtPts(entry.awarded)} of ${fmtPts(pts)}</span>`
     : entry.s === "c" ? `<span class="pill status-correct">Correct · +${fmtPts(pts)}</span>`
@@ -39,7 +47,7 @@ export function renderQuestion(card, opts) {
   card.querySelector('[data-nav="next"]')?.addEventListener("click", () => nav.onNext());
   const body = card.querySelector(".qbody"), hintbox = card.querySelector(".hintbox");
   const rerender = () => renderQuestion(card, opts);
-  const ctx = { q, entry, session, isLocked, onChange, body, rerender, pts };
+  const ctx = { q, entry, session, isLocked, onChange, body, card, rerender, pts };
   if (q.type === "mcq") mcq(ctx);
   else if (q.type === "blanks") blanks(ctx);
   else if (q.type === "subjective") subjective(ctx);
@@ -59,7 +67,8 @@ function hint(box, ctx, pen) {
   box.innerHTML = `<button class="hintbtn" type="button">Show the hint${cost}</button>`;
   const b = box.querySelector("button"); let armed = false;
   b.addEventListener("click", () => {
-    if (!armed) {
+    // Asking "are you sure" about something that costs nothing is a toll booth with no toll.
+    if (pen > 0 && !armed) {
       armed = true; b.classList.add("armed"); b.textContent = `Sure? Click again: you lose ${fmtPts(pen)}`;
       setTimeout(() => { if (armed && b.isConnected) { armed = false; b.classList.remove("armed"); b.textContent = `Show the hint${cost}`; } }, 4000);
       return;
@@ -73,7 +82,7 @@ function hint(box, ctx, pen) {
 function mcq({ q, entry, session, isLocked, onChange, body, rerender, pts }) {
   const done = entry.s != null || !!entry.handed || isLocked();
   const right = session.resultsReleased ? session.answers?.[q.id]?.pick ?? null : null;
-  body.innerHTML = (q.code ? `<pre class="show">${highlight(q.code, q.codeLang || "js")}</pre>` : "") +
+  body.innerHTML = oldCode(q, q.codeLang || "js") +
     `<div class="opts">${q.options.map((o, i) => {
       let cls = "opt";
       if (entry.s && entry.pick === i) cls += entry.s === "c" ? " picked-good" : " picked-bad";
@@ -99,32 +108,76 @@ function mcq({ q, entry, session, isLocked, onChange, body, rerender, pts }) {
   });
 }
 
-function blanks({ q, entry, session, isLocked, onChange, body, rerender, pts }) {
+// Turns every __1__ under `root` into a box to type in, wherever it was written — in the
+// question's own words, inside a code block in the question, or in the code below it. Done on
+// the rendered nodes rather than on the text, so a blank inside a fence keeps its colouring
+// and a blank in a sentence stays in the sentence.
+const BLANK = /__(\d+)__/;
+function boxes(root, make) {
+  if (!root) return;
+  const walk = root.ownerDocument.createTreeWalker(root, 4 /* SHOW_TEXT */);
+  const hits = [];
+  for (let t = walk.nextNode(); t; t = walk.nextNode()) if (BLANK.test(t.nodeValue)) hits.push(t);
+  for (const t of hits) {
+    const frag = root.ownerDocument.createDocumentFragment();
+    let rest = t.nodeValue, m;
+    while ((m = rest.match(BLANK))) {
+      if (m.index) frag.append(rest.slice(0, m.index));
+      frag.append(make(Number(m[1])));
+      rest = rest.slice(m.index + m[0].length);
+    }
+    if (rest) frag.append(rest);
+    t.replaceWith(frag);
+  }
+}
+
+function blanks({ q, entry, session, isLocked, onChange, body, card, rerender, pts }) {
   const accept = session.resultsReleased ? session.answers?.[q.id]?.accept ?? null : null;
-  const parts = q.code.split(/__(\d+)__/);
-  const n = (parts.length - 1) / 2;
+  // The question and the code are one list of blanks, numbered as they were written.
+  const nums = blanksOf(q), n = nums.length;
   if (!Array.isArray(entry.vals) || entry.vals.length !== n) entry.vals = Array.from({ length: n }, (_, i) => (entry.vals || [])[i] || "");
   const done = entry.s != null || !!entry.handed || isLocked();
-  let html = "";
-  parts.forEach((p, i) => {
-    if (i % 2 === 0) { html += highlight(p, q.lang || "js"); return; }
-    const k = (i - 1) / 2, mark = entry.marks ? (entry.marks[k] ? "ok" : "no") : "";
-    html += `<span class="num">${p}</span><input data-k="${k}" class="${mark}" value="${esc(entry.vals[k])}" aria-label="Blank ${p}" spellcheck="false" autocapitalize="off" autocomplete="off" ${done ? "disabled" : ""} style="width:${Math.max(8, (entry.vals[k] || "").length + 3)}ch">`;
-  });
-  body.innerHTML = `<pre class="show blanks">${html}</pre>
+  body.innerHTML = `${oldCode(q, q.lang || "js", "blanks")}
     ${entry.s ? `<div class="result ${entry.s === "c" ? "good" : "bad"}">${entry.s === "c" ? `All blanks right! +${fmtPts(pts)}` : `Not all right: ${(entry.marks || []).filter(Boolean).length} of ${n} blanks.${
         partPoints(entry, session, q) > 0 ? ` +${fmtPts(partPoints(entry, session, q))} of ${fmtPts(pts)}.` : ""}`}${
         accept ? `<div class="note" style="margin-top:6px">Accepted: ${accept.map((a, i) => `<b>${i + 1}</b> ${esc(a.join(" / "))}`).join(" · ")}</div>` : ""}</div>` :
       entry.handed ? `<div class="result wait">Answered and locked in. You'll see how you did when your instructor releases the results.</div>` :
       isLocked() ? `<div class="result bad">The test is over.</div>` :
-      `<div class="actions"><button class="btn" data-submit type="button">Submit answers</button><span class="note">One try only. Every blank must be right.</span></div>`}`;
-  body.querySelectorAll("input").forEach(inp => inp.addEventListener("input", () => {
+      `<div class="actions"><button class="btn" data-submit type="button">Submit answers</button><span class="note">One try only. ${n === 1 ? "The blank must" : "Every blank must"} be right.</span></div>`}`;
+
+  const make = num => {
+    const k = nums.indexOf(num);
+    const wrap = body.ownerDocument.createElement("span");
+    wrap.className = "blank";
+    if (k < 0) { wrap.textContent = `__${num}__`; return wrap; }   // a number with no answer behind it
+    const mark = entry.marks ? (entry.marks[k] ? "ok" : "no") : "";
+    const tag = body.ownerDocument.createElement("span");
+    tag.className = "num"; tag.textContent = num;
+    const inp = body.ownerDocument.createElement("input");
+    inp.dataset.k = k; inp.className = "blank-in " + mark; inp.value = entry.vals[k];
+    inp.setAttribute("aria-label", `Blank ${num}`);
+    inp.spellcheck = false; inp.autocapitalize = "off"; inp.autocomplete = "off";
+    if (done) inp.disabled = true;
+    inp.style.width = Math.max(8, (entry.vals[k] || "").length + 3) + "ch";
+    wrap.append(tag, inp);
+    return wrap;
+  };
+  // The question is drawn by renderQuestion above us, so its blanks are filled in here too.
+  const prompt = card.querySelector(".prompt");
+  boxes(prompt, make);
+  // A code block in the question that ended up with boxes in it needs the same room between
+  // lines as the code panel below gets.
+  prompt?.querySelectorAll("pre.show").forEach(pre => { if (pre.querySelector("input.blank-in")) pre.classList.add("blanks"); });
+  boxes(body.querySelector("pre.blanks"), make);
+
+  card.querySelectorAll("input.blank-in").forEach(inp => inp.addEventListener("input", () => {
     entry.vals[Number(inp.dataset.k)] = inp.value; inp.style.width = Math.max(8, inp.value.length + 3) + "ch"; onChange("pick");
   }));
   body.querySelector("[data-submit]")?.addEventListener("click", e => {
     if (entry.s || isLocked()) return;
-    if (entry.vals.some(v => !String(v).trim())) {
-      const note = document.createElement("p"); note.className = "note bad-text"; note.textContent = "Fill in every blank first.";
+    if (!n || entry.vals.some(v => !String(v).trim())) {
+      const note = document.createElement("p"); note.className = "note bad-text";
+      note.textContent = n ? "Fill in every blank first." : "This question has no blanks in it yet — tell your instructor.";
       e.currentTarget.parentElement.append(note); setTimeout(() => note.remove(), 2500); return;
     }
     if (session.examMode) entry.handed = true;
@@ -148,7 +201,7 @@ function subjective(ctx) {
   const handed = !!entry.handed;
   const locked = isLocked() || marked || handed;
   body.innerHTML = `
-    ${q.code ? `<pre class="show">${highlight(q.code, q.codeLang || "text")}</pre>` : ""}
+    ${oldCode(q, q.codeLang || "text")}
     ${q.guidance ? `<p class="note">${inline(q.guidance)}</p>` : ""}
     <textarea class="input written" data-answer rows="8" spellcheck="true"
       placeholder="Write your answer here." ${locked ? "disabled" : ""}>${esc(entry.text)}</textarea>

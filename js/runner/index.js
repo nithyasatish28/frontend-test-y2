@@ -2,6 +2,7 @@
 import { runJs, checkJs } from "./js.js";
 import { runPython, checkPython } from "./python.js";
 import { simTerminal, checkTerminal, DEFAULT_TERMINAL } from "./terminal.js";
+import { checkName } from "../lib/checks.js";
 
 export const LANGS = { js: "JavaScript", react: "React (JSX)", python: "Python", terminal: "Terminal commands" };
 
@@ -29,5 +30,5 @@ export async function checkCode(q, code, { tests, onLoading, reveal = false, onN
 // The checks a question will run, before they run (for the list under the editor).
 export function checkNames(q) {
   if (q.lang === "terminal") return checkTerminal(q, "").map(r => r.name);
-  return (q.tests || []).map(t => t.name || t.expr);
+  return (q.tests || []).map(checkName);
 }

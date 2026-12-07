@@ -11,6 +11,7 @@
 //   msg       optional message when the test fails; {got} becomes the value that came out.
 // "setup" (per question) is hidden code that runs before each test, e.g. sample data.
 import { fmt, deepEqual, sleep } from "../lib/util.js";
+import { checkName } from "../lib/checks.js";
 
 export class Fail extends Error {}
 
@@ -174,7 +175,10 @@ export async function checkJs(q, code, tests = q.tests || [], reveal = false) {
   const out = [];
   for (const t of tests) {
     const op = t.op || "equals";
-    let pass = false, why = "";
+    // got: what the expression actually produced, written the way you would type it. Only when
+    // revealing, which is the question editor — it is how the editor fills in the other side of
+    // a check from the model answer. A student is never handed it.
+    let pass = false, why = "", got_ = undefined;
     try {
       if (op === "source") {
         pass = new RegExp(t.expected, "m").test(stripComments(code));
@@ -185,6 +189,7 @@ export async function checkJs(q, code, tests = q.tests || [], reveal = false) {
         mod.resetGuard();
         const wrapped = `(async () => { const { render, sleep, setReply, LOGS, SOURCE } = __h;\n${q.setup || ""}\n;const __got = await (${t.expr}\n);\nreturn [__got, ${op === "equals" ? `(${t.expected || "undefined"}\n)` : "undefined"}]; })()`;
         const [got, want] = await Promise.race([mod.ev(wrapped), sleep(5000).then(() => { throw new Fail("It took longer than 5 seconds."); })]);
+        if (reveal) got_ = fmt(got);
         if (op === "equals") pass = deepEqual(got, want);
         else if (op === "includes") pass = String(fmt(got, true)).includes(String(t.expected));
         else if (op === "matches") pass = new RegExp(t.expected).test(fmt(got, true));
@@ -200,7 +205,7 @@ export async function checkJs(q, code, tests = q.tests || [], reveal = false) {
       }
     } catch (e) { why = friendly(e); }
     while (mounted.length) mounted.pop()();
-    out.push({ name: t.name || t.expr, pass, why });
+    out.push({ name: checkName(t), pass, why, ...(got_ === undefined ? {} : { got: got_ }) });
   }
   return out;
 }

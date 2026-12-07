@@ -194,7 +194,14 @@ def __check(src, stdin_text, setup, tests_json, reveal=False):
             why = _friendly(e)
             if err:
                 why = err
-        results.append({"name": t.get("name") or expr, "pass": bool(ok), "why": "" if ok else why})
+        # got: what the expression gave, as you would write it in Python. Only when revealing,
+        # which is the question editor, where it fills in the other side of a check from the
+        # model answer. A student never receives it.
+        r = {"name": t.get("name") or expr, "pass": bool(ok), "why": "" if ok else why}
+        if reveal and got is not None:
+            try: r["got"] = repr(got)
+            except Exception: pass
+        results.append(r)
     return json.dumps({"out": out, "err": err, "results": results})
 `;
 

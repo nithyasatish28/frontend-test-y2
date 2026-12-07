@@ -132,11 +132,29 @@ pre.show { margin: 8px 0 14px; background: var(--code-bg); color: #e6ece9; borde
 .opt:disabled { cursor: default; }
 .opt.picked-good { border-color: var(--good); background: var(--good-soft); }
 .opt.picked-bad { border-color: var(--bad); background: var(--bad-soft); }
-pre.blanks input { font: 600 14px var(--f-code); background: #26332e; color: #fff; border: 1.5px dashed #6f8f84; border-radius: 5px; padding: 1px 6px; }
-pre.blanks input:focus { outline: 2px solid #8fc7f0; border-style: solid; }
-pre.blanks input.ok { border: 2px solid #5fd08f; background: #173326; }
-pre.blanks input.no { border: 2px solid #ff8b80; background: #3a1d1a; }
-pre.blanks .num { font-size: 11px; color: #8aa59b; vertical-align: super; margin-right: 1px; }
+/* A blank to type in. Two homes: inside the dark code panel, and in the middle of a sentence
+   in the question itself, where it has to read as a line to write on rather than a form field. */
+.blank { white-space: nowrap; }
+/* Boxes sitting on a code line need the room a bare line of code doesn't. */
+pre.blanks { line-height: 2.1; }
+.blank-in { font: 600 14px var(--f-code); background: #26332e; color: #fff; border: 1.5px dashed #6f8f84; border-radius: 5px; padding: 1px 6px; }
+.blank-in:focus { outline: 2px solid #8fc7f0; border-style: solid; }
+.blank-in.ok { border: 2px solid #5fd08f; background: #173326; }
+.blank-in.no { border: 2px solid #ff8b80; background: #3a1d1a; }
+.blank .num { font-size: 11px; color: #8aa59b; vertical-align: super; margin-right: 1px; }
+
+.prompt .blank-in { font-family: var(--f-code); font-size: .95em; background: var(--paper); color: var(--ink);
+  border: 0; border-bottom: 2px solid var(--accent); border-radius: 4px 4px 0 0; padding: 1px 6px; }
+.prompt .blank-in:focus { outline: none; background: var(--accent-soft); border-bottom-width: 3px; }
+.prompt .blank-in.ok { background: var(--good-soft); color: var(--good); border-bottom-color: var(--good); }
+.prompt .blank-in.no { background: var(--bad-soft); color: var(--bad); border-bottom-color: var(--bad); }
+.prompt .blank-in:disabled { opacity: 1; }
+.prompt .blank .num { color: var(--muted); }
+/* ...but a blank inside a fenced code block in the question is still code. */
+.prompt pre.show .blank-in { background: #26332e; color: #fff; border: 1.5px dashed #6f8f84; border-radius: 5px; }
+.prompt pre.show .blank-in.ok { border: 2px solid #5fd08f; background: #173326; color: #fff; }
+.prompt pre.show .blank-in.no { border: 2px solid #ff8b80; background: #3a1d1a; color: #fff; }
+.prompt pre.show .blank .num { color: #8aa59b; }
 .result { margin-top: 14px; border-radius: 10px; padding: 12px 16px; font-weight: 600; }
 .result.good { background: var(--good-soft); color: var(--good); }
 .result.bad { background: var(--bad-soft); color: var(--bad); }

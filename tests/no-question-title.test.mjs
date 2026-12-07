@@ -14,7 +14,7 @@ const starters = (await import("../js/data/starter-sets.js")).STARTER_SETS;
 // ── the editor ──
 is("no title box in the question form", /data-q="title"/.test(editor), false);
 is("a new question is made without one", /type, title: ""/.test(editor), false);
-is("the question box is what gets focus when a question is added", /\[data-q='prompt'\]"\)\?\.focus/.test(editor), true);
+is("the question box is what gets focus when a question is added", /\.richbox"\)\?\.focus/.test(editor), true);
 
 // ── what counts as unfinished ──
 const mcq = { type: "mcq", prompt: "What does this print?", options: ["a", "b"], answer: 0 };

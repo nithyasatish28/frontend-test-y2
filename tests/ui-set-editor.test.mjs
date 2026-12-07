@@ -53,7 +53,13 @@ is("the problem is also said in words", view.querySelector("[data-issues]").text
 
 // ── the form on the right ──
 is("no title box anywhere in it", !!view.querySelector('[data-q="title"]'), false);
-is("the question box is there", !!view.querySelector('[data-q="prompt"]'), true);
+// Every question is written in the same box, whatever kind it is: one that shows code in a
+// code font, with the button for it on top.
+const qBox = () => view.querySelector("[data-rich-host='prompt'] .richbox");
+const typeIn = (el, text) => { el.textContent = text; el.dispatchEvent(new window.Event("input", { bubbles: true })); };
+is("the question box is there", !!qBox(), true);
+is("...with the code font button on it", !!view.querySelector("[data-rich-host='prompt'] [data-codefont]"), true);
+is("...and the hint has one too", !!view.querySelector("[data-rich-host='hint'] [data-codefont]"), true);
 // A legend is a name now, not a sentence — the sentence it used to be is behind the "i" beside
 // it, so the legend's own text is its first child rather than everything inside it.
 const legends = [...view.querySelectorAll(".fgroup > legend")].map(l => (l.firstChild?.textContent || "").trim());
@@ -63,7 +69,7 @@ is("and the hint comes last", legends.includes("Hint"), true);
 // Nothing in this form is explained by a dot any more. What each box is for is on the box, in
 // its placeholder, and the one thing that could cost you something asks you at the time.
 is("no legend carries an i", view.querySelectorAll("[data-form] .fgroup > legend .info-dot").length, 0);
-is("the question box says how to write in it", /bold/.test(view.querySelector('[data-q="prompt"]').placeholder), true);
+is("the question box says how to write in it", /bold/.test(qBox().dataset.placeholder), true);
 // ── what a question is, and what it is worth, sit at the top of it ──
 // The picker says "Multiple choice" by itself, so it replaced the heading that said the same.
 const head = view.querySelector("[data-form] .page-head");
@@ -80,9 +86,9 @@ is("the marks are up there too", !!head.querySelector(".head-field input[data-po
 is("the question itself is the first group", (view.querySelector("[data-form] .fgroup > legend").firstChild.textContent).trim(), "Question");
 // Only the prompt. The label repeated the legend, and the formatting help is on the legend's i.
 is("...holding one box and nothing else",
-  view.querySelectorAll("[data-form] .fgroup:first-of-type textarea").length, 1);
+  view.querySelectorAll("[data-form] .fgroup:first-of-type .richbox").length, 1);
 is("...which a screen reader can still name",
-  !!view.querySelector('[data-q="prompt"]').getAttribute("aria-label"), true);
+  !!qBox().getAttribute("aria-label"), true);
 const last = [...view.querySelectorAll("[data-form] .fgroup > legend")].at(-1);
 is("and the hint is last", last.firstChild.textContent.trim(), "Hint");
 // Code above the options is not a field any more. A question is Markdown and Markdown has
@@ -91,8 +97,9 @@ is("and the hint is last", last.firstChild.textContent.trim(), "Hint");
 is("there is no second box for code", !!view.querySelector("[data-typed] [data-code]"), false);
 is("the right answer is marked, not left to a radio",
   [...view.querySelectorAll("[data-typed] .opt-row")].map(r => r.classList.contains("right")), [false, true]);
-is("the code is in the question itself", view.querySelector('[data-q="prompt"]').value.includes("```js"), true);
-is("...with the code that was beside it", view.querySelector('[data-q="prompt"]').value.includes("const { price } = p;"), true);
+is("the code is in the question itself", !!qBox().querySelector("code"), true);
+is("...with the code that was beside it", qBox().textContent.includes("const { price } = p;"), true);
+is("...shown in the code font rather than as backticks", qBox().textContent.includes("```"), false);
 is("...and what names it in the list ignores the code", items[0].querySelector(".ttl").textContent, "What is price after this line?");
 
 
@@ -137,9 +144,7 @@ is("and closing it is only closing", !!document.querySelector("dialog.dlg"), fal
 
 
 // ── typing in the question box renames it in the list, with no save needed ──
-const box = view.querySelector('[data-q="prompt"]');
-box.value = "Which of these is a **tuple**?";
-box.dispatchEvent(new window.Event("input", { bubbles: true }));
+typeIn(qBox(), "Which of these is a **tuple**?");
 is("the list follows what you type", view.querySelector('.qitem[data-id="q1"] .ttl').textContent, "Which of these is a tuple?");
 
 // ── switching question keeps the list and swaps the form ──
@@ -167,9 +172,7 @@ await tick(1400);                                   // let anything typed earlie
 // Saving is the ordinary case and says nothing. Only trouble gets words.
 is("...and says nothing at all when there is nothing to do", state.textContent, "");
 const openId = view.querySelector(".qitem.on").dataset.id;
-const typed = view.querySelector('[data-q="prompt"]');
-typed.value = "Changed, and never saved by hand";
-typed.dispatchEvent(new window.Event("input", { bubbles: true }));
+typeIn(qBox(), "Changed, and never saved by hand");
 is("typing puts it to work", state.textContent, "Saving…");
 await tick(1400);
 is("...and goes quiet again once it lands", state.textContent, "");
@@ -281,8 +284,7 @@ is("asked twice, it goes", view.querySelectorAll(".qitem").length, 3);
 // Everything above has re-drawn the form more than once, so take the live one.
 const realSave = store.saveSet.bind(store);
 const liveId = view.querySelector(".qitem.on").dataset.id;
-const qbox = view.querySelector('[data-q="prompt"]');
-const type = text => { qbox.value = text; qbox.dispatchEvent(new window.Event("input", { bubbles: true })); };
+const type = text => typeIn(qBox(), text);
 const stateNow = () => view.querySelector("[data-state]").textContent;
 
 // One. An edit made while a save is still in the air. Whatever happens underneath, what must

@@ -1,0 +1,22 @@
+<meta charset="utf-8">
+<title>Overlay titles</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+  /* Rendered over live footage, so the page itself has no background — only the scrim that
+     lifts the words off whatever is underneath them. */
+  html, body { margin: 0; background: transparent; }
+  body { width: 1920px; height: 1080px; position: relative; font-family: "Instrument Sans", system-ui, sans-serif; }
+  .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 340px;
+    background: linear-gradient(to top, rgba(247,248,246,.97) 0%, rgba(247,248,246,.93) 42%, rgba(247,248,246,0) 100%); }
+  .line { position: absolute; left: 96px; right: 96px; bottom: 92px; }
+  h2 { font: 800 76px/1.08 "Bricolage Grotesque", system-ui, sans-serif; letter-spacing: -.025em;
+    color: #17201d; margin: 0; text-wrap: balance; }
+  h2 b { color: #0f7a5c; font-weight: 800; }
+  h2 i { color: #c0392b; font-style: normal; font-weight: 800; }
+  p { font: 500 34px/1.35 "Instrument Sans", system-ui, sans-serif; color: #5d6965; margin: 16px 0 0; max-width: 30ch; }
+</style>
+<div class="bar"></div>
+<div class="line" id="line"></div>
+<script>
+  window.__show = html => { document.getElementById("line").innerHTML = html; };
+</script>
